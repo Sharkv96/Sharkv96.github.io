@@ -11,7 +11,8 @@
  *      а если их нет – ближайшее качество выше и ближайшее ниже;
  *   4. источники не выключает (Collaps, выключенный версией 1.1.0, включается обратно);
  *   5. результаты – компактными строками вместо одинаковых больших картинок;
- *   6. на экране поиска у пустого источника видна причина ("нет фильма", "недоступен" и т. п.).
+ *   6. на экране поиска у пустого источника видна причина ("нет фильма", "недоступен" и т. п.);
+ *   7. качество, выбранное кнопкой "Качество" на экране результатов, запоминается для следующих поисков.
  * Если оригинал не найден за 60 с, дополнение ничего не делает.
  * Strict ES5 (старые телевизоры).
  */
@@ -20,14 +21,16 @@
   if (typeof window === 'undefined' || window.bb_green_addon_loaded) return;
   window.bb_green_addon_loaded = true;
 
-  var ADDON_VERSION = '1.1.1';
+  var ADDON_VERSION = '1.2.0';
   var ORIGINAL_URL = 'https://fikus-sup4ik.github.io/sinia_knopka.io/blue_button';
   var GREEN = '#16a34a';
   var GREEN_SOFT = 'rgba(22,163,74,.3)';
   var QUALITY_KEY = 'bbx_quality';
   var QUALITY_VALUES = { all: 'Любое', '2160': '4K (2160p)', '1440': '2K (1440p)', '1080': '1080p', '720': '720p', '480': '480p' };
 
+  // Lampa's "Проверить статус" looks for the text "Lampa." in the file (no match -> "500, не подтверждён")
   function L() { return window.Lampa; }
+  function lampaReady() { return !!(window.Lampa && window.Lampa.Storage && window.Lampa.SettingsApi); }
 
   // ---------------------------------------------------------------- 1. цвет кнопки
   function injectCss() {
@@ -227,6 +230,7 @@
     if (typeof MutationObserver === 'undefined' || !document.body) return;
     var listObs = null, watched = null;
     new MutationObserver(function () {
+      try { updateQualityChip(); } catch (eq) {}
       var el = document.querySelector('.bb5-loader__list');
       if (!el || el === watched) return;
       if (listObs) listObs.disconnect();
@@ -235,6 +239,75 @@
       listObs.observe(el, { childList: true });
       try { annotateChips(el); } catch (e2) {}
     }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  // ---------------------------------------------------------------- 7. выбор качества на экране -> запоминается
+  // The "Качество" chip of the results screen opens Lampa.Select with values 'all', '2160p', ...
+  // The choice is saved to the same setting as in the plugin settings, so the next search uses it.
+  var CHIP_TO_SETTING = { all: 'all', '2160p': '2160', '1440p': '1440', '1080p': '1080', '720p': '720', '480p': '480' };
+
+  function isQualityMenu(params) {
+    if (!params || !params.items || !params.items.length || typeof params.onSelect !== 'function') return false;
+    var BB = window.BB8;
+    var t = '';
+    try { t = BB && BB.I18n ? BB.I18n.t('btn_quality') : ''; } catch (e) {}
+    if (!t || params.title !== t) return false;
+    for (var i = 0; i < params.items.length; i++) {
+      var v = params.items[i] && params.items[i].value;
+      if (v !== 'all' && v !== 'below_480' && v !== 'unknown' && !CHIP_TO_SETTING.hasOwnProperty(v)) return false;
+    }
+    return true;
+  }
+
+  function hookQualityMenu() {
+    var Sel = L() && L().Select;
+    if (!Sel || typeof Sel.show !== 'function' || Sel.show.__bbx) return;
+    var origShow = Sel.show;
+    var wrapped = function (params) {
+      try {
+        if (isQualityMenu(params)) {
+          var pref = preferredQuality();
+          var origSelect = params.onSelect;
+          // the screen's own filter says "все" while the saved quality already limits the list
+          for (var i = 0; i < params.items.length; i++) {
+            var it = params.items[i];
+            if (pref !== 'all') it.selected = CHIP_TO_SETTING[it.value] === pref;
+          }
+          params.onSelect = function (a) {
+            if (a && CHIP_TO_SETTING.hasOwnProperty(a.value)) {
+              try { window.Lampa.Storage.set(QUALITY_KEY, CHIP_TO_SETTING[a.value]); } catch (e1) {}
+              // the saved quality now does the filtering (with the nearest-quality fallback)
+              a = { title: a.title, value: 'all' };
+            }
+            return origSelect.call(this, a);
+          };
+        }
+      } catch (e) {}
+      return origShow.apply(this, arguments);
+    };
+    wrapped.__bbx = true;
+    Sel.show = wrapped;
+  }
+
+  // Chip text: "Качество все" -> "Качество 720p" when the saved quality is active
+  function settingLabel(pref) {
+    if (pref === '2160') return '4K';
+    if (pref === '1440') return '2K';
+    return pref + 'p';
+  }
+
+  function updateQualityChip() {
+    var pref = preferredQuality();
+    if (pref === 'all') return;
+    var keys = document.querySelectorAll('.bb5-chip__k');
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (!/^(Качество|Якість)$/.test(k.textContent || '')) continue;
+      var v = k.parentNode && k.parentNode.querySelector('.bb5-chip__v');
+      if (!v || !/^(все|усі)$/.test(v.textContent || '')) continue;
+      v.textContent = settingLabel(pref);
+      k.parentNode.className += ' bb5-chip--on';
+    }
   }
 
   // ---------------------------------------------------------------- 5. "Качество" в начале настроек
@@ -287,7 +360,7 @@
   var applied = false;
   function apply() {
     var BB = window.BB8;
-    if (applied || !BB || !BB.SearchEngine || !BB.UI) return false;
+    if (applied || !lampaReady() || !BB || !BB.SearchEngine || !BB.UI) return false;
     applied = true;
     injectCss();
     try { removeLogo(BB); } catch (e1) {}
@@ -296,6 +369,7 @@
     try { undoCollapsOff(BB); } catch (e4) {}
     try { moveQualityUp(); } catch (e5) {}
     try { watchLoader(); } catch (e6) {}
+    try { hookQualityMenu(); } catch (e7) {}
     return true;
   }
 
