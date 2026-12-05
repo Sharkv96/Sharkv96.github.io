@@ -14,7 +14,9 @@
  *   6. на экране поиска у пустого источника видна причина ("нет фильма", "недоступен" и т. п.);
  *   7. качество, выбранное кнопкой "Качество" на экране результатов, запоминается для следующих поисков;
  *   8. убраны кнопки и пункт "Поддержать автора";
- *   9. понятнее текст об источниках, не успевших за лимит времени.
+ *   9. понятнее текст об источниках, не успевших за лимит времени;
+ *  10. "Размер экрана BLUE-BUTTON" 75–200 % с шагом 5 %; на телевизоре – компактный верхний блок;
+ *      контрастные ярлыки качества.
  * Если оригинал не найден за 60 с, дополнение ничего не делает.
  * Strict ES5 (старые телевизоры).
  */
@@ -23,7 +25,7 @@
   if (typeof window === 'undefined' || window.bb_green_addon_loaded) return;
   window.bb_green_addon_loaded = true;
 
-  var ADDON_VERSION = '1.3.0';
+  var ADDON_VERSION = '1.4.0';
   var ORIGINAL_URL = 'https://fikus-sup4ik.github.io/sinia_knopka.io/blue_button';
   var GREEN = '#16a34a';
   var GREEN_SOFT = 'rgba(22,163,74,.3)';
@@ -54,7 +56,8 @@
       '.bb5-card__title{font-size:.95em!important;opacity:.75}' +
       '.bb5-card__sub{font-size:1.02em!important;opacity:1!important;font-weight:600;margin-top:.15em!important}' +
       '.bb5-card__src{font-size:.82em!important}' +
-      '.bb5-chip--support{display:none!important}';
+      '.bb5-chip--support{display:none!important}' +
+      TV_CSS + BADGE_CSS;
     var s = document.createElement('style');
     s.id = 'bbx-green-css';
     s.type = 'text/css';
@@ -364,6 +367,65 @@
     }
   }
 
+  // ---------------------------------------------------------------- 10. размер экрана, телевизор, ярлыки
+  var SCALE_KEY = 'bbx_scale';
+  var SCALE_VALUES = (function () {
+    var v = {};
+    for (var n = 75; n <= 200; n += 5) v[String(n)] = n + '%' + (n === 100 ? ' (как в оригинале)' : '');
+    return v;
+  })();
+
+  function currentScale() {
+    var v = '100';
+    try { v = String(window.Lampa.Storage.get(SCALE_KEY, '100')); } catch (e) {}
+    return SCALE_VALUES.hasOwnProperty(v) ? v : '100';
+  }
+
+  // The whole BLUE-BUTTON screen is sized in em from these two blocks, so one font-size scales it all
+  function applyScale() {
+    var el = document.getElementById('bbx-scale-css');
+    if (!el) {
+      el = document.createElement('style');
+      el.id = 'bbx-scale-css';
+      el.type = 'text/css';
+      (document.head || document.documentElement).appendChild(el);
+    }
+    var v = currentScale();
+    el.textContent = v === '100' ? '' : '.bb5-page,.bb5-loader{font-size:' + v + '%!important}';
+  }
+
+  // Lampa's own test for a TV-style screen (TV, Android TV box, no touch)
+  function isTvScreen() {
+    try {
+      var P = window.Lampa.Platform;
+      if (P && typeof P.screen === 'function') return !!P.screen('tv');
+      if (P && typeof P.tv === 'function') return !!P.tv();
+    } catch (e) {}
+    return false;
+  }
+
+  function markTv() {
+    if (isTvScreen() && document.body && !/\bbbx-tv\b/.test(document.body.className)) document.body.className += ' bbx-tv';
+  }
+
+  // On a TV the header (poster, title, rating) is made smaller so more result rows fit on the screen
+  var TV_CSS =
+    '.bbx-tv .bb5-hero{gap:1em!important;margin-bottom:.6em!important;align-items:center!important}' +
+    '.bbx-tv .bb5-hero__poster{flex:0 0 3.6em!important;width:3.6em!important;height:5.4em!important;box-shadow:none!important}' +
+    '.bbx-tv .bb5-hero__brand{font-size:.6em!important}' +
+    '.bbx-tv .bb5-hero__title{font-size:1.5em!important;margin-top:.1em!important}' +
+    '.bbx-tv .bb5-hero__meta{margin-top:.3em!important;font-size:.8em!important}' +
+    '.bbx-tv .bb5-status{margin-top:.4em!important}' +
+    '.bbx-tv .bb5-page{padding-top:1em!important}';
+
+  // Quality labels: solid colours and white text, readable on any TV
+  var BADGE_CSS =
+    '.bb5-card__qbadge{background:#15803d!important;color:#fff!important;font-weight:800!important;font-size:1em!important;' +
+      'padding:.25em .6em!important;border-radius:.4em!important;box-shadow:0 0 0 1px rgba(255,255,255,.25)!important}' +
+    '.bb5-card__qbadge--4k{background:#1d4ed8!important}' +
+    '.bb5-card__qbadge--hd{background:#0369a1!important}' +
+    '.bb5-card__qbadge--sd{background:#b45309!important}';
+
   // ---------------------------------------------------------------- 5. "Качество" в начале настроек
   function moveQualityUp() {
     var S = L() && L().Settings;
@@ -379,6 +441,8 @@
         var q = body.find('[data-name="' + QUALITY_KEY + '"]');
         var firstTitle = body.find('.settings-param-title').first();
         if (q.length && firstTitle.length) q.insertAfter(firstTitle);
+        var sc = body.find('[data-name="' + SCALE_KEY + '"]');
+        if (sc.length && q.length) sc.insertAfter(q);
       } catch (err) {}
     });
   }
@@ -399,6 +463,15 @@
         name: 'Качество',
         description: 'Показывать только это качество. Если его нет – ближайшее выше и ближайшее ниже.'
       }
+    });
+    api.addParam({
+      component: compId,
+      param: { name: SCALE_KEY, type: 'select', values: SCALE_VALUES, default: '100' },
+      field: {
+        name: 'Размер экрана BLUE-BUTTON',
+        description: 'Текст, кнопки и строки результатов. На телевизоре обычно удобно 125–150%.'
+      },
+      onChange: function () { applyScale(); }
     });
     api.addParam({
       component: compId,
@@ -428,6 +501,12 @@
     try { moveQualityUp(); } catch (e5) {}
     try { watchLoader(); } catch (e6) {}
     try { hookQualityMenu(); } catch (e7) {}
+    try { applyScale(); markTv(); } catch (e8) {}
+    try {
+      if (window.Lampa.Storage.listener && typeof window.Lampa.Storage.listener.follow === 'function') {
+        window.Lampa.Storage.listener.follow('change', function (e) { if (e && e.name === SCALE_KEY) applyScale(); });
+      }
+    } catch (e9) {}
     return true;
   }
 
