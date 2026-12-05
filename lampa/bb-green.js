@@ -1,5 +1,5 @@
 /*
- * BLUE-BUTTON NEXT – личная доработка (не официальная версия).
+ * GREEN-BUTTON – личная доработка плагина BLUE-BUTTON NEXT (не официальная версия).
  *
  * Дополнение к плагину BLUE-BUTTON NEXT, автор ANDRPROD.
  * Оригинал: https://fikus-sup4ik.github.io/sinia_knopka.io/blue_button
@@ -15,8 +15,14 @@
  *   7. качество, выбранное кнопкой "Качество" на экране результатов, запоминается для следующих поисков;
  *   8. убраны кнопки и пункт "Поддержать автора";
  *   9. понятнее текст об источниках, не успевших за лимит времени;
- *  10. "Размер экрана BLUE-BUTTON" 75–200 % с шагом 5 %; на телевизоре – компактный верхний блок;
- *      контрастные ярлыки качества.
+ *  10. "Размер экрана" 75–200 % с шагом 5 %; на телевизоре – компактный верхний блок;
+ *      контрастные ярлыки качества;
+ *  11. название на экране и в меню – GREEN-BUTTON, синие элементы экрана – зелёные
+ *      (строка об авторе ANDRPROD остаётся как есть);
+ *  12. HDrezka: запросы через Android-приложение Lampa (без ограничений CORS),
+ *      в настройках можно указать своё зеркало;
+ *  13. у недоступного источника видно, какой адрес не ответил и почему;
+ *  14. отдельный "Размер окон настроек" 75–200 %.
  * Если оригинал не найден за 60 с, дополнение ничего не делает.
  * Strict ES5 (старые телевизоры).
  */
@@ -25,7 +31,7 @@
   if (typeof window === 'undefined' || window.bb_green_addon_loaded) return;
   window.bb_green_addon_loaded = true;
 
-  var ADDON_VERSION = '1.4.0';
+  var ADDON_VERSION = '1.5.0';
   var ORIGINAL_URL = 'https://fikus-sup4ik.github.io/sinia_knopka.io/blue_button';
   var GREEN = '#16a34a';
   var GREEN_SOFT = 'rgba(22,163,74,.3)';
@@ -184,23 +190,53 @@
   // ---------------------------------------------------------------- 6. причины на экране поиска
   var lastSession = null;
 
+  function hostOf(url) {
+    var m = /^[a-z]+:\/\/([^\/?#:]+)/i.exec(String(url || ''));
+    return m ? m[1].replace(/^www\./i, '') : '';
+  }
+
+  // The last failed request of the source: "rezka.ag, нет ответа" / "kvk.zone, HTTP 403" / "x.com, CORS"
+  function failDetail(st) {
+    var log = st && st.trace && st.trace.httpLog;
+    if (!log || !log.length) return '';
+    for (var i = log.length - 1; i >= 0; i--) {
+      var e = log[i];
+      if (!e) continue;
+      // the plugin sometimes logs jQuery's statusCode function instead of a number
+      var status = typeof e.status === 'number' ? e.status : (parseInt(e.status, 10) || 0);
+      if (!status) {
+        var m = /\b(?:HTTP\s*)?([45]\d\d)\b/.exec(String(e.error || ''));
+        if (m) status = Number(m[1]);
+      }
+      var failed = e.corsError || status === 0 || status >= 400 || (e.error && e.state !== 'SUCCESS');
+      if (!failed) continue;
+      var host = hostOf(e.url);
+      var why = e.corsError ? 'CORS' : (status ? 'HTTP ' + status : 'нет ответа');
+      return host ? host + ', ' + why : why;
+    }
+    return '';
+  }
+
   function reasonText(st) {
     var S = (window.BB8 && window.BB8.STATUS) || {};
     var err = String(st.error || '');
-    if (/cloudflare|captcha/i.test(err)) return 'капча';
+    var d = '';
+    try { d = failDetail(st); } catch (e) {}
+    function wd(t) { return d ? t + ' (' + d + ')' : t; }
+    if (/cloudflare|captcha/i.test(err)) return wd('капча');
     switch (st.state) {
       case S.EMPTY: return 'нет фильма';
       case S.NETWORK_ERROR:
-      case S.CORS_ERROR: return 'недоступен';
+      case S.CORS_ERROR: return wd('недоступен');
       case S.TIMEOUT: return 'не успел';
       case S.AUTH_REQUIRED: return 'нужен токен';
       case S.PARSE_ERROR: return 'ошибка ответа';
       case S.HTTP_ERROR:
         // jQuery reports a failed connection as "error" (HTTP 0)
-        if (!err || /^error$/i.test(err) || /HTTP 0\b|сетев/i.test(err)) return 'недоступен';
-        if (/\b(404|410)\b/.test(err)) return 'адрес удалён';
-        if (/\b(401|403)\b/.test(err)) return 'доступ закрыт';
-        return 'ошибка сайта';
+        if (!err || /^error$/i.test(err) || /HTTP 0\b|сетев/i.test(err)) return wd('недоступен');
+        if (/\b(404|410)\b/.test(err)) return wd('адрес удалён');
+        if (/\b(401|403)\b/.test(err)) return wd('доступ закрыт');
+        return wd('ошибка сайта');
       default: return '';
     }
   }
@@ -239,6 +275,7 @@
       try { updateQualityChip(); } catch (eq) {}
       try { removeSupport(); } catch (es) {}
       try { rewritePartialNote(); } catch (en) {}
+      try { recolorCss(); } catch (ec) {}
       var el = document.querySelector('.bb5-loader__list');
       if (!el || el === watched) return;
       if (listObs) listObs.disconnect();
@@ -247,6 +284,127 @@
       listObs.observe(el, { childList: true });
       try { annotateChips(el); } catch (e2) {}
     }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  // ---------------------------------------------------------------- 11. GREEN-BUTTON и зелёный экран
+  var NAME_RE = /BLUE-BUTTON(?: NEXT)?/g;
+  // the author line and the link to the original keep the original name
+  function keepName(t) { return /ANDRPROD|Оригинал|Оригінал|fikus-sup4ik/.test(t); }
+  function renameText(t) { return keepName(t) ? t : t.replace(NAME_RE, 'GREEN-BUTTON'); }
+
+  function renameNode(node) {
+    if (!node) return;
+    if (node.nodeType === 3) {
+      var v = node.nodeValue;
+      if (v && v.indexOf('BLUE-BUTTON') !== -1) {
+        var n = renameText(v);
+        if (n !== v) node.nodeValue = n;
+      }
+      return;
+    }
+    if (node.nodeType !== 1 || node.tagName === 'SCRIPT' || node.tagName === 'STYLE') return;
+    if ((node.textContent || '').indexOf('BLUE-BUTTON') === -1) return;
+    var kids = node.childNodes;
+    for (var i = 0; i < kids.length; i++) renameNode(kids[i]);
+  }
+
+  function watchNames() {
+    if (typeof MutationObserver === 'undefined' || !document.body) return;
+    renameNode(document.body);
+    new MutationObserver(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var m = list[i];
+        if (m.type === 'characterData') { renameNode(m.target); continue; }
+        for (var j = 0; j < m.addedNodes.length; j++) renameNode(m.addedNodes[j]);
+      }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  // texts the plugin takes from its dictionary (titles of windows, notes)
+  function renameDict(BB) {
+    var D = BB.I18n && BB.I18n.DICT;
+    if (!D) return;
+    for (var lang in D) {
+      if (!Object.prototype.hasOwnProperty.call(D, lang) || !D[lang]) continue;
+      for (var k in D[lang]) {
+        if (Object.prototype.hasOwnProperty.call(D[lang], k) && typeof D[lang][k] === 'string') {
+          D[lang][k] = renameText(D[lang][k]);
+        }
+      }
+    }
+  }
+
+  // blue of the plugin's own style sheet -> green of the same brightness
+  var RECOLOR = [
+    [/#2563eb/gi, '#16a34a'], [/#3b82f6/gi, '#22c55e'], [/#60a5fa/gi, '#4ade80'], [/#7aa7ff/gi, '#86efac'],
+    [/#1d4ed8/gi, '#15803d'], [/#93c5fd/gi, '#86efac'], [/#bfdbfe/gi, '#bbf7d0'],
+    [/rgba\(\s*37\s*,\s*99\s*,\s*235/g, 'rgba(22,163,74'],
+    [/rgba\(\s*59\s*,\s*130\s*,\s*246/g, 'rgba(34,197,94'],
+    [/rgba\(\s*96\s*,\s*165\s*,\s*250/g, 'rgba(74,222,128']
+  ];
+
+  function recolorCss() {
+    var el = document.getElementById('bb28-css');
+    if (!el || el.getAttribute('data-bbx-green') === '1') return;
+    var css = el.textContent || '';
+    for (var i = 0; i < RECOLOR.length; i++) css = css.replace(RECOLOR[i][0], RECOLOR[i][1]);
+    el.setAttribute('data-bbx-green', '1');
+    el.textContent = css;
+  }
+
+  // ---------------------------------------------------------------- 12. HDrezka
+  var MIRROR_KEY = 'bbx_rezka_mirror';
+  var REZKA_RE = /^https?:\/\/(?:[^\/?#]*\.)?(?:kvk\.zone|rezka\.ag|hdrezka\.[a-z]+|rezka\.[a-z]+)(?=[\/:?#]|$)/i;
+
+  function rezkaMirror() {
+    var v = '';
+    try { v = String(L().Storage.get(MIRROR_KEY, '') || ''); } catch (e) {}
+    v = v.replace(/^\s+|\s+$/g, '');
+    if (!v) return '';
+    if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+    var m = /^(https?:\/\/[^\/?#\s]+)/i.exec(v);
+    return m ? m[1].replace(/\/+$/, '') : '';
+  }
+
+  function isRezkaUrl(url) {
+    url = String(url || '');
+    if (REZKA_RE.test(url)) return true;
+    var mir = rezkaMirror();
+    return !!mir && hostOf(url) === hostOf(mir);
+  }
+
+  // Lampa on Android sends "native" requests through the app itself: no CORS limits of the WebView.
+  // In a browser Lampa falls back to its usual request, so nothing gets worse there.
+  function rezkaArgs(url, opts) {
+    if (!isRezkaUrl(url)) return null;
+    var o = {};
+    if (opts) for (var k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k];
+    o.transport = 'native';
+    var mir = rezkaMirror();
+    // the plugin tries kvk.zone first, then rezka.ag: the mirror takes the place of kvk.zone
+    if (mir && /^https?:\/\/(?:[^\/?#]*\.)?kvk\.zone(?=[\/:?#]|$)/i.test(url)) {
+      url = mir + url.replace(/^https?:\/\/[^\/?#]+/i, '');
+    }
+    return { url: url, opts: o };
+  }
+
+  function wrapHttp(BB) {
+    var H = BB.Http;
+    if (!H || H.__bbx) return;
+    var g = H.getText, p = H.postText, j = H.getJSON;
+    if (typeof g === 'function') H.getText = function (url, opts, onOk, onErr) {
+      var a = rezkaArgs(url, opts);
+      return a ? g.call(this, a.url, a.opts, onOk, onErr) : g.apply(this, arguments);
+    };
+    if (typeof j === 'function') H.getJSON = function (url, opts, onOk, onErr) {
+      var a = rezkaArgs(url, opts);
+      return a ? j.call(this, a.url, a.opts, onOk, onErr) : j.apply(this, arguments);
+    };
+    if (typeof p === 'function') H.postText = function (url, postData, opts, onOk, onErr) {
+      var a = rezkaArgs(url, opts);
+      return a ? p.call(this, a.url, postData, a.opts, onOk, onErr) : p.apply(this, arguments);
+    };
+    H.__bbx = true;
   }
 
   // ---------------------------------------------------------------- 7. выбор качества на экране -> запоминается
@@ -394,6 +552,26 @@
     el.textContent = v === '100' ? '' : '.bb5-page,.bb5-loader{font-size:' + v + '%!important}';
   }
 
+  var MODAL_KEY = 'bbx_modal_scale';
+  function currentModalScale() {
+    var v = '100';
+    try { v = String(window.Lampa.Storage.get(MODAL_KEY, '100')); } catch (e) {}
+    return SCALE_VALUES.hasOwnProperty(v) ? v : '100';
+  }
+
+  // the windows "Настройки", "Источники", "Плагины" and the choice of a variant
+  function applyModalScale() {
+    var el = document.getElementById('bbx-modal-css');
+    if (!el) {
+      el = document.createElement('style');
+      el.id = 'bbx-modal-css';
+      el.type = 'text/css';
+      (document.head || document.documentElement).appendChild(el);
+    }
+    var v = currentModalScale();
+    el.textContent = v === '100' ? '' : '.bb5-set-wrap{font-size:' + v + '%!important}';
+  }
+
   // Lampa's own test for a TV-style screen (TV, Android TV box, no touch)
   function isTvScreen() {
     try {
@@ -443,6 +621,12 @@
         if (q.length && firstTitle.length) q.insertAfter(firstTitle);
         var sc = body.find('[data-name="' + SCALE_KEY + '"]');
         if (sc.length && q.length) sc.insertAfter(q);
+        var ms = body.find('[data-name="' + MODAL_KEY + '"]');
+        if (ms.length && sc.length) ms.insertAfter(sc);
+        // the mirror goes to the "Сеть" group, after the proxy address
+        var mr = body.find('[data-name="' + MIRROR_KEY + '"]');
+        var px = body.find('[data-name$="cors_proxy"]').last();
+        if (mr.length && px.length) mr.insertAfter(px);
       } catch (err) {}
     });
   }
@@ -468,17 +652,34 @@
       component: compId,
       param: { name: SCALE_KEY, type: 'select', values: SCALE_VALUES, default: '100' },
       field: {
-        name: 'Размер экрана BLUE-BUTTON',
-        description: 'Текст, кнопки и строки результатов. На телевизоре обычно удобно 125–150%.'
+        name: 'Размер экрана',
+        description: 'Экран поиска: текст, кнопки и строки результатов. На телевизоре обычно удобно 125–150%.'
       },
       onChange: function () { applyScale(); }
+    });
+    api.addParam({
+      component: compId,
+      param: { name: MODAL_KEY, type: 'select', values: SCALE_VALUES, default: '100' },
+      field: {
+        name: 'Размер окон настроек',
+        description: 'Окна "Настройки", "Источники", "Плагины" и выбор варианта. Отдельно от размера экрана.'
+      },
+      onChange: function () { applyModalScale(); }
+    });
+    api.addParam({
+      component: compId,
+      param: { name: MIRROR_KEY, type: 'input', values: '', default: '', placeholder: 'например, hdrezka.me' },
+      field: {
+        name: 'Зеркало HDrezka',
+        description: 'Свой адрес HDrezka, если kvk.zone и rezka.ag не открываются. Пусто – как в оригинале.'
+      }
     });
     api.addParam({
       component: compId,
       param: { type: 'button' },
       field: {
         name: 'Личная доработка ' + ADDON_VERSION,
-        description: 'Это не официальная версия. Зелёная кнопка и фильтр качества добавлены к плагину ' +
+        description: 'Это не официальная версия. GREEN-BUTTON – зелёная кнопка, фильтр качества и другие изменения поверх плагина ' +
           'BLUE-BUTTON NEXT (автор ANDRPROD). Оригинал: ' + ORIGINAL_URL
       },
       onChange: function () {
@@ -501,10 +702,16 @@
     try { moveQualityUp(); } catch (e5) {}
     try { watchLoader(); } catch (e6) {}
     try { hookQualityMenu(); } catch (e7) {}
-    try { applyScale(); markTv(); } catch (e8) {}
+    try { applyScale(); applyModalScale(); markTv(); } catch (e8) {}
+    try { wrapHttp(BB); } catch (e10) {}
+    try { renameDict(BB); } catch (e11) {}
+    try { recolorCss(); watchNames(); } catch (e12) {}
     try {
       if (window.Lampa.Storage.listener && typeof window.Lampa.Storage.listener.follow === 'function') {
-        window.Lampa.Storage.listener.follow('change', function (e) { if (e && e.name === SCALE_KEY) applyScale(); });
+        window.Lampa.Storage.listener.follow('change', function (e) {
+          if (e && e.name === SCALE_KEY) applyScale();
+          if (e && e.name === MODAL_KEY) applyModalScale();
+        });
       }
     } catch (e9) {}
     return true;
