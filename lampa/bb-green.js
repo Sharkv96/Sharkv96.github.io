@@ -17,8 +17,8 @@
  *   9. понятнее текст об источниках, не успевших за лимит времени;
  *  10. "Размер экрана" 75–200 % с шагом 5 %; на телевизоре – компактный верхний блок;
  *      контрастные ярлыки качества;
- *  11. название на экране и в меню – GREEN-BUTTON, синие элементы экрана – зелёные
- *      (строка об авторе ANDRPROD остаётся как есть);
+ *  11. название на экране и в меню – GREEN-BUTTON с номером версии дополнения, синие элементы экрана –
+ *      приглушённые тёмно-зелёные, спокойные ярлыки качества (строка об авторе ANDRPROD остаётся как есть);
  *  12. HDrezka: запросы через Android-приложение Lampa (без ограничений CORS),
  *      в настройках можно указать своё зеркало;
  *  13. у недоступного источника видно, какой адрес не ответил и почему;
@@ -31,7 +31,7 @@
   if (typeof window === 'undefined' || window.bb_green_addon_loaded) return;
   window.bb_green_addon_loaded = true;
 
-  var ADDON_VERSION = '1.5.0';
+  var ADDON_VERSION = '1.6.0';
   var ORIGINAL_URL = 'https://fikus-sup4ik.github.io/sinia_knopka.io/blue_button';
   var GREEN = '#16a34a';
   var GREEN_SOFT = 'rgba(22,163,74,.3)';
@@ -276,6 +276,7 @@
       try { removeSupport(); } catch (es) {}
       try { rewritePartialNote(); } catch (en) {}
       try { recolorCss(); } catch (ec) {}
+      try { brandVersion(); } catch (ev) {}
       var el = document.querySelector('.bb5-loader__list');
       if (!el || el === watched) return;
       if (listObs) listObs.disconnect();
@@ -334,13 +335,13 @@
     }
   }
 
-  // blue of the plugin's own style sheet -> green of the same brightness
+  // blue of the plugin's own style sheet -> calm dark green (bright green looks acid on a TV)
   var RECOLOR = [
-    [/#2563eb/gi, '#16a34a'], [/#3b82f6/gi, '#22c55e'], [/#60a5fa/gi, '#4ade80'], [/#7aa7ff/gi, '#86efac'],
-    [/#1d4ed8/gi, '#15803d'], [/#93c5fd/gi, '#86efac'], [/#bfdbfe/gi, '#bbf7d0'],
-    [/rgba\(\s*37\s*,\s*99\s*,\s*235/g, 'rgba(22,163,74'],
-    [/rgba\(\s*59\s*,\s*130\s*,\s*246/g, 'rgba(34,197,94'],
-    [/rgba\(\s*96\s*,\s*165\s*,\s*250/g, 'rgba(74,222,128']
+    [/#2563eb/gi, '#166534'], [/#3b82f6/gi, '#15803d'], [/#60a5fa/gi, '#22c55e'], [/#7aa7ff/gi, '#86efac'],
+    [/#1d4ed8/gi, '#14532d'], [/#93c5fd/gi, '#86efac'], [/#bfdbfe/gi, '#bbf7d0'],
+    [/rgba\(\s*37\s*,\s*99\s*,\s*235/g, 'rgba(22,101,52'],
+    [/rgba\(\s*59\s*,\s*130\s*,\s*246/g, 'rgba(21,128,61'],
+    [/rgba\(\s*96\s*,\s*165\s*,\s*250/g, 'rgba(34,197,94']
   ];
 
   function recolorCss() {
@@ -350,6 +351,12 @@
     for (var i = 0; i < RECOLOR.length; i++) css = css.replace(RECOLOR[i][0], RECOLOR[i][1]);
     el.setAttribute('data-bbx-green', '1');
     el.textContent = css;
+  }
+
+  // the header shows the version of this add-on, not of the original
+  function brandVersion() {
+    var el = document.querySelector('.bb5-hero__brand span');
+    if (el && el.textContent !== ADDON_VERSION) el.textContent = ADDON_VERSION;
   }
 
   // ---------------------------------------------------------------- 12. HDrezka
@@ -596,13 +603,14 @@
     '.bbx-tv .bb5-status{margin-top:.4em!important}' +
     '.bbx-tv .bb5-page{padding-top:1em!important}';
 
-  // Quality labels: solid colours and white text, readable on any TV
+  // Quality labels: calm, in the tone of the screen. 1080p dark green, 4K the same with a bright frame,
+  // 720p and lower grey (dimmer for SD). Text stays white or near white for a TV.
   var BADGE_CSS =
-    '.bb5-card__qbadge{background:#15803d!important;color:#fff!important;font-weight:800!important;font-size:1em!important;' +
-      'padding:.25em .6em!important;border-radius:.4em!important;box-shadow:0 0 0 1px rgba(255,255,255,.25)!important}' +
-    '.bb5-card__qbadge--4k{background:#1d4ed8!important}' +
-    '.bb5-card__qbadge--hd{background:#0369a1!important}' +
-    '.bb5-card__qbadge--sd{background:#b45309!important}';
+    '.bb5-card__qbadge{background:#14532d!important;color:#ecfdf5!important;font-weight:800!important;font-size:1em!important;' +
+      'padding:.25em .6em!important;border-radius:.4em!important;box-shadow:none!important}' +
+    '.bb5-card__qbadge--4k{background:#14532d!important;color:#fff!important;box-shadow:0 0 0 2px #4ade80!important}' +
+    '.bb5-card__qbadge--hd{background:rgba(255,255,255,.16)!important;color:#f1f5f9!important}' +
+    '.bb5-card__qbadge--sd{background:rgba(255,255,255,.08)!important;color:#cbd5e1!important}';
 
   // ---------------------------------------------------------------- 5. "Качество" в начале настроек
   function moveQualityUp() {
