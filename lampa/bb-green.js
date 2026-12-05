@@ -12,7 +12,9 @@
  *   4. источники не выключает (Collaps, выключенный версией 1.1.0, включается обратно);
  *   5. результаты – компактными строками вместо одинаковых больших картинок;
  *   6. на экране поиска у пустого источника видна причина ("нет фильма", "недоступен" и т. п.);
- *   7. качество, выбранное кнопкой "Качество" на экране результатов, запоминается для следующих поисков.
+ *   7. качество, выбранное кнопкой "Качество" на экране результатов, запоминается для следующих поисков;
+ *   8. убраны кнопки и пункт "Поддержать автора";
+ *   9. понятнее текст об источниках, не успевших за лимит времени.
  * Если оригинал не найден за 60 с, дополнение ничего не делает.
  * Strict ES5 (старые телевизоры).
  */
@@ -21,7 +23,7 @@
   if (typeof window === 'undefined' || window.bb_green_addon_loaded) return;
   window.bb_green_addon_loaded = true;
 
-  var ADDON_VERSION = '1.2.0';
+  var ADDON_VERSION = '1.3.0';
   var ORIGINAL_URL = 'https://fikus-sup4ik.github.io/sinia_knopka.io/blue_button';
   var GREEN = '#16a34a';
   var GREEN_SOFT = 'rgba(22,163,74,.3)';
@@ -51,7 +53,8 @@
       '.bb5-card__body{flex:1 1 auto;min-width:0;padding:.55em .9em!important}' +
       '.bb5-card__title{font-size:.95em!important;opacity:.75}' +
       '.bb5-card__sub{font-size:1.02em!important;opacity:1!important;font-weight:600;margin-top:.15em!important}' +
-      '.bb5-card__src{font-size:.82em!important}';
+      '.bb5-card__src{font-size:.82em!important}' +
+      '.bb5-chip--support{display:none!important}';
     var s = document.createElement('style');
     s.id = 'bbx-green-css';
     s.type = 'text/css';
@@ -231,6 +234,8 @@
     var listObs = null, watched = null;
     new MutationObserver(function () {
       try { updateQualityChip(); } catch (eq) {}
+      try { removeSupport(); } catch (es) {}
+      try { rewritePartialNote(); } catch (en) {}
       var el = document.querySelector('.bb5-loader__list');
       if (!el || el === watched) return;
       if (listObs) listObs.disconnect();
@@ -310,6 +315,55 @@
     }
   }
 
+  // ---------------------------------------------------------------- 8. без "Поддержать автора"
+  // Three places in the original: the chip on the results screen, the button in its "Настройки"
+  // window and the first item of the plugin settings in Lampa. They are removed from the page.
+  var SUPPORT_RE = /Поддержать автора|Підтримати автора/;
+
+  function removeSupport() {
+    var i, list;
+    list = document.querySelectorAll('.bb5-chip--support');
+    for (i = 0; i < list.length; i++) list[i].parentNode && list[i].parentNode.removeChild(list[i]);
+    list = document.querySelectorAll('.bb5-btn');
+    for (i = 0; i < list.length; i++) {
+      if (!SUPPORT_RE.test(list[i].textContent || '')) continue;
+      var bar = list[i].parentNode;
+      var target = (bar && /\bbb5-bar\b/.test(bar.className) && bar.children.length === 1) ? bar : list[i];
+      if (target.parentNode) target.parentNode.removeChild(target);
+    }
+    list = document.querySelectorAll('.settings-param');
+    for (i = 0; i < list.length; i++) {
+      if (SUPPORT_RE.test(list[i].textContent || '') && list[i].parentNode) list[i].parentNode.removeChild(list[i]);
+    }
+  }
+
+  // ---------------------------------------------------------------- 9. текст о неполной выдаче
+  function plural(n, one, few, many) {
+    var a = Math.abs(n) % 100, b = a % 10;
+    if (a > 10 && a < 20) return many;
+    if (b > 1 && b < 5) return few;
+    if (b === 1) return one;
+    return many;
+  }
+
+  function rewritePartialNote() {
+    var notes = document.querySelectorAll('.bb5-note');
+    for (var i = 0; i < notes.length; i++) {
+      var t = notes[i].textContent || '';
+      var m = /^(Источников с неполной выдачей|Джерел із неповною видачею)[^:]*:\s*(\d+)/.exec(t);
+      if (!m) continue;
+      var n = Number(m[2]);
+      var secs = Math.round(((window.BB8 && window.BB8.SEARCH_HARD_LIMIT_MS) || 12000) / 1000);
+      if (/^Джерел/.test(m[1])) {
+        notes[i].textContent = n + ' ' + plural(n, 'джерело не встигло', 'джерела не встигли', 'джерел не встигли') +
+          ' віддати всі результати за ' + secs + ' ' + plural(secs, 'секунду', 'секунди', 'секунд') + '. Показано те, що встигли знайти.';
+      } else {
+        notes[i].textContent = n + ' ' + plural(n, 'источник не успел', 'источника не успели', 'источников не успели') +
+          ' отдать все результаты за ' + secs + ' ' + plural(secs, 'секунду', 'секунды', 'секунд') + '. Показано то, что успели найти.';
+      }
+    }
+  }
+
   // ---------------------------------------------------------------- 5. "Качество" в начале настроек
   function moveQualityUp() {
     var S = L() && L().Settings;
@@ -318,6 +372,10 @@
       try {
         var body = e && e.body;
         if (!body || !body.find) return;
+        // remove "Поддержать автора" before Lampa puts the remote focus on the first item
+        body.find('.settings-param').each(function () {
+          if (SUPPORT_RE.test(this.textContent || '')) window.$(this).remove();
+        });
         var q = body.find('[data-name="' + QUALITY_KEY + '"]');
         var firstTitle = body.find('.settings-param-title').first();
         if (q.length && firstTitle.length) q.insertAfter(firstTitle);
