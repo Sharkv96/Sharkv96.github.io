@@ -9,8 +9,7 @@
  *   2. логотип на экране поиска убран, в настройках плагина – строка о доработке и ссылка на оригинал;
  *   3. в настройках – "Качество": показываются только варианты выбранного качества,
  *      а если их нет – ближайшее качество выше и ближайшее ниже;
- *   4. источник Collaps выключается один раз (оба его адреса отвечают 410 – удалены);
- *      включить обратно можно в "Включить / выключить источники";
+ *   4. источники не выключает (Collaps, выключенный версией 1.1.0, включается обратно);
  *   5. результаты – компактными строками вместо одинаковых больших картинок;
  *   6. на экране поиска у пустого источника видна причина ("нет фильма", "недоступен" и т. п.).
  * Если оригинал не найден за 60 с, дополнение ничего не делает.
@@ -21,7 +20,7 @@
   if (typeof window === 'undefined' || window.bb_green_addon_loaded) return;
   window.bb_green_addon_loaded = true;
 
-  var ADDON_VERSION = '1.1.0';
+  var ADDON_VERSION = '1.1.1';
   var ORIGINAL_URL = 'https://fikus-sup4ik.github.io/sinia_knopka.io/blue_button';
   var GREEN = '#16a34a';
   var GREEN_SOFT = 'rgba(22,163,74,.3)';
@@ -161,16 +160,15 @@
     SE.createSession = wrapped;
   }
 
-  // ---------------------------------------------------------------- 4. Collaps
-  // Both Collaps addresses (api.nextembed.ws, api.kinogram.best) answer 410 Gone (checked 2026-12-05).
-  // Switched off once; the user can switch it back on in the plugin's source list.
-  function disableDeadSources(BB) {
+  // ---------------------------------------------------------------- Collaps
+  // 1.1.0 switched Collaps off once; 1.1.1 does not. If 1.1.0 did it, switch it back on (once).
+  function undoCollapsOff(BB) {
     try {
-      if (L().Storage.get('bbx_collaps_off_v1', '') === 'done') return;
+      if (L().Storage.get('bbx_collaps_off_v1', '') !== 'done') return;
       if (BB.Storage && typeof BB.Storage.setSourceEnabled === 'function') {
-        BB.Storage.setSourceEnabled('onlinemod_collaps', false);
+        BB.Storage.setSourceEnabled('onlinemod_collaps', true);
       }
-      L().Storage.set('bbx_collaps_off_v1', 'done');
+      L().Storage.set('bbx_collaps_off_v1', 'reverted');
     } catch (e) {}
   }
 
@@ -295,7 +293,7 @@
     try { removeLogo(BB); } catch (e1) {}
     try { wrapSearch(BB); } catch (e2) {}
     try { addSettings(BB); } catch (e3) {}
-    try { disableDeadSources(BB); } catch (e4) {}
+    try { undoCollapsOff(BB); } catch (e4) {}
     try { moveQualityUp(); } catch (e5) {}
     try { watchLoader(); } catch (e6) {}
     return true;
