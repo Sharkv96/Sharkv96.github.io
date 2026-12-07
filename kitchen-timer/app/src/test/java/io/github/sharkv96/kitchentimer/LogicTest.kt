@@ -156,6 +156,23 @@ class LogicTest {
     }
 
     @Test
+    fun bellIsDefaultAndListedFirst() {
+        assertEquals(io.github.sharkv96.kitchentimer.data.Sounds.BELL, repo.get(1)!!.soundUri)
+        assertEquals(io.github.sharkv96.kitchentimer.data.Sounds.BELL, repo.get(2)!!.soundUri)
+        val list = io.github.sharkv96.kitchentimer.data.Sounds.builtIn(app)
+        assertEquals("Колокольчик", list.first().second)
+        assertEquals(15, list.size) // 13 мелодий + пищалка + будильник телефона
+    }
+
+    @Test
+    fun oldBuiltinBellMigratesToNewBell() {
+        val t = io.github.sharkv96.kitchentimer.data.TimerItem.fromJson(
+            org.json.JSONObject().put("id", 5).put("soundUri", "builtin:bell").put("soundTitle", "Колокольчик")
+        )
+        assertEquals(io.github.sharkv96.kitchentimer.data.Sounds.BELL, t.soundUri)
+    }
+
+    @Test
     fun timeFormat() {
         assertEquals("24:37", formatTime(24 * MIN + 37_000))
         assertEquals("1:05:00", formatTime(65 * MIN))

@@ -180,7 +180,7 @@ class TimerRepository private constructor(private val context: Context) {
 
         fun defaultTimers() = listOf(
             TimerItem(1, "Таймер 1", 10 * MIN, 10 * MIN),
-            TimerItem(2, "Таймер 2", 5 * MIN, 5 * MIN, soundUri = Sounds.BEEP, soundTitle = "Пищалка"),
+            TimerItem(2, "Таймер 2", 5 * MIN, 5 * MIN),
         )
 
         @Volatile private var instance: TimerRepository? = null

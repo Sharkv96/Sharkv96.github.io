@@ -9,8 +9,6 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
-import android.media.RingtoneManager
-import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -19,7 +17,6 @@ import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.util.Log
-import io.github.sharkv96.kitchentimer.R
 import io.github.sharkv96.kitchentimer.data.Sounds
 import io.github.sharkv96.kitchentimer.data.TimerItem
 import io.github.sharkv96.kitchentimer.data.TimerRepository
@@ -78,7 +75,6 @@ class RingService : Service() {
 
     private fun play(uriString: String) {
         stopSound()
-        val uri = resolve(uriString)
         val attrs = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
@@ -86,14 +82,13 @@ class RingService : Service() {
         val am = getSystemService(AudioManager::class.java)
         focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
             .setAudioAttributes(attrs).build().also { am.requestAudioFocus(it) }
-        // Выбранный звук → колокольчик → будильник телефона → рингтон: тишины быть не должно
-        val candidates = listOf(uri, resolve(Sounds.BELL), resolve(Sounds.SYSTEM_ALARM),
-            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)).distinct()
+        // Выбранный звук → колокольчик → пищалка → будильник телефона → рингтон: тишины быть не должно
+        val candidates = listOf(uriString, Sounds.BELL, Sounds.BEEP, Sounds.SYSTEM_ALARM, Sounds.SYSTEM_RINGTONE).distinct()
         for (u in candidates) {
             player = try {
                 MediaPlayer().apply {
                     setAudioAttributes(attrs)
-                    setDataSource(this@RingService, u)
+                    Sounds.setSource(this, this@RingService, u)
                     isLooping = true
                     prepare()
                     start()
@@ -105,15 +100,6 @@ class RingService : Service() {
             if (player != null) break
         }
         playingUri = uriString
-    }
-
-    private fun resolve(s: String): Uri = when (s) {
-        Sounds.BELL -> Uri.parse("android.resource://$packageName/${R.raw.bell}")
-        Sounds.BEEP -> Uri.parse("android.resource://$packageName/${R.raw.beep}")
-        Sounds.SYSTEM_ALARM -> RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            ?: Uri.parse("android.resource://$packageName/${R.raw.bell}")
-        else -> Uri.parse(s)
     }
 
     private fun stopSound() {

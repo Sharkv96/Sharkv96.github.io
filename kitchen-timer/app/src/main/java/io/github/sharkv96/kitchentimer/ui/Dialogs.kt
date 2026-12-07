@@ -2,8 +2,6 @@ package io.github.sharkv96.kitchentimer.ui
 
 import android.media.AudioAttributes
 import android.media.MediaPlayer
-import android.media.RingtoneManager
-import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,7 +39,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.sharkv96.kitchentimer.R
 import io.github.sharkv96.kitchentimer.data.Sounds
 import io.github.sharkv96.kitchentimer.data.TimerItem
 import io.github.sharkv96.kitchentimer.data.TimerRepository
@@ -105,24 +102,19 @@ fun TimerSettingsDialog(
     var player by remember { mutableStateOf<MediaPlayer?>(null) }
     DisposableEffect(Unit) { onDispose { player?.release() } }
 
-    fun preview() {
+    fun playNow(uri: String) {
         player?.release()
-        player = null
-        val uri = when (t.soundUri) {
-            Sounds.BELL -> Uri.parse("android.resource://${context.packageName}/${R.raw.bell}")
-            Sounds.BEEP -> Uri.parse("android.resource://${context.packageName}/${R.raw.beep}")
-            Sounds.SYSTEM_ALARM -> RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM)
-            else -> Uri.parse(t.soundUri)
-        } ?: return
         player = runCatching {
             MediaPlayer().apply {
                 setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build())
-                setDataSource(context, uri)
+                Sounds.setSource(this, context, uri)
                 prepare()
                 start()
             }
         }.getOrNull()
     }
+
+    fun preview() = playNow(t.soundUri)
 
     fun close() {
         if (name.isNotBlank() && name != t.name) repo.rename(t.id, name.trim())
@@ -144,11 +136,11 @@ fun TimerSettingsDialog(
                 SwitchRow("Вибрация", t.vibrate) { repo.setVibrate(t.id, it) }
                 Spacer(Modifier.height(4.dp))
                 Text("Мелодия", color = p.sub, fontSize = 13.sp)
-                val custom = t.soundUri !in listOf(Sounds.BELL, Sounds.BEEP, Sounds.SYSTEM_ALARM)
-                SoundRow("Колокольчик", t.soundUri == Sounds.BELL) { repo.setSoundSource(t.id, Sounds.BELL, "Колокольчик") }
-                SoundRow("Пищалка", t.soundUri == Sounds.BEEP) { repo.setSoundSource(t.id, Sounds.BEEP, "Пищалка") }
-                SoundRow("Будильник телефона", t.soundUri == Sounds.SYSTEM_ALARM) {
-                    repo.setSoundSource(t.id, Sounds.SYSTEM_ALARM, "Будильник телефона")
+                val builtIn = remember { Sounds.builtIn(context) }
+                val custom = !Sounds.isBuiltIn(t.soundUri)
+                for ((uri, title) in builtIn) {
+                    // при выборе мелодия сразу проигрывается
+                    SoundRow(title, t.soundUri == uri) { repo.setSoundSource(t.id, uri, title); playNow(uri) }
                 }
                 if (custom) SoundRow(t.soundTitle, true) {}
                 Row {

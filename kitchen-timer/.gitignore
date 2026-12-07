@@ -5,3 +5,7 @@ local.properties
 .idea/
 *.iml
 keystore/
+
+# Сторонние мелодии и собранный APK не публикуются, пока репозиторий публичный
+app/src/main/assets/sounds/
+release/

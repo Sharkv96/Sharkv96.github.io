@@ -4,13 +4,6 @@ import org.json.JSONObject
 
 enum class TimerState { IDLE, RUNNING, PAUSED, RINGING }
 
-/** Источник звука: встроенный звонок, встроенная пищалка, системный будильник или выбранный файл/мелодия. */
-object Sounds {
-    const val BELL = "builtin:bell"
-    const val BEEP = "builtin:beep"
-    const val SYSTEM_ALARM = "system:alarm"
-}
-
 data class TimerItem(
     val id: Long,
     val name: String,
@@ -24,7 +17,7 @@ data class TimerItem(
     val sound: Boolean = true,
     val vibrate: Boolean = true,
     val soundUri: String = Sounds.BELL,
-    val soundTitle: String = "Колокольчик",
+    val soundTitle: String = Sounds.BELL_TITLE,
     /** Когда начал звонить (для автоотключения). */
     val ringingSince: Long = 0L,
 ) {
@@ -51,8 +44,10 @@ data class TimerItem(
             state = runCatching { TimerState.valueOf(o.optString("state")) }.getOrDefault(TimerState.IDLE),
             sound = o.optBoolean("sound", true),
             vibrate = o.optBoolean("vibrate", true),
-            soundUri = o.optString("soundUri", Sounds.BELL),
-            soundTitle = o.optString("soundTitle", "Колокольчик"),
+            soundUri = o.optString("soundUri", Sounds.BELL).let { if (it == Sounds.LEGACY_BELL) Sounds.BELL else it },
+            soundTitle = o.optString("soundUri").let {
+                if (it == Sounds.LEGACY_BELL) Sounds.BELL_TITLE else o.optString("soundTitle", Sounds.BELL_TITLE)
+            },
             ringingSince = o.optLong("ringingSince"),
         )
     }
