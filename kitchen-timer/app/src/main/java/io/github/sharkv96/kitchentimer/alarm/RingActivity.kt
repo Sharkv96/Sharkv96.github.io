@@ -42,6 +42,32 @@ import io.github.sharkv96.kitchentimer.ui.screenBackground
 
 /** Полноэкранный сигнал, в том числе поверх экрана блокировки. */
 class RingActivity : ComponentActivity() {
+    private lateinit var repo: TimerRepository
+    /** Идёт переход в приложение: экран не закрывается сам, пока не решится разблокировка. */
+    private var opening = false
+
+    /** "Стоп и открыть": выключить сигнал, при блокировке попросить разблокировать, затем открыть приложение. */
+    private fun stopAndOpen(id: Long?) {
+        opening = true
+        repo.stopAllRinging()
+        val open = {
+            startActivity(
+                android.content.Intent(this, io.github.sharkv96.kitchentimer.ui.MainActivity::class.java)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra(AlarmScheduler.EXTRA_ID, id ?: -1L),
+            )
+            finish()
+        }
+        val km = getSystemService(android.app.KeyguardManager::class.java)
+        if (km != null && km.isKeyguardLocked) {
+            km.requestDismissKeyguard(this, object : android.app.KeyguardManager.KeyguardDismissCallback() {
+                override fun onDismissSucceeded() { open() }
+                override fun onDismissCancelled() { finish() } // сигнал уже выключен, остаёмся на экране блокировки
+                override fun onDismissError() { finish() }
+            })
+        } else open()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= 27) {
@@ -53,6 +79,7 @@ class RingActivity : ComponentActivity() {
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val repo = TimerRepository.get(this)
+        this.repo = repo
         setContent {
             val timers by repo.timers.collectAsStateWithLifecycle()
             val settings by repo.settings.collectAsStateWithLifecycle()
@@ -60,12 +87,13 @@ class RingActivity : ComponentActivity() {
             val others = timers.filter { it.state == TimerState.RUNNING || it.state == TimerState.PAUSED }
             var now by androidx.compose.runtime.remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis()) }
             LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(500); now = System.currentTimeMillis() } }
-            LaunchedEffect(ringing.isEmpty()) { if (ringing.isEmpty()) finish() }
+            LaunchedEffect(ringing.isEmpty()) { if (ringing.isEmpty() && !opening) finish() }
             KitchenTheme(settings.theme, settings.glass) {
                 RingScreen(
                     ringing,
                     others = others, now = now,
                     onStop = { repo.stopAllRinging() },
+                    onStopAndOpen = { stopAndOpen(ringing.firstOrNull()?.id) },
                     onAddMinute = { repo.add(it, TimerRepository.MIN) },
                 )
             }
@@ -74,7 +102,7 @@ class RingActivity : ComponentActivity() {
 }
 
 @Composable
-fun RingScreen(ringing: List<TimerItem>, others: List<TimerItem> = emptyList(), now: Long = 0, onStop: () -> Unit, onAddMinute: (Long) -> Unit) {
+fun RingScreen(ringing: List<TimerItem>, others: List<TimerItem> = emptyList(), now: Long = 0, onStop: () -> Unit, onAddMinute: (Long) -> Unit, onStopAndOpen: () -> Unit = {}) {
     val p = LocalPalette.current
     Column(
         Modifier.fillMaxSize().screenBackground(p).padding(24.dp),
@@ -96,6 +124,16 @@ fun RingScreen(ringing: List<TimerItem>, others: List<TimerItem> = emptyList(), 
                 Icon(KIcons.Stop, null, tint = Color.White, modifier = Modifier.size(48.dp))
                 Text("Стоп", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
+        }
+        Spacer(Modifier.height(20.dp))
+        Box(
+            Modifier
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
+                .background(p.ringing.copy(alpha = .16f))
+                .clickable(onClick = onStopAndOpen)
+                .padding(horizontal = 28.dp, vertical = 14.dp),
+        ) {
+            Text("Стоп и открыть", color = p.ringing, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
         if (others.isNotEmpty()) {
             // остальные таймеры продолжают идти – видно, сколько им осталось
