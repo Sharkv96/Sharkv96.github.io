@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Кухонный таймер</string>
+    <string name="widget_description">Запущенные таймеры</string>
+</resources>

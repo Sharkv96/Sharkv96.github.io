@@ -1,0 +1,164 @@
+package io.github.sharkv96.kitchentimer
+
+import android.app.AlarmManager
+import android.app.Application
+import android.content.Intent
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.sharkv96.kitchentimer.alarm.AlarmReceiver
+import io.github.sharkv96.kitchentimer.alarm.AlarmScheduler
+import io.github.sharkv96.kitchentimer.alarm.RingService
+import io.github.sharkv96.kitchentimer.data.TimerRepository
+import io.github.sharkv96.kitchentimer.data.TimerRepository.Companion.MIN
+import io.github.sharkv96.kitchentimer.data.TimerState
+import io.github.sharkv96.kitchentimer.data.formatTime
+import io.github.sharkv96.kitchentimer.widget.TimerWidget
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34])
+class LogicTest {
+    private lateinit var app: Application
+    private lateinit var repo: TimerRepository
+    private var now = 1_000_000_000L
+
+    @Before
+    fun setUp() {
+        app = ApplicationProvider.getApplicationContext()
+        TimerRepository.resetForTests()
+        repo = TimerRepository.get(app)
+        repo.clock = { now }
+    }
+
+    private fun alarms() = shadowOf(app.getSystemService(AlarmManager::class.java))
+
+    @Test
+    fun defaultTimers() {
+        val t = repo.timers.value
+        assertEquals(2, t.size)
+        assertEquals(10 * MIN, t[0].remainingMs)
+    }
+
+    @Test
+    fun startSchedulesExactAlarmAtEnd() {
+        repo.start(1)
+        val t = repo.get(1)!!
+        assertEquals(TimerState.RUNNING, t.state)
+        assertEquals(now + 10 * MIN, t.endAt)
+        val next = alarms().peekNextScheduledAlarm()
+        assertNotNull(next)
+        assertEquals(now + 10 * MIN, next!!.triggerAtTime)
+    }
+
+    @Test
+    fun pauseKeepsRemainingAndCancelsAlarm() {
+        repo.start(1)
+        now += 3 * MIN
+        repo.pause(1)
+        val t = repo.get(1)!!
+        assertEquals(TimerState.PAUSED, t.state)
+        assertEquals(7 * MIN, t.remainingMs)
+        assertNull(alarms().peekNextScheduledAlarm())
+        now += 60 * MIN
+        repo.start(1)
+        assertEquals(now + 7 * MIN, repo.get(1)!!.endAt)
+    }
+
+    @Test
+    fun addTimeWhileRunningMovesAlarm() {
+        repo.start(1)
+        repo.add(1, 5 * MIN)
+        assertEquals(now + 15 * MIN, alarms().peekNextScheduledAlarm()!!.triggerAtTime)
+        assertEquals(1, alarms().scheduledAlarms.size)
+    }
+
+    @Test
+    fun addTimeWhenIdleChangesPreset() {
+        repo.add(2, 30_000)
+        assertEquals(5 * MIN + 30_000, repo.get(2)!!.durationMs)
+    }
+
+    @Test
+    fun alarmReceiverMakesTimerRingAndStartsService() {
+        repo.start(1)
+        now += 10 * MIN
+        AlarmReceiver().onReceive(app, Intent().putExtra(AlarmScheduler.EXTRA_ID, 1L))
+        assertEquals(TimerState.RINGING, repo.get(1)!!.state)
+        val started = shadowOf(app).nextStartedService
+        assertEquals(RingService::class.java.name, started.component!!.className)
+    }
+
+    @Test
+    fun stopRingingRestoresPreset() {
+        repo.start(1)
+        repo.onAlarm(1)
+        repo.stopRinging(1)
+        val t = repo.get(1)!!
+        assertEquals(TimerState.IDLE, t.state)
+        assertEquals(10 * MIN, t.remainingMs)
+    }
+
+    @Test
+    fun plusMinuteOnRingingTimerSnoozes() {
+        repo.start(1)
+        repo.onAlarm(1)
+        repo.add(1, MIN)
+        val t = repo.get(1)!!
+        assertEquals(TimerState.RUNNING, t.state)
+        assertEquals(now + MIN, t.endAt)
+    }
+
+    @Test
+    fun recoverRingsExpiredTimersAfterReboot() {
+        repo.start(1)
+        now += 11 * MIN
+        repo.recover()
+        assertEquals(TimerState.RINGING, repo.get(1)!!.state)
+    }
+
+    @Test
+    fun stateIsPersisted() {
+        repo.rename(1, "Макароны")
+        repo.setRemaining(1, 8 * MIN)
+        repo.start(1)
+        TimerRepository.resetForTests()
+        val again = TimerRepository.get(app)
+        val t = again.get(1)!!
+        assertEquals("Макароны", t.name)
+        assertEquals(TimerState.RUNNING, t.state)
+        assertEquals(now + 8 * MIN, t.endAt)
+    }
+
+    @Test
+    fun addAndDeleteTimers() {
+        val id = repo.addTimer()
+        assertEquals("Таймер 3", repo.get(id)!!.name)
+        repo.delete(id)
+        assertEquals(2, repo.timers.value.size)
+        repo.delete(1)
+        repo.delete(2) // последний не удаляется
+        assertEquals(1, repo.timers.value.size)
+    }
+
+    @Test
+    fun widgetShowsRunningFirst() {
+        repo.start(2)
+        val order = TimerWidget.ordered(repo.timers.value).map { it.id }
+        assertEquals(listOf(2L, 1L), order)
+        TimerWidget.build(app, repo.timers.value, now) // не падает
+    }
+
+    @Test
+    fun timeFormat() {
+        assertEquals("24:37", formatTime(24 * MIN + 37_000))
+        assertEquals("1:05:00", formatTime(65 * MIN))
+        assertEquals("00:01", formatTime(1))
+    }
+}

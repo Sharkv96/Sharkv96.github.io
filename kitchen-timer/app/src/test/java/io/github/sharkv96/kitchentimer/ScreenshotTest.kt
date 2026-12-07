@@ -1,0 +1,136 @@
+package io.github.sharkv96.kitchentimer
+
+import android.app.Application
+import android.widget.FrameLayout
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import io.github.sharkv96.kitchentimer.alarm.RingScreen
+import io.github.sharkv96.kitchentimer.data.AppSettings
+import io.github.sharkv96.kitchentimer.data.ThemeMode
+import io.github.sharkv96.kitchentimer.data.TimerRepository
+import io.github.sharkv96.kitchentimer.data.TimerRepository.Companion.MIN
+import io.github.sharkv96.kitchentimer.ui.DialogKind
+import io.github.sharkv96.kitchentimer.ui.KitchenTheme
+import io.github.sharkv96.kitchentimer.ui.MainScreen
+import io.github.sharkv96.kitchentimer.ui.Reliability
+import io.github.sharkv96.kitchentimer.ui.SettingsActions
+import io.github.sharkv96.kitchentimer.ui.SettingsScreen
+import io.github.sharkv96.kitchentimer.widget.TimerWidget
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w393dp-h852dp-xxhdpi")
+class ScreenshotTest {
+    @get:Rule val compose = createComposeRule()
+    private lateinit var repo: TimerRepository
+    private val now = 1_700_000_000_000L
+    private val dir = System.getProperty("user.dir") + "/../screenshots"
+
+    @Before
+    fun setUp() {
+        TimerRepository.resetForTests()
+        repo = TimerRepository.get(ApplicationProvider.getApplicationContext<Application>())
+        repo.clock = { now }
+    }
+
+    private fun main(name: String, theme: ThemeMode = ThemeMode.LIGHT, dialog: DialogKind? = null, menu: Boolean = false) {
+        compose.setContent {
+            KitchenTheme(theme) {
+                MainScreen(
+                    repo = repo, timers = repo.timers.value, settings = repo.settings.value, now = now,
+                    darkNow = theme == ThemeMode.DARK, focusTimerId = null, onFocusConsumed = {},
+                    onOpenSettings = {}, onPickRingtone = {}, onPickFile = {},
+                    initialDialog = dialog, initialMenuOpen = menu,
+                )
+            }
+        }
+        compose.waitForIdle()
+        if (dialog != null || menu) captureScreenRoboImage("$dir/$name.png")
+        else compose.onRoot().captureRoboImage("$dir/$name.png")
+    }
+
+    private fun running() {
+        repo.rename(1, "Макароны")
+        repo.setRemaining(1, 24 * MIN + 37_000)
+        repo.start(1)
+        repo.rename(2, "Яйца")
+        repo.setRemaining(2, 9 * MIN)
+        repo.start(2)
+    }
+
+    @Test fun s01_idle() = main("01_idle")
+
+    @Test fun s02_running() { running(); main("02_running") }
+
+    @Test fun s03_ringing() {
+        repo.rename(1, "Макароны")
+        repo.start(1)
+        repo.onAlarm(1)
+        main("03_ringing")
+    }
+
+    @Test fun s04_dark() { running(); main("04_dark", ThemeMode.DARK) }
+
+    // Robolectric зависает на поле ввода в диалоге при ширине > 320dp, поэтому диалоги снимаются на узком экране
+    @Test @Config(qualifiers = "w320dp-h700dp-xxhdpi") fun s05_keyboard() = main("05_keyboard", dialog = DialogKind.KEYBOARD)
+
+    @Test @Config(qualifiers = "w320dp-h700dp-xxhdpi") fun s06_timer_settings() { repo.rename(1, "Макароны"); main("06_timer_settings", dialog = DialogKind.TIMER_SETTINGS) }
+
+    @Test fun s07_menu() = main("07_menu", menu = true)
+
+    @Test fun s08_settings() {
+        compose.setContent {
+            KitchenTheme(ThemeMode.LIGHT) {
+                SettingsScreen(
+                    AppSettings(), Reliability(true, true, true, false), "1.0",
+                    SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}),
+                )
+            }
+        }
+        compose.onRoot().captureRoboImage("$dir/08_settings.png")
+    }
+
+    @Test fun s09_ring_screen() {
+        repo.rename(1, "Макароны")
+        repo.start(1)
+        repo.onAlarm(1)
+        compose.setContent {
+            KitchenTheme(ThemeMode.DARK) { RingScreen(repo.timers.value.filter { it.id == 1L }, {}, {}) }
+        }
+        compose.onRoot().captureRoboImage("$dir/09_ring_screen.png")
+    }
+
+    @Test fun s10_widget() {
+        running()
+        repo.addTimer()
+        val ctx = ApplicationProvider.getApplicationContext<Application>()
+        val views = TimerWidget.build(ctx, repo.timers.value, now)
+        val parent = FrameLayout(ctx)
+        val v = views.apply(ctx, parent)
+        val w = (300 * ctx.resources.displayMetrics.density).toInt()
+        val h = (190 * ctx.resources.displayMetrics.density).toInt()
+        v.measure(
+            android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY),
+            android.view.View.MeasureSpec.makeMeasureSpec(h, android.view.View.MeasureSpec.EXACTLY),
+        )
+        v.layout(0, 0, w, h)
+        val pad = (24 * ctx.resources.displayMetrics.density).toInt()
+        val bmp = android.graphics.Bitmap.createBitmap(w + pad * 2, h + pad * 2, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bmp)
+        canvas.drawColor(0xFF5B6B7A.toInt()) // условные обои
+        canvas.translate(pad.toFloat(), pad.toFloat())
+        v.draw(canvas)
+        java.io.File(dir).mkdirs()
+        java.io.File("$dir/10_widget.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
+}
