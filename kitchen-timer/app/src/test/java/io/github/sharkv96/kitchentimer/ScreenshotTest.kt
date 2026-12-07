@@ -125,6 +125,25 @@ class ScreenshotTest {
         repo.rename(1, "Макароны"); main("14_glass_dialog", dialog = DialogKind.TIMER_SETTINGS, glass = true)
     }
 
+    @Test fun s15_reset_buttons() {
+        running()
+        repo.pause(1)
+        main("15_reset_buttons", ThemeMode.DARK, glass = true)
+    }
+
+    @Test fun s16_menu_glass() { main("16_menu_glass", glass = true, menu = true) }
+
+    @Test @Config(qualifiers = "w320dp-h700dp-xxhdpi") fun s17_reset_all_confirm() {
+        running()
+        main("17_reset_all_confirm", ThemeMode.DARK, dialog = DialogKind.RESET_ALL, glass = true)
+    }
+
+    @Test @Config(qualifiers = "w320dp-h700dp-xxhdpi") fun s18_reset_buttons_narrow() {
+        running()
+        repo.pause(1)
+        main("18_reset_buttons_narrow", ThemeMode.LIGHT, glass = true)
+    }
+
     @Test fun s10_widget() {
         repo.updateSettings { it.copy(glass = true) }
         running()

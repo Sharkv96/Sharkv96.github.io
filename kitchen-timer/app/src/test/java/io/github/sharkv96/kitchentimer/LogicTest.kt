@@ -173,6 +173,17 @@ class LogicTest {
     }
 
     @Test
+    fun resetAllStopsEverything() {
+        repo.start(1)
+        repo.start(2)
+        repo.onAlarm(2)
+        repo.resetAll()
+        assertEquals(listOf(TimerState.IDLE, TimerState.IDLE), repo.timers.value.map { it.state })
+        assertEquals(10 * MIN, repo.get(1)!!.remainingMs)
+        assertNull(alarms().peekNextScheduledAlarm())
+    }
+
+    @Test
     fun timeFormat() {
         assertEquals("24:37", formatTime(24 * MIN + 37_000))
         assertEquals("1:05:00", formatTime(65 * MIN))

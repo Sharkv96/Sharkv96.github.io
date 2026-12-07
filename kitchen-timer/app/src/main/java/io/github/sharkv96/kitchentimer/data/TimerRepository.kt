@@ -110,6 +110,14 @@ class TimerRepository private constructor(private val context: Context) {
         else it.copy(state = TimerState.IDLE, remainingMs = it.durationMs, ringingSince = 0)
     }
 
+    /** Сбросить все таймеры к заданному времени (идущие, на паузе и звонящие). */
+    fun resetAll() {
+        commit(_timers.value.map {
+            if (it.state == TimerState.IDLE) it
+            else it.copy(state = TimerState.IDLE, remainingMs = it.durationMs, endAt = 0, ringingSince = 0)
+        })
+    }
+
     fun stopAllRinging() {
         _timers.value.filter { it.state == TimerState.RINGING }.forEach { stopRinging(it.id) }
     }

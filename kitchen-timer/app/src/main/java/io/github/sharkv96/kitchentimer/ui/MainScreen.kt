@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -61,7 +62,7 @@ import io.github.sharkv96.kitchentimer.data.TimerState
 import io.github.sharkv96.kitchentimer.data.formatTime
 import kotlinx.coroutines.launch
 
-enum class DialogKind { KEYBOARD, TIMER_SETTINGS }
+enum class DialogKind { KEYBOARD, TIMER_SETTINGS, RESET_ALL }
 
 @Composable
 fun MainScreen(
@@ -113,7 +114,13 @@ fun MainScreen(
                 IconButton(onClick = { menuOpen = true }) {
                     Icon(Icons.Filled.MoreVert, "Меню", tint = p.text)
                 }
-                DropdownMenu(menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenu(
+                    menuOpen, onDismissRequest = { menuOpen = false },
+                    // меню всегда непрозрачное и с тенью, чтобы перекрывать экран в любом стиле
+                    containerColor = p.dialog.copy(alpha = 1f),
+                    shape = RoundedCornerShape(16.dp),
+                    shadowElevation = 12.dp,
+                ) {
                     DropdownMenuItem(
                         text = { Text("Не гасить экран") },
                         trailingIcon = { Checkbox(settings.keepScreenOn, null) },
@@ -184,6 +191,8 @@ fun MainScreen(
                 preview = if (t.id == current.id) dragPreview else null,
                 onEdit = { dialog = DialogKind.TIMER_SETTINGS },
                 onReset = { repo.reset(t.id) },
+                anyActive = timers.any { it.state != TimerState.IDLE },
+                onResetAll = { dialog = DialogKind.RESET_ALL },
                 onDragValue = { dragPreview = it },
                 onDragCommit = { repo.setRemaining(t.id, it) },
                 onCenter = { repo.toggle(t.id) },
@@ -277,6 +286,16 @@ fun MainScreen(
             onPickFile = { onPickFile(current.id) },
             onDismiss = { dialog = null },
         )
+        DialogKind.RESET_ALL -> androidx.compose.material3.AlertDialog(
+            onDismissRequest = { dialog = null },
+            containerColor = p.dialog,
+            title = { Text("Сбросить все таймеры?", color = p.text) },
+            text = { Text("Все идущие, стоящие на паузе и звонящие таймеры вернутся к заданному времени.", color = p.sub) },
+            confirmButton = {
+                TextButton(onClick = { repo.resetAll(); dialog = null }) { Text("Сбросить все", fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = { TextButton(onClick = { dialog = null }) { Text("Отмена") } },
+        )
         null -> Unit
     }
 }
@@ -288,6 +307,8 @@ private fun TimerPage(
     preview: Long?,
     onEdit: () -> Unit,
     onReset: () -> Unit,
+    anyActive: Boolean,
+    onResetAll: () -> Unit,
     onDragValue: (Long?) -> Unit,
     onDragCommit: (Long) -> Unit,
     onCenter: () -> Unit,
@@ -295,6 +316,7 @@ private fun TimerPage(
     val p = LocalPalette.current
     val remaining = t.remainingAt(now)
     val shown = preview ?: remaining
+    val canReset = t.state == TimerState.RUNNING || t.state == TimerState.PAUSED
     Column(
         Modifier.fillMaxSize().padding(horizontal = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -323,29 +345,59 @@ private fun TimerPage(
                     TimerState.PAUSED -> "на паузе"
                     else -> ""
                 }
-                Box(Modifier.height(36.dp), contentAlignment = Alignment.Center) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (sub.isNotEmpty()) Text(sub, color = p.sub, fontSize = 14.sp)
-                        if (t.state == TimerState.RUNNING || t.state == TimerState.PAUSED) {
-                            TextButton(onClick = onReset) { Text("Сброс", color = p.accent) }
-                        }
-                    }
+                Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
+                    if (sub.isNotEmpty()) Text(sub, color = p.sub, fontSize = 15.sp)
                 }
             }
             Box(Modifier.align(Alignment.TopEnd).padding(top = 20.dp)) {
                 RoundButton(Icons.Filled.Edit, "Изменить таймер", size = 50.dp, onClick = onEdit)
             }
         }
-        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            // циферблат вписывается и по ширине, и по высоте (на низких экранах не наезжает на текст)
+            val side = minOf(maxWidth, maxHeight, 420.dp)
             Dial(
                 remainingMs = remaining,
                 state = t.state,
                 onDragValue = onDragValue,
                 onDragCommit = onDragCommit,
                 onCenterClick = onCenter,
-                modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
+                modifier = Modifier.size(side),
             )
         }
+        // Под циферблатом: сброс этого таймера и сброс всех таймеров
+        androidx.compose.foundation.layout.BoxWithConstraints(
+            Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.Center,
+        ) {
+            // на узких экранах без значков, чтобы обе надписи помещались целиком
+            val icon = if (maxWidth >= 300.dp) Icons.Filled.Refresh else null
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (canReset) PillButton("Сброс", icon, onReset)
+                if (anyActive) PillButton("Сбросить все", icon, onResetAll)
+            }
+        }
+    }
+}
+
+@Composable
+fun PillButton(label: String, icon: ImageVector?, onClick: () -> Unit) {
+    val p = LocalPalette.current
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    Row(
+        Modifier
+            .height(48.dp)
+            .neu(p, 24.dp, pressed = pressed)
+            .clip(RoundedCornerShape(24.dp))
+            .clickable(interaction, indication = null, onClick = onClick)
+            .padding(horizontal = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) {
+            Icon(icon, null, tint = p.accent, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(label, color = p.text, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)
     }
 }
 
