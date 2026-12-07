@@ -35,6 +35,7 @@ class LogicTest {
         TimerRepository.resetForTests()
         repo = TimerRepository.get(app)
         repo.clock = { now }
+        repo.setRemaining(1, 10 * MIN) // базовое время для проверок
         repo.addTimer() // "Таймер 2" для проверок с двумя таймерами
     }
 
@@ -44,7 +45,7 @@ class LogicTest {
     fun defaultTimers() {
         val d = TimerRepository.defaultTimers()
         assertEquals(1, d.size)
-        assertEquals(10 * MIN, d[0].remainingMs)
+        assertEquals(0L, d[0].remainingMs)
     }
 
     @Test

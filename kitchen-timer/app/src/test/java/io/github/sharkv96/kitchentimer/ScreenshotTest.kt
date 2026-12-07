@@ -45,6 +45,7 @@ class ScreenshotTest {
         TimerRepository.resetForTests()
         repo = TimerRepository.get(ApplicationProvider.getApplicationContext<Application>())
         repo.clock = { now }
+        repo.setRemaining(1, 10 * MIN)
         repo.addTimer()
     }
 
@@ -183,6 +184,7 @@ class ScreenshotTest {
     /** 1.5: при первом запуске один таймер; "+" добавляет таймер на 00:00. */
     private fun fresh(name: String, pressPlus: Boolean) {
         repo.delete(2)
+        repo.setRemaining(1, 0) // как при чистой установке
         compose.setContent {
             val ts by repo.timers.collectAsState()
             val st by repo.settings.collectAsState()

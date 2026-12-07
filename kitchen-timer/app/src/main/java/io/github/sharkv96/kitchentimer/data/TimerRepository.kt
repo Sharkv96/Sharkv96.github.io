@@ -207,7 +207,7 @@ class TimerRepository private constructor(private val context: Context) {
         /** Стандартный таймер один; остальные добавляются кнопкой "+" и удаляются "Сбросить все". */
         private const val CLEANUP_V15 = "cleanup_v15"
 
-        fun defaultTimers() = listOf(TimerItem(1, "Таймер 1", 10 * MIN, 10 * MIN))
+        fun defaultTimers() = listOf(TimerItem(1, "Таймер 1", 0, 0))
 
         @Volatile private var instance: TimerRepository? = null
 
