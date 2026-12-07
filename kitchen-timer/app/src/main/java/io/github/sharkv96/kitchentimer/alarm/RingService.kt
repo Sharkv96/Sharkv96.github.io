@@ -86,25 +86,23 @@ class RingService : Service() {
         val am = getSystemService(AudioManager::class.java)
         focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
             .setAudioAttributes(attrs).build().also { am.requestAudioFocus(it) }
-        player = try {
-            MediaPlayer().apply {
-                setAudioAttributes(attrs)
-                setDataSource(this@RingService, uri)
-                isLooping = true
-                prepare()
-                start()
-            }
-        } catch (e: Exception) {
-            Log.w("RingService", "Не удалось воспроизвести $uriString, звучит колокольчик", e)
-            runCatching {
+        // Выбранный звук → колокольчик → будильник телефона → рингтон: тишины быть не должно
+        val candidates = listOf(uri, resolve(Sounds.BELL), resolve(Sounds.SYSTEM_ALARM),
+            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)).distinct()
+        for (u in candidates) {
+            player = try {
                 MediaPlayer().apply {
                     setAudioAttributes(attrs)
-                    setDataSource(this@RingService, resolve(Sounds.BELL))
+                    setDataSource(this@RingService, u)
                     isLooping = true
                     prepare()
                     start()
                 }
-            }.getOrNull()
+            } catch (e: Exception) {
+                Log.w("RingService", "Не удалось воспроизвести $u", e)
+                null
+            }
+            if (player != null) break
         }
         playingUri = uriString
     }

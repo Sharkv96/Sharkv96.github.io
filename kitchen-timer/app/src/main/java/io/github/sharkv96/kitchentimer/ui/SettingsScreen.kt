@@ -40,6 +40,7 @@ data class Reliability(
     val exactAlarms: Boolean?,
     val fullScreen: Boolean?,
     val batteryUnrestricted: Boolean,
+    val alarmVolumeOn: Boolean = true,
 )
 
 data class SettingsActions(
@@ -54,6 +55,7 @@ data class SettingsActions(
     val openAppInfo: () -> Unit,
     val addWidget: (() -> Unit)?,
     val back: () -> Unit,
+    val fixVolume: () -> Unit = {},
 )
 
 @Composable
@@ -95,6 +97,7 @@ fun SettingsScreen(settings: AppSettings, rel: Reliability, version: String, a: 
                 color = p.sub, fontSize = 13.sp,
             )
             Spacer(Modifier.height(6.dp))
+            CheckRow("Громкость будильника не на нуле", rel.alarmVolumeOn, a.fixVolume)
             CheckRow("Уведомления", rel.notifications, a.fixNotifications)
             rel.exactAlarms?.let { CheckRow("Точные будильники", it, a.fixExactAlarms) }
             rel.fullScreen?.let { CheckRow("Сигнал поверх экрана блокировки", it, a.fixFullScreen) }

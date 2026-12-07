@@ -155,6 +155,8 @@ class MainActivity : ComponentActivity() {
             exactAlarms = if (Build.VERSION.SDK_INT >= 31) AlarmScheduler.canScheduleExact(am) else null,
             fullScreen = if (Build.VERSION.SDK_INT >= 34) nm.canUseFullScreenIntent() else null,
             batteryUnrestricted = pm.isIgnoringBatteryOptimizations(packageName),
+            alarmVolumeOn = getSystemService(android.media.AudioManager::class.java)
+                .getStreamVolume(android.media.AudioManager.STREAM_ALARM) > 0,
         )
     }
 
@@ -188,6 +190,14 @@ class MainActivity : ComponentActivity() {
             open(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkgUri()))
         },
         openAppInfo = { open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkgUri())) },
+        fixVolume = {
+            // Показывает системный ползунок громкости будильника
+            getSystemService(android.media.AudioManager::class.java).adjustStreamVolume(
+                android.media.AudioManager.STREAM_ALARM, android.media.AudioManager.ADJUST_RAISE,
+                android.media.AudioManager.FLAG_SHOW_UI,
+            )
+            refreshReliability()
+        },
         addWidget = getSystemService(AppWidgetManager::class.java)
             ?.takeIf { it.isRequestPinAppWidgetSupported }
             ?.let { awm -> { awm.requestPinAppWidget(ComponentName(this, TimerWidget::class.java), null, null); Unit } },
