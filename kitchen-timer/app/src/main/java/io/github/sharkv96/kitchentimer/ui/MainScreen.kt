@@ -299,38 +299,41 @@ private fun TimerPage(
         Modifier.fillMaxSize().padding(horizontal = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                t.name, color = p.text, fontSize = 20.sp, fontWeight = FontWeight.Medium,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 240.dp),
-            )
-            IconButton(onClick = onEdit, modifier = Modifier.size(36.dp)) {
-                Icon(Icons.Filled.Edit, "Изменить", tint = p.sub, modifier = Modifier.size(18.dp))
-            }
-        }
-        val timeColor = when (t.state) {
-            TimerState.RINGING -> p.ringing
-            TimerState.PAUSED -> p.sub
-            else -> p.text
-        }
-        Text(
-            if (t.state == TimerState.RINGING) "Время вышло!" else formatTime(shown),
-            color = timeColor, fontSize = if (t.state == TimerState.RINGING) 40.sp else 52.sp,
-            fontWeight = FontWeight.Bold, maxLines = 1,
-            textAlign = TextAlign.Center, letterSpacing = 1.sp,
-        )
-        val sub = when (t.state) {
-            TimerState.RUNNING -> "до ${clockTime(t.endAt)}"
-            TimerState.PAUSED -> "на паузе"
-            else -> ""
-        }
-        Box(Modifier.height(36.dp), contentAlignment = Alignment.Center) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (sub.isNotEmpty()) Text(sub, color = p.sub, fontSize = 14.sp)
-                if (t.state == TimerState.RUNNING || t.state == TimerState.PAUSED) {
-                    TextButton(onClick = onReset) { Text("Сброс", color = p.accent) }
+        // Шапка: название и время по центру, отдельная круглая кнопка "изменить" справа
+        Box(Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    t.name, color = p.text, fontSize = 20.sp, fontWeight = FontWeight.Medium,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 200.dp),
+                )
+                val timeColor = when (t.state) {
+                    TimerState.RINGING -> p.ringing
+                    TimerState.PAUSED -> p.sub
+                    else -> p.text
                 }
+                Text(
+                    if (t.state == TimerState.RINGING) "Время вышло!" else formatTime(shown),
+                    color = timeColor, fontSize = if (t.state == TimerState.RINGING) 40.sp else 52.sp,
+                    fontWeight = FontWeight.Bold, maxLines = 1,
+                    textAlign = TextAlign.Center, letterSpacing = 1.sp,
+                )
+                val sub = when (t.state) {
+                    TimerState.RUNNING -> "до ${clockTime(t.endAt)}"
+                    TimerState.PAUSED -> "на паузе"
+                    else -> ""
+                }
+                Box(Modifier.height(36.dp), contentAlignment = Alignment.Center) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (sub.isNotEmpty()) Text(sub, color = p.sub, fontSize = 14.sp)
+                        if (t.state == TimerState.RUNNING || t.state == TimerState.PAUSED) {
+                            TextButton(onClick = onReset) { Text("Сброс", color = p.accent) }
+                        }
+                    }
+                }
+            }
+            Box(Modifier.align(Alignment.TopEnd).padding(top = 20.dp)) {
+                RoundButton(Icons.Filled.Edit, "Изменить таймер", size = 50.dp, onClick = onEdit)
             }
         }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
