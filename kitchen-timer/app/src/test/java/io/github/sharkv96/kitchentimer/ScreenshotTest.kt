@@ -6,6 +6,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.test.core.app.ApplicationProvider
@@ -216,6 +218,60 @@ class ScreenshotTest {
         val id3 = repo.addTimer(); repo.setRemaining(id3, 224_000); repo.start(id3)
         val id4 = repo.addTimer(); repo.setRemaining(id4, 120_000); repo.start(id4); repo.pause(id4)
         main("25_other_timers", glass = true)
+    }
+
+    /** 1.10: сверху все запущенные таймеры (и открытый тоже), внизу −30s. */
+    @Test fun s26_all_running_chips() {
+        repo.setRemaining(1, 48_000); repo.start(1)
+        repo.setRemaining(2, 114_000); repo.start(2)
+        live("26_all_running_chips", page = 1)
+    }
+
+    @Test @Config(qualifiers = "w320dp-h640dp-xxhdpi")
+    fun s27_narrow_minus30() {
+        repo.setRemaining(1, 48_000); repo.start(1)
+        repo.setRemaining(2, 114_000); repo.start(2)
+        live("27_narrow_minus30", page = 1)
+    }
+
+    /** Галочка "Под левую руку" в меню переставляет кнопки и снимается обратно. */
+    @Test fun s28_left_handed_toggle() {
+        live(null, page = 0)
+        fun x(desc: String) = compose.onAllNodesWithContentDescription(desc)[0].fetchSemanticsNode().boundsInRoot.center.x // [0] – видимая страница
+        fun xs() = listOf(x("Изменить таймер"), x("Звук"), x("Настройки таймера"), x("Ввести время"))
+        val right = xs()
+        org.junit.Assert.assertTrue("карандаш справа от звука", right[0] > right[1])
+        org.junit.Assert.assertTrue("настройки справа от клавиатуры", right[2] > right[3])
+        compose.onNodeWithContentDescription("Меню").performClick()
+        compose.onNodeWithText("Под левую руку").performClick()
+        compose.waitForIdle()
+        org.junit.Assert.assertTrue(repo.settings.value.leftHanded)
+        val left = xs()
+        org.junit.Assert.assertTrue("карандаш слева от звука", left[0] < left[1])
+        org.junit.Assert.assertTrue("настройки слева от клавиатуры", left[2] < left[3])
+        compose.onRoot().captureRoboImage("$dir/28_left_handed_on.png")
+        compose.onNodeWithText("Под левую руку").performClick() // меню ещё открыто
+        compose.waitForIdle()
+        org.junit.Assert.assertFalse(repo.settings.value.leftHanded)
+        val back = xs()
+        org.junit.Assert.assertTrue(back[0] > back[1] && back[2] > back[3])
+    }
+
+    /** Экран, который следит за состоянием репозитория (как в приложении). */
+    private fun live(name: String?, page: Int) {
+        compose.setContent {
+            val ts by repo.timers.collectAsState()
+            val st by repo.settings.collectAsState()
+            KitchenTheme(ThemeMode.LIGHT, st.glass) {
+                MainScreen(
+                    repo = repo, timers = ts, settings = st, now = now,
+                    darkNow = false, focusTimerId = ts.getOrNull(page)?.id, onFocusConsumed = {},
+                    onOpenSettings = {}, onPickRingtone = {}, onPickFile = {},
+                )
+            }
+        }
+        compose.waitForIdle()
+        if (name != null) compose.onRoot().captureRoboImage("$dir/$name.png")
     }
 
     @Test fun s10_widget() {

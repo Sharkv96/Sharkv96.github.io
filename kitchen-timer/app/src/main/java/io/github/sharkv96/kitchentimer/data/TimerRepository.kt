@@ -51,15 +51,26 @@ class TimerRepository private constructor(private val context: Context) {
         it.copy(state = TimerState.IDLE, remainingMs = 0, durationMs = 0, endAt = 0, ringingSince = 0)
     }
 
-    /** Добавить время (+30 с, +1 мин, +5 мин). Звонящий таймер перезапускается на это время. */
+    /**
+     * Добавить или убавить время (−30 с, +30 с, +1 мин, +5 мин). Звонящий таймер перезапускается на это время.
+     * Убавить ниже нуля нельзя: идущий таймер останавливается на 00:00 без сигнала.
+     */
     fun add(id: Long, deltaMs: Long) = update(id) {
         val now = clock()
         when (it.state) {
-            TimerState.RUNNING -> it.copy(endAt = it.endAt + deltaMs)
-            TimerState.RINGING -> it.copy(state = TimerState.RUNNING, endAt = now + deltaMs, ringingSince = 0)
-            TimerState.PAUSED -> it.copy(remainingMs = (it.remainingMs + deltaMs).coerceAtMost(MAX_MS))
+            TimerState.RUNNING -> {
+                val end = it.endAt + deltaMs
+                if (end <= now) it.copy(state = TimerState.IDLE, remainingMs = 0, durationMs = 0, endAt = 0)
+                else it.copy(endAt = minOf(end, now + MAX_MS))
+            }
+            TimerState.RINGING -> if (deltaMs <= 0) it
+                else it.copy(state = TimerState.RUNNING, endAt = now + deltaMs, ringingSince = 0)
+            TimerState.PAUSED -> {
+                val v = (it.remainingMs + deltaMs).coerceIn(0, MAX_MS)
+                if (v == 0L) it.copy(state = TimerState.IDLE, remainingMs = 0, durationMs = 0) else it.copy(remainingMs = v)
+            }
             TimerState.IDLE -> {
-                val v = (it.remainingMs + deltaMs).coerceAtMost(MAX_MS)
+                val v = (it.remainingMs + deltaMs).coerceIn(0, MAX_MS)
                 it.copy(remainingMs = v, durationMs = v)
             }
         }

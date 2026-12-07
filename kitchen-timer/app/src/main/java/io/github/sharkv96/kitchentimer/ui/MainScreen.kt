@@ -165,8 +165,8 @@ fun MainScreen(
             }
         }
 
-        // ---- другие запущенные таймеры ----
-        val others = timers.withIndex().filter { (_, t) -> t.id != current.id && t.state != TimerState.IDLE }
+        // ---- все запущенные таймеры (и текущий тоже); нажатие – переход к таймеру ----
+        val others = timers.withIndex().filter { (_, t) -> t.state != TimerState.IDLE }
         if (others.isNotEmpty()) {
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
@@ -183,6 +183,11 @@ fun MainScreen(
                         Modifier
                             .clip(RoundedCornerShape(16.dp))
                             .background(color.copy(alpha = .14f))
+                            .then(
+                                // открытый сейчас таймер обведён
+                                if (t.id == current.id) Modifier.border(2.dp, color, RoundedCornerShape(16.dp))
+                                else Modifier
+                            )
                             .clickable { scope.launch { pager.animateScrollToPage(i) } }
                             .padding(horizontal = 14.dp, vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -254,6 +259,8 @@ fun MainScreen(
                     .neu(p, 28.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                AddChip("−30s", Modifier.weight(1f)) { repo.add(current.id, -30_000) }
+                Divider(p)
                 AddChip("+30s", Modifier.weight(1f)) { repo.add(current.id, 30_000) }
                 Divider(p)
                 AddChip("+1m", Modifier.weight(1f)) { repo.add(current.id, MIN) }
@@ -460,10 +467,18 @@ private fun SmallToggle(icon: ImageVector, on: Boolean, description: String, onC
 @Composable
 private fun AddChip(label: String, modifier: Modifier, onClick: () -> Unit) {
     val p = LocalPalette.current
-    Box(
+    androidx.compose.foundation.layout.BoxWithConstraints(
         modifier.fillMaxSize().clip(RoundedCornerShape(28.dp)).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Text(label, color = p.text, fontSize = 19.sp, fontWeight = FontWeight.Medium) }
+    ) {
+        // на узких экранах шрифт меньше, чтобы четыре кнопки помещались
+        val fs = when {
+            maxWidth < 48.dp -> 14.sp
+            maxWidth < 60.dp -> 16.sp
+            else -> 19.sp
+        }
+        Text(label, color = p.text, fontSize = fs, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
+    }
 }
 
 @Composable

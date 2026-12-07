@@ -201,6 +201,25 @@ class LogicTest {
     }
 
     @Test
+    fun minus30() {
+        repo.add(1, -30_000)
+        assertEquals(10 * MIN - 30_000, repo.get(1)!!.remainingMs)
+        repo.start(1)
+        repo.add(1, -30_000)
+        assertEquals(now + 10 * MIN - 60_000, repo.get(1)!!.endAt)
+        assertEquals(now + 10 * MIN - 60_000, alarms().peekNextScheduledAlarm()!!.triggerAtTime)
+        // ниже нуля нельзя: идущий таймер останавливается на 00:00
+        now += 10 * MIN - 70_000
+        repo.add(1, -30_000)
+        assertEquals(TimerState.IDLE, repo.get(1)!!.state)
+        assertEquals(0L, repo.get(1)!!.remainingMs)
+        assertNull(alarms().peekNextScheduledAlarm())
+        // у таймера на нуле −30 ничего не делает
+        repo.add(1, -30_000)
+        assertEquals(0L, repo.get(1)!!.remainingMs)
+    }
+
+    @Test
     fun resetReturnsToZero() {
         repo.start(1)
         now += MIN
