@@ -249,8 +249,9 @@ fun MainScreen(
             val controls: @Composable () -> Unit = {
                 RoundButton(Icons.Filled.Settings, "Настройки таймера") { dialog = DialogKind.TIMER_SETTINGS }
             }
-            // Под левую руку настройки таймера слева, клавиатура справа
-            if (settings.leftHanded) controls() else keyboard()
+            // Частые кнопки (ввод времени, звук, вибрация) – под большой палец:
+            // обычно справа, под левую руку слева. Редкие (настройки, карандаш) – с другой стороны.
+            if (settings.leftHanded) keyboard() else controls()
             Spacer(Modifier.width(12.dp))
             Row(
                 Modifier
@@ -268,7 +269,7 @@ fun MainScreen(
                 AddChip("+5m", Modifier.weight(1f)) { repo.add(current.id, 5 * MIN) }
             }
             Spacer(Modifier.width(12.dp))
-            if (settings.leftHanded) keyboard() else controls()
+            if (settings.leftHanded) controls() else keyboard()
         }
     }
 
@@ -378,12 +379,12 @@ private fun TimerPage(
                     if (canReset) PillButton("Сброс", Icons.Filled.Refresh, onReset)
                 }
             }
-            Box(Modifier.align(if (leftHanded) Alignment.TopStart else Alignment.TopEnd).padding(top = 20.dp)) {
+            Box(Modifier.align(if (leftHanded) Alignment.TopEnd else Alignment.TopStart).padding(top = 20.dp)) {
                 RoundButton(Icons.Filled.Edit, "Изменить таймер", size = 50.dp, onClick = onEdit)
             }
             // звук и вибрация – с другой стороны от карандаша (место над нижней панелью уходит циферблату)
             Column(
-                Modifier.align(if (leftHanded) Alignment.TopEnd else Alignment.TopStart).padding(top = 14.dp),
+                Modifier.align(if (leftHanded) Alignment.TopStart else Alignment.TopEnd).padding(top = 14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 SmallToggle(if (t.sound) KIcons.VolumeOn else KIcons.VolumeOff, t.sound, "Звук", onToggleSound)

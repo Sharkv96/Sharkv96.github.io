@@ -239,22 +239,24 @@ class ScreenshotTest {
         live(null, page = 0)
         fun x(desc: String) = compose.onAllNodesWithContentDescription(desc)[0].fetchSemanticsNode().boundsInRoot.center.x // [0] – видимая страница
         fun xs() = listOf(x("Изменить таймер"), x("Звук"), x("Настройки таймера"), x("Ввести время"))
+        // обычный режим: частые кнопки (звук, клавиатура) справа, редкие (карандаш, настройки) слева
         val right = xs()
-        org.junit.Assert.assertTrue("карандаш справа от звука", right[0] > right[1])
-        org.junit.Assert.assertTrue("настройки справа от клавиатуры", right[2] > right[3])
+        org.junit.Assert.assertTrue("звук справа от карандаша", right[1] > right[0])
+        org.junit.Assert.assertTrue("клавиатура справа от настроек", right[3] > right[2])
         compose.onNodeWithContentDescription("Меню").performClick()
         compose.onNodeWithText("Под левую руку").performClick()
         compose.waitForIdle()
         org.junit.Assert.assertTrue(repo.settings.value.leftHanded)
+        // под левую руку: звук и клавиатура слева
         val left = xs()
-        org.junit.Assert.assertTrue("карандаш слева от звука", left[0] < left[1])
-        org.junit.Assert.assertTrue("настройки слева от клавиатуры", left[2] < left[3])
+        org.junit.Assert.assertTrue("звук слева от карандаша", left[1] < left[0])
+        org.junit.Assert.assertTrue("клавиатура слева от настроек", left[3] < left[2])
         compose.onRoot().captureRoboImage("$dir/28_left_handed_on.png")
         compose.onNodeWithText("Под левую руку").performClick() // меню ещё открыто
         compose.waitForIdle()
         org.junit.Assert.assertFalse(repo.settings.value.leftHanded)
         val back = xs()
-        org.junit.Assert.assertTrue(back[0] > back[1] && back[2] > back[3])
+        org.junit.Assert.assertTrue(back[1] > back[0] && back[3] > back[2])
     }
 
     /** Экран, который следит за состоянием репозитория (как в приложении). */

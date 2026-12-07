@@ -78,7 +78,7 @@ fun SettingsScreen(settings: AppSettings, rel: Reliability, version: String, a: 
                 Segment("Стекло", settings.glass, Modifier.weight(1f)) { a.setGlass(true) }
                 Segment("Обычный", !settings.glass, Modifier.weight(1f)) { a.setGlass(false) }
             }
-            SwitchRow("Под левую руку", settings.leftHanded, "Кнопки настроек и изменения таймера слева") { a.setLeftHanded(it) }
+            SwitchRow("Под левую руку", settings.leftHanded, "Ввод времени, звук и вибрация слева – под большой палец") { a.setLeftHanded(it) }
             SwitchRow("Не гасить экран", settings.keepScreenOn, "Пока приложение открыто") { a.setKeepScreenOn(it) }
 
             Section("Сигнал")
