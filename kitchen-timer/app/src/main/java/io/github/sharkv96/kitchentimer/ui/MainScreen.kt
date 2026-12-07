@@ -86,6 +86,15 @@ fun MainScreen(
     var dialog by remember { mutableStateOf(initialDialog) }
     var menuOpen by remember { mutableStateOf(initialMenuOpen) }
     var dragPreview by remember { mutableStateOf<Long?>(null) }
+    // id добавленного таймера: листаем к нему, когда он появится в списке
+    var scrollToId by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(scrollToId, timers.size) {
+        val idx = timers.indexOfFirst { it.id == scrollToId }
+        if (scrollToId != null && idx >= 0 && idx < pager.pageCount) {
+            pager.animateScrollToPage(idx)
+            scrollToId = null
+        }
+    }
 
     LaunchedEffect(focusTimerId, timers.size) {
         val idx = timers.indexOfFirst { it.id == focusTimerId }
@@ -144,8 +153,7 @@ fun MainScreen(
                         leadingIcon = { Icon(Icons.Filled.Add, null) },
                         onClick = {
                             menuOpen = false
-                            repo.addTimer()
-                            scope.launch { pager.animateScrollToPage(timers.size) }
+                            scrollToId = repo.addTimer()
                         },
                     )
                     DropdownMenuItem(
@@ -212,8 +220,7 @@ fun MainScreen(
             current = pager.currentPage,
             onSelect = { i -> scope.launch { pager.animateScrollToPage(i) } },
             onAdd = {
-                repo.addTimer()
-                scope.launch { pager.animateScrollToPage(timers.size) }
+                scrollToId = repo.addTimer()
             },
         )
 

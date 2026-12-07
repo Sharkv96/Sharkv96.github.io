@@ -4,6 +4,10 @@ import android.app.Application
 import android.widget.FrameLayout
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -169,6 +173,34 @@ class ScreenshotTest {
         repo.updateSettings { it.copy(leftHanded = true) }
         main("22_switcher_light_left", ThemeMode.LIGHT, glass = true)
     }
+
+    /** 1.5: при первом запуске один таймер; "+" добавляет таймер на 00:00. */
+    private fun fresh(name: String, pressPlus: Boolean) {
+        repo.delete(2)
+        compose.setContent {
+            val ts by repo.timers.collectAsState()
+            val st by repo.settings.collectAsState()
+            KitchenTheme(ThemeMode.LIGHT, true) {
+                MainScreen(
+                    repo = repo, timers = ts, settings = st, now = now,
+                    darkNow = false, focusTimerId = null, onFocusConsumed = {},
+                    onOpenSettings = {}, onPickRingtone = {}, onPickFile = {},
+                )
+            }
+        }
+        compose.waitForIdle()
+        if (pressPlus) {
+            compose.onNodeWithContentDescription("Добавить таймер").performClick()
+            compose.waitForIdle()
+            compose.mainClock.advanceTimeBy(1000)
+            compose.waitForIdle()
+        }
+        compose.onRoot().captureRoboImage("$dir/$name.png")
+    }
+
+    @Test fun s23_fresh_one_timer() = fresh("23_fresh_one_timer", false)
+
+    @Test fun s24_added_timer_zero() = fresh("24_added_timer_zero", true)
 
     @Test fun s10_widget() {
         repo.updateSettings { it.copy(glass = true) }

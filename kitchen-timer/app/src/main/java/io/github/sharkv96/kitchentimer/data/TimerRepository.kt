@@ -89,7 +89,7 @@ class TimerRepository private constructor(private val context: Context) {
         // номер в названии совпадает с позицией таймера (если имя свободно)
         val number = generateSequence(_timers.value.size + 1) { it + 1 }
             .first { n -> _timers.value.none { t -> t.name == "Таймер $n" } }
-        commit(_timers.value + TimerItem(id, "Таймер $number", 5 * MIN, 5 * MIN))
+        commit(_timers.value + TimerItem(id, "Таймер $number", 0, 0)) // новый таймер – с нуля
         return id
     }
 
@@ -174,7 +174,18 @@ class TimerRepository private constructor(private val context: Context) {
                 List(arr.length()) { i -> TimerItem.fromJson(arr.getJSONObject(i)) }
             }.getOrNull()
         }
-        return if (list.isNullOrEmpty()) defaultTimers() else list
+        if (list.isNullOrEmpty()) {
+            prefs.edit().putBoolean(CLEANUP_V15, true).apply()
+            return defaultTimers()
+        }
+        // 1.5: однократно убрать лишние таймеры, оставшиеся от старых версий (если ни один не идёт)
+        if (!prefs.getBoolean(CLEANUP_V15, false)) {
+            val cleaned = if (list.size > 1 && list.all { it.state == TimerState.IDLE }) list.take(1) else list
+            prefs.edit().putBoolean(CLEANUP_V15, true)
+                .putString("list", JSONArray(cleaned.map { it.toJson() }).toString()).apply()
+            return cleaned
+        }
+        return list
     }
 
     private fun loadSettings(): AppSettings {
@@ -194,6 +205,8 @@ class TimerRepository private constructor(private val context: Context) {
         const val MAX_MS = 24 * 60 * MIN - 1000
 
         /** Стандартный таймер один; остальные добавляются кнопкой "+" и удаляются "Сбросить все". */
+        private const val CLEANUP_V15 = "cleanup_v15"
+
         fun defaultTimers() = listOf(TimerItem(1, "Таймер 1", 10 * MIN, 10 * MIN))
 
         @Volatile private var instance: TimerRepository? = null

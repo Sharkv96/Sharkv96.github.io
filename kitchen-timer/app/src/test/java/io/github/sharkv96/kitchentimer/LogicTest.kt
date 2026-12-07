@@ -81,9 +81,35 @@ class LogicTest {
     }
 
     @Test
+    fun newTimerStartsAtZero() {
+        val t = repo.get(repo.addTimer())!!
+        assertEquals(0L, t.remainingMs)
+        assertEquals(0L, t.durationMs)
+    }
+
+    @Test
+    fun oldIdleExtraTimersAreRemovedOnceAfterUpdate() {
+        val prefs = app.getSharedPreferences("timers", android.content.Context.MODE_PRIVATE)
+        val old = listOf(
+            io.github.sharkv96.kitchentimer.data.TimerItem(1, "Таймер 1", 30_000, 30_000),
+            io.github.sharkv96.kitchentimer.data.TimerItem(2, "Таймер 2", 150_000, 150_000),
+            io.github.sharkv96.kitchentimer.data.TimerItem(3, "Таймер 3", 270_000, 270_000),
+        )
+        prefs.edit().clear().putString("list", org.json.JSONArray(old.map { it.toJson() }).toString()).commit()
+        TimerRepository.resetForTests()
+        val r = TimerRepository.get(app)
+        assertEquals(1, r.timers.value.size)
+        assertEquals(30_000L, r.timers.value[0].remainingMs)
+        // второй раз чистка не срабатывает: добавленные пользователем таймеры остаются
+        r.addTimer()
+        TimerRepository.resetForTests()
+        assertEquals(2, TimerRepository.get(app).timers.value.size)
+    }
+
+    @Test
     fun addTimeWhenIdleChangesPreset() {
         repo.add(2, 30_000)
-        assertEquals(5 * MIN + 30_000, repo.get(2)!!.durationMs)
+        assertEquals(30_000L, repo.get(2)!!.durationMs)
     }
 
     @Test
@@ -150,7 +176,7 @@ class LogicTest {
 
     @Test
     fun widgetShowsRunningFirst() {
-        repo.start(2)
+        repo.add(2, MIN); repo.start(2)
         val order = TimerWidget.ordered(repo.timers.value).map { it.id }
         assertEquals(listOf(2L, 1L), order)
         TimerWidget.build(app, repo.timers.value, now) // не падает
@@ -179,7 +205,7 @@ class LogicTest {
         repo.setSoundSource(1, io.github.sharkv96.kitchentimer.data.Sounds.BEEP, "Пищалка")
         repo.addTimer()
         repo.start(1)
-        repo.start(2)
+        repo.add(2, MIN); repo.start(2)
         repo.onAlarm(2)
         repo.resetAll()
         val list = repo.timers.value
