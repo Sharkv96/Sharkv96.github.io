@@ -35,15 +35,16 @@ class LogicTest {
         TimerRepository.resetForTests()
         repo = TimerRepository.get(app)
         repo.clock = { now }
+        repo.addTimer() // "Таймер 2" для проверок с двумя таймерами
     }
 
     private fun alarms() = shadowOf(app.getSystemService(AlarmManager::class.java))
 
     @Test
     fun defaultTimers() {
-        val t = repo.timers.value
-        assertEquals(2, t.size)
-        assertEquals(10 * MIN, t[0].remainingMs)
+        val d = TimerRepository.defaultTimers()
+        assertEquals(1, d.size)
+        assertEquals(10 * MIN, d[0].remainingMs)
     }
 
     @Test
@@ -173,14 +174,23 @@ class LogicTest {
     }
 
     @Test
-    fun resetAllStopsEverything() {
+    fun resetAllKeepsFirstTimerAndDeletesAdded() {
+        repo.rename(1, "Макароны")
+        repo.setSoundSource(1, io.github.sharkv96.kitchentimer.data.Sounds.BEEP, "Пищалка")
+        repo.addTimer()
         repo.start(1)
         repo.start(2)
         repo.onAlarm(2)
         repo.resetAll()
-        assertEquals(listOf(TimerState.IDLE, TimerState.IDLE), repo.timers.value.map { it.state })
-        assertEquals(10 * MIN, repo.get(1)!!.remainingMs)
+        val list = repo.timers.value
+        assertEquals(1, list.size)
+        assertEquals("Макароны", list[0].name)
+        assertEquals(io.github.sharkv96.kitchentimer.data.Sounds.BEEP, list[0].soundUri)
+        assertEquals(TimerState.IDLE, list[0].state)
+        assertEquals(10 * MIN, list[0].remainingMs)
         assertNull(alarms().peekNextScheduledAlarm())
+        // новый таймер после сброса снова получает номер 2
+        assertEquals("Таймер 2", repo.get(repo.addTimer())!!.name)
     }
 
     @Test

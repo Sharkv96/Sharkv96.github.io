@@ -86,7 +86,8 @@ class TimerRepository private constructor(private val context: Context) {
 
     fun addTimer(): Long {
         val id = (_timers.value.maxOfOrNull { it.id } ?: 0) + 1
-        val number = generateSequence(1) { it + 1 }
+        // номер в названии совпадает с позицией таймера (если имя свободно)
+        val number = generateSequence(_timers.value.size + 1) { it + 1 }
             .first { n -> _timers.value.none { t -> t.name == "Таймер $n" } }
         commit(_timers.value + TimerItem(id, "Таймер $number", 5 * MIN, 5 * MIN))
         return id
@@ -111,11 +112,16 @@ class TimerRepository private constructor(private val context: Context) {
     }
 
     /** Сбросить все таймеры к заданному времени (идущие, на паузе и звонящие). */
+    /**
+     * Сбросить всё: первый (стандартный) таймер возвращается к заданному времени
+     * с сохранением названия и мелодии, все добавленные таймеры удаляются.
+     */
     fun resetAll() {
-        commit(_timers.value.map {
-            if (it.state == TimerState.IDLE) it
-            else it.copy(state = TimerState.IDLE, remainingMs = it.durationMs, endAt = 0, ringingSince = 0)
-        })
+        val list = _timers.value
+        val first = list.firstOrNull() ?: return
+        val removed = list.drop(1)
+        commit(listOf(first.copy(state = TimerState.IDLE, remainingMs = first.durationMs, endAt = 0, ringingSince = 0)))
+        removed.forEach { Notifications.cancelTimer(context, it.id) }
     }
 
     fun stopAllRinging() {
@@ -187,10 +193,8 @@ class TimerRepository private constructor(private val context: Context) {
         const val MIN = 60_000L
         const val MAX_MS = 24 * 60 * MIN - 1000
 
-        fun defaultTimers() = listOf(
-            TimerItem(1, "Таймер 1", 10 * MIN, 10 * MIN),
-            TimerItem(2, "Таймер 2", 5 * MIN, 5 * MIN),
-        )
+        /** Стандартный таймер один; остальные добавляются кнопкой "+" и удаляются "Сбросить все". */
+        fun defaultTimers() = listOf(TimerItem(1, "Таймер 1", 10 * MIN, 10 * MIN))
 
         @Volatile private var instance: TimerRepository? = null
 

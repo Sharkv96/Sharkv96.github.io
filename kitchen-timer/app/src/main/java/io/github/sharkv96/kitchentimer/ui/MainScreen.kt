@@ -1,6 +1,7 @@
 package io.github.sharkv96.kitchentimer.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -196,7 +197,7 @@ fun MainScreen(
                 preview = if (t.id == current.id) dragPreview else null,
                 onEdit = { dialog = DialogKind.TIMER_SETTINGS },
                 onReset = { repo.reset(t.id) },
-                anyActive = timers.any { it.state != TimerState.IDLE },
+                anyActive = timers.size > 1 || timers.any { it.state != TimerState.IDLE },
                 onResetAll = { dialog = DialogKind.RESET_ALL },
                 leftHanded = settings.leftHanded,
                 onDragValue = { dragPreview = it },
@@ -205,40 +206,16 @@ fun MainScreen(
             )
         }
 
-        // ---- точки страниц ----
-        Row(
-            Modifier.fillMaxWidth().padding(vertical = 6.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            timers.forEachIndexed { i, t ->
-                val sel = i == pager.currentPage
-                val col = when (t.state) {
-                    TimerState.RINGING -> p.ringing
-                    TimerState.RUNNING -> p.accent
-                    else -> p.sub.copy(alpha = if (sel) .9f else .35f)
-                }
-                Box(
-                    Modifier
-                        .padding(horizontal = 4.dp)
-                        .size(if (sel) 10.dp else 7.dp)
-                        .clip(CircleShape)
-                        .background(col)
-                        .clickable { scope.launch { pager.animateScrollToPage(i) } }
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-            Box(
-                Modifier
-                    .size(26.dp)
-                    .clip(CircleShape)
-                    .clickable {
-                        repo.addTimer()
-                        scope.launch { pager.animateScrollToPage(timers.size) }
-                    },
-                contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Filled.Add, "Добавить таймер", tint = p.sub, modifier = Modifier.size(18.dp)) }
-        }
+        // ---- переключатель таймеров ----
+        TimerSwitcher(
+            timers = timers,
+            current = pager.currentPage,
+            onSelect = { i -> scope.launch { pager.animateScrollToPage(i) } },
+            onAdd = {
+                repo.addTimer()
+                scope.launch { pager.animateScrollToPage(timers.size) }
+            },
+        )
 
         // ---- нижняя панель ----
         Row(
@@ -303,9 +280,21 @@ fun MainScreen(
             onDismissRequest = { dialog = null },
             containerColor = p.dialog,
             title = { Text("Сбросить все таймеры?", color = p.text) },
-            text = { Text("Все идущие, стоящие на паузе и звонящие таймеры вернутся к заданному времени.", color = p.sub) },
+            text = {
+                val extra = timers.size - 1
+                val first = timers.first().name
+                Text(
+                    if (extra > 0) "«$first» вернётся к заданному времени, добавленные таймеры будут удалены: $extra шт."
+                    else "«$first» вернётся к заданному времени.",
+                    color = p.sub,
+                )
+            },
             confirmButton = {
-                TextButton(onClick = { repo.resetAll(); dialog = null }) { Text("Сбросить все", fontWeight = FontWeight.Bold) }
+                TextButton(onClick = {
+                    repo.resetAll()
+                    dialog = null
+                    scope.launch { pager.scrollToPage(0) }
+                }) { Text("Сбросить все", fontWeight = FontWeight.Bold) }
             },
             dismissButton = { TextButton(onClick = { dialog = null }) { Text("Отмена") } },
         )
@@ -453,4 +442,89 @@ private fun AddChip(label: String, modifier: Modifier, onClick: () -> Unit) {
 @Composable
 private fun Divider(p: Palette) {
     Box(Modifier.width(1.dp).height(30.dp).background(p.sub.copy(alpha = .3f)))
+}
+
+
+/** Вид переключателя таймеров (прототип для выбора). */
+enum class SwitcherStyle { DOTS, NUMBERS, ARROWS }
+var switcherStyle = SwitcherStyle.DOTS
+
+@Composable
+private fun TimerSwitcher(timers: List<TimerItem>, current: Int, onSelect: (Int) -> Unit, onAdd: () -> Unit) {
+    val p = LocalPalette.current
+    fun stateColor(t: TimerItem): androidx.compose.ui.graphics.Color? = when (t.state) {
+        TimerState.RINGING -> p.ringing
+        TimerState.RUNNING -> p.accent
+        TimerState.PAUSED -> p.sub
+        else -> null
+    }
+    when (switcherStyle) {
+        SwitcherStyle.DOTS -> Row(
+            Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            timers.forEachIndexed { i, t ->
+                val sel = i == current
+                Box(
+                    Modifier.padding(horizontal = 4.dp).size(if (sel) 10.dp else 7.dp).clip(CircleShape)
+                        .background(stateColor(t) ?: p.sub.copy(alpha = if (sel) .9f else .35f))
+                        .clickable { onSelect(i) }
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Box(Modifier.size(26.dp).clip(CircleShape).clickable(onClick = onAdd), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Add, "Добавить таймер", tint = p.sub, modifier = Modifier.size(18.dp))
+            }
+        }
+
+        // Круглые кнопки с номерами: крупные, попадать легко даже мокрым пальцем
+        SwitcherStyle.NUMBERS -> Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            timers.forEachIndexed { i, t ->
+                val sel = i == current
+                val ring = stateColor(t)
+                Box(
+                    Modifier
+                        .size(48.dp)
+                        .neu(p, 24.dp, elevation = if (sel) 2.dp else 5.dp, pressed = sel)
+                        .then(if (sel) Modifier.clip(CircleShape).background(p.accent) else Modifier)
+                        .then(if (ring != null && !sel) Modifier.border(2.dp, ring, CircleShape) else Modifier)
+                        .clip(CircleShape)
+                        .clickable { onSelect(i) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        "${i + 1}", fontSize = 19.sp, fontWeight = FontWeight.Bold,
+                        color = if (sel) androidx.compose.ui.graphics.Color.White else p.text,
+                    )
+                }
+            }
+            RoundButton(Icons.Filled.Add, "Добавить таймер", size = 48.dp, onClick = onAdd)
+        }
+
+        // Стрелки ‹ › по краям и название текущего таймера
+        SwitcherStyle.ARROWS -> Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RoundButton(KIcons.ChevronLeft, "Предыдущий таймер", size = 48.dp) {
+                onSelect((current - 1).coerceAtLeast(0))
+            }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                val t = timers.getOrNull(current)
+                Text(t?.name ?: "", color = p.text, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis)
+                Text("${current + 1} из ${timers.size}", color = p.sub, fontSize = 13.sp)
+            }
+            RoundButton(KIcons.ChevronRight, "Следующий таймер", size = 48.dp) {
+                onSelect((current + 1).coerceAtMost(timers.lastIndex))
+            }
+            RoundButton(Icons.Filled.Add, "Добавить таймер", size = 48.dp, onClick = onAdd)
+        }
+    }
 }

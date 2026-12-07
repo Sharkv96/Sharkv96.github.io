@@ -41,6 +41,7 @@ class ScreenshotTest {
         TimerRepository.resetForTests()
         repo = TimerRepository.get(ApplicationProvider.getApplicationContext<Application>())
         repo.clock = { now }
+        repo.addTimer()
     }
 
     private fun main(name: String, theme: ThemeMode = ThemeMode.LIGHT, dialog: DialogKind? = null, menu: Boolean = false, glass: Boolean = false) {
