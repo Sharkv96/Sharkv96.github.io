@@ -157,6 +157,19 @@ class ScreenshotTest {
         main("20_menu_left_handed", ThemeMode.DARK, glass = true, menu = true)
     }
 
+    @Test fun s21_switcher() {
+        running()
+        repo.addTimer()
+        main("21_switcher", ThemeMode.DARK, glass = true)
+    }
+
+    @Test fun s22_switcher_light() {
+        running()
+        repo.addTimer()
+        repo.updateSettings { it.copy(leftHanded = true) }
+        main("22_switcher_light_left", ThemeMode.LIGHT, glass = true)
+    }
+
     @Test fun s10_widget() {
         repo.updateSettings { it.copy(glass = true) }
         running()
