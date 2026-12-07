@@ -22,6 +22,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,10 +57,14 @@ class RingActivity : ComponentActivity() {
             val timers by repo.timers.collectAsStateWithLifecycle()
             val settings by repo.settings.collectAsStateWithLifecycle()
             val ringing = timers.filter { it.state == TimerState.RINGING }
+            val others = timers.filter { it.state == TimerState.RUNNING || it.state == TimerState.PAUSED }
+            var now by androidx.compose.runtime.remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis()) }
+            LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(500); now = System.currentTimeMillis() } }
             LaunchedEffect(ringing.isEmpty()) { if (ringing.isEmpty()) finish() }
             KitchenTheme(settings.theme, settings.glass) {
                 RingScreen(
                     ringing,
+                    others = others, now = now,
                     onStop = { repo.stopAllRinging() },
                     onAddMinute = { repo.add(it, TimerRepository.MIN) },
                 )
@@ -69,7 +74,7 @@ class RingActivity : ComponentActivity() {
 }
 
 @Composable
-fun RingScreen(ringing: List<TimerItem>, onStop: () -> Unit, onAddMinute: (Long) -> Unit) {
+fun RingScreen(ringing: List<TimerItem>, others: List<TimerItem> = emptyList(), now: Long = 0, onStop: () -> Unit, onAddMinute: (Long) -> Unit) {
     val p = LocalPalette.current
     Column(
         Modifier.fillMaxSize().screenBackground(p).padding(24.dp),
@@ -90,6 +95,24 @@ fun RingScreen(ringing: List<TimerItem>, onStop: () -> Unit, onAddMinute: (Long)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(KIcons.Stop, null, tint = Color.White, modifier = Modifier.size(48.dp))
                 Text("Стоп", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        if (others.isNotEmpty()) {
+            // остальные таймеры продолжают идти – видно, сколько им осталось
+            Spacer(Modifier.height(40.dp))
+            Text("Ещё идут", color = p.sub, fontSize = 15.sp)
+            Spacer(Modifier.height(6.dp))
+            for (t in others) {
+                androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(t.name, color = p.text, fontSize = 18.sp)
+                    Spacer(Modifier.size(12.dp))
+                    if (t.state == TimerState.PAUSED) Icon(KIcons.Pause, "на паузе", tint = p.sub, modifier = Modifier.size(18.dp))
+                    Text(
+                        io.github.sharkv96.kitchentimer.data.formatTime(t.remainingAt(now)),
+                        color = if (t.state == TimerState.PAUSED) p.sub else p.accent,
+                        fontSize = 20.sp, fontWeight = FontWeight.Bold,
+                    )
+                }
             }
         }
     }

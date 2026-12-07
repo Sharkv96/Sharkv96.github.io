@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.sharkv96.kitchentimer"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.5"
+        versionCode = 7
+        versionName = "1.6"
     }
 
     // Ключ личной сборки хранится вне репозитория: keystore/personal.jks + keystore/keystore.properties

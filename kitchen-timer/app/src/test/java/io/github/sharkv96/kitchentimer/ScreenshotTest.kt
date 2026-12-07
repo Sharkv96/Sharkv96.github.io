@@ -109,8 +109,14 @@ class ScreenshotTest {
         repo.rename(1, "Макароны")
         repo.start(1)
         repo.onAlarm(1)
+        repo.setRemaining(2, 99_000); repo.start(2)
+        val id3 = repo.addTimer(); repo.setRemaining(id3, 224_000); repo.start(id3)
+        val id4 = repo.addTimer(); repo.setRemaining(id4, 120_000); repo.start(id4); repo.pause(id4)
         compose.setContent {
-            KitchenTheme(ThemeMode.DARK, glass = true) { RingScreen(repo.timers.value.filter { it.id == 1L }, {}, {}) }
+            val ts = repo.timers.value
+            KitchenTheme(ThemeMode.DARK, glass = true) {
+                RingScreen(ts.filter { it.id == 1L }, others = ts.filter { it.id != 1L }, now = now, onStop = {}, onAddMinute = {})
+            }
         }
         compose.onRoot().captureRoboImage("$dir/09_ring_screen.png")
     }
@@ -201,6 +207,14 @@ class ScreenshotTest {
     @Test fun s23_fresh_one_timer() = fresh("23_fresh_one_timer", false)
 
     @Test fun s24_added_timer_zero() = fresh("24_added_timer_zero", true)
+
+    /** 1.6: карточки других таймеров – время под названием. */
+    @Test fun s25_other_timers() {
+        repo.setRemaining(2, 99_000); repo.start(2)
+        val id3 = repo.addTimer(); repo.setRemaining(id3, 224_000); repo.start(id3)
+        val id4 = repo.addTimer(); repo.setRemaining(id4, 120_000); repo.start(id4); repo.pause(id4)
+        main("25_other_timers", glass = true)
+    }
 
     @Test fun s10_widget() {
         repo.updateSettings { it.copy(glass = true) }

@@ -178,20 +178,26 @@ fun MainScreen(
                         TimerState.RUNNING -> p.accent
                         else -> p.sub
                     }
-                    Row(
+                    // карточка: название, под ним оставшееся время
+                    Column(
                         Modifier
-                            .clip(RoundedCornerShape(50))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(color.copy(alpha = .14f))
                             .clickable { scope.launch { pager.animateScrollToPage(i) } }
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                            .padding(horizontal = 14.dp, vertical = 6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(t.name, color = p.text, fontSize = 13.sp, maxLines = 1)
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            if (t.state == TimerState.RINGING) "готово" else formatTime(t.remainingAt(now)),
-                            color = color, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (t.state == TimerState.PAUSED) {
+                                Icon(KIcons.Pause, "на паузе", tint = color, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(2.dp))
+                            }
+                            Text(
+                                if (t.state == TimerState.RINGING) "готово" else formatTime(t.remainingAt(now)),
+                                color = color, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                            )
+                        }
                     }
                 }
             }
