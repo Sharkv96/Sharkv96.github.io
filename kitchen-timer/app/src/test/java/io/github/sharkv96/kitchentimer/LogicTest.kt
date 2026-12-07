@@ -100,7 +100,7 @@ class LogicTest {
         TimerRepository.resetForTests()
         val r = TimerRepository.get(app)
         assertEquals(1, r.timers.value.size)
-        assertEquals(30_000L, r.timers.value[0].remainingMs)
+        assertEquals(0L, r.timers.value[0].remainingMs) // 1.9: сохранённое время остановленного таймера обнулено
         // второй раз чистка не срабатывает: добавленные пользователем таймеры остаются
         r.addTimer()
         TimerRepository.resetForTests()
@@ -124,13 +124,13 @@ class LogicTest {
     }
 
     @Test
-    fun stopRingingRestoresPreset() {
+    fun stopRingingReturnsToZero() {
         repo.start(1)
         repo.onAlarm(1)
         repo.stopRinging(1)
         val t = repo.get(1)!!
         assertEquals(TimerState.IDLE, t.state)
-        assertEquals(10 * MIN, t.remainingMs)
+        assertEquals(0L, t.remainingMs)
     }
 
     @Test
@@ -201,6 +201,15 @@ class LogicTest {
     }
 
     @Test
+    fun resetReturnsToZero() {
+        repo.start(1)
+        now += MIN
+        repo.reset(1)
+        assertEquals(0L, repo.get(1)!!.remainingMs)
+        assertEquals(TimerState.IDLE, repo.get(1)!!.state)
+    }
+
+    @Test
     fun resetAllKeepsFirstTimerAndDeletesAdded() {
         repo.rename(1, "Макароны")
         repo.setSoundSource(1, io.github.sharkv96.kitchentimer.data.Sounds.BEEP, "Пищалка")
@@ -214,7 +223,7 @@ class LogicTest {
         assertEquals("Макароны", list[0].name)
         assertEquals(io.github.sharkv96.kitchentimer.data.Sounds.BEEP, list[0].soundUri)
         assertEquals(TimerState.IDLE, list[0].state)
-        assertEquals(10 * MIN, list[0].remainingMs)
+        assertEquals(0L, list[0].remainingMs)
         assertNull(alarms().peekNextScheduledAlarm())
         // новый таймер после сброса снова получает номер 2
         assertEquals("Таймер 2", repo.get(repo.addTimer())!!.name)

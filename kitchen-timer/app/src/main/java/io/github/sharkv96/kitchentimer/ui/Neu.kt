@@ -1,6 +1,5 @@
 package io.github.sharkv96.kitchentimer.ui
 
-import android.graphics.BlurMaskFilter
 import android.graphics.LinearGradient
 import android.graphics.Shader
 import androidx.compose.foundation.background
@@ -17,53 +16,44 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Мягкая "объёмная" подложка: тёмная тень снизу справа и светлый блик сверху слева.
+ * Подложка кнопок и панелей. Тени убраны (1.9): плоская заливка с тонкой кромкой или стекло.
  * [corner] – радиус скругления; для круга передайте половину размера.
  */
 fun Modifier.neu(p: Palette, corner: Dp, elevation: Dp = 6.dp, pressed: Boolean = false): Modifier =
     drawBehind {
-        val e = elevation.toPx() * if (pressed) 0.35f else 1f
         val r = corner.toPx().coerceAtMost(size.minDimension / 2)
         if (p.glass) {
-            drawGlass(p, r, e)
+            drawGlass(p, r, if (pressed) 1f else 0f)
             return@drawBehind
         }
-        drawIntoCanvas { canvas ->
-            val paint = Paint()
-            val fp = paint.asFrameworkPaint()
-            fp.isAntiAlias = true
-            fp.maskFilter = BlurMaskFilter(e * 1.6f, BlurMaskFilter.Blur.NORMAL)
-            fp.color = p.shadowDark.toArgb()
-            canvas.nativeCanvas.drawRoundRect(e * .7f, e * .9f, size.width + e * .7f, size.height + e * .9f, r, r, fp)
-            fp.color = p.shadowLight.toArgb()
-            canvas.nativeCanvas.drawRoundRect(-e * .6f, -e * .6f, size.width - e * .6f, size.height - e * .6f, r, r, fp)
-            fp.maskFilter = null
-            fp.color = p.surface.toArgb()
-            canvas.nativeCanvas.drawRoundRect(0f, 0f, size.width, size.height, r, r, fp)
-        }
+        // плоская подложка без теней: заливка и тонкая кромка
+        drawRoundRect(p.surface, cornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r))
+        if (pressed) drawRoundRect(p.tick.copy(alpha = .06f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r))
+        val sw = 1f * density
+        drawRoundRect(
+            p.tick.copy(alpha = if (p.dark) .22f else .12f),
+            topLeft = Offset(sw / 2, sw / 2),
+            size = androidx.compose.ui.geometry.Size(size.width - sw, size.height - sw),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(r - sw / 2, r - sw / 2),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(sw),
+        )
     }
 
-/** Стеклянная панель: мягкая тень, полупрозрачная заливка с бликом сверху и светлая кромка. */
-private fun DrawScope.drawGlass(p: Palette, r: Float, e: Float) {
+/** Стеклянная панель (без теней): полупрозрачная заливка с бликом сверху и светлая кромка. */
+private fun DrawScope.drawGlass(p: Palette, r: Float, pressedK: Float) {
     drawIntoCanvas { canvas ->
         val nc = canvas.nativeCanvas
         val fp = Paint().asFrameworkPaint()
         fp.isAntiAlias = true
-        // тень только снаружи панели, иначе она просвечивает сквозь стекло
-        val shape = android.graphics.Path().apply {
-            addRoundRect(0f, 0f, size.width, size.height, r, r, android.graphics.Path.Direction.CW)
-        }
-        nc.save()
-        nc.clipOutPath(shape)
-        fp.maskFilter = BlurMaskFilter(e * 2f, BlurMaskFilter.Blur.NORMAL)
-        fp.color = p.shadowDark.toArgb()
-        nc.drawRoundRect(e * .2f, e * 1.2f, size.width + e * .2f, size.height + e * 1.2f, r, r, fp)
-        fp.maskFilter = null
-        nc.restore()
         val top = p.surface.copy(alpha = (p.surface.alpha * 1.5f).coerceAtMost(1f))
         val bottom = p.surface.copy(alpha = p.surface.alpha * .45f)
         fp.shader = LinearGradient(0f, 0f, size.width * .3f, size.height, top.toArgb(), bottom.toArgb(), Shader.TileMode.CLAMP)
         nc.drawRoundRect(0f, 0f, size.width, size.height, r, r, fp)
+        fp.shader = null
+        if (pressedK > 0f) {
+            fp.color = p.tick.copy(alpha = .08f).toArgb()
+            nc.drawRoundRect(0f, 0f, size.width, size.height, r, r, fp)
+        }
         val stroke = 1.2f * density
         fp.style = android.graphics.Paint.Style.STROKE
         fp.strokeWidth = stroke

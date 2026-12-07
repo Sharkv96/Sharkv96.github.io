@@ -48,7 +48,7 @@ class TimerRepository private constructor(private val context: Context) {
     }
 
     fun reset(id: Long) = update(id) {
-        it.copy(state = TimerState.IDLE, remainingMs = it.durationMs, endAt = 0, ringingSince = 0)
+        it.copy(state = TimerState.IDLE, remainingMs = 0, durationMs = 0, endAt = 0, ringingSince = 0)
     }
 
     /** Добавить время (+30 с, +1 мин, +5 мин). Звонящий таймер перезапускается на это время. */
@@ -108,19 +108,18 @@ class TimerRepository private constructor(private val context: Context) {
 
     fun stopRinging(id: Long) = update(id) {
         if (it.state != TimerState.RINGING) it
-        else it.copy(state = TimerState.IDLE, remainingMs = it.durationMs, ringingSince = 0)
+        else it.copy(state = TimerState.IDLE, remainingMs = 0, durationMs = 0, ringingSince = 0)
     }
 
-    /** Сбросить все таймеры к заданному времени (идущие, на паузе и звонящие). */
     /**
-     * Сбросить всё: первый (стандартный) таймер возвращается к заданному времени
+     * Сбросить всё: первый (стандартный) таймер возвращается на 00:00
      * с сохранением названия и мелодии, все добавленные таймеры удаляются.
      */
     fun resetAll() {
         val list = _timers.value
         val first = list.firstOrNull() ?: return
         val removed = list.drop(1)
-        commit(listOf(first.copy(state = TimerState.IDLE, remainingMs = first.durationMs, endAt = 0, ringingSince = 0)))
+        commit(listOf(first.copy(state = TimerState.IDLE, remainingMs = 0, durationMs = 0, endAt = 0, ringingSince = 0)))
         removed.forEach { Notifications.cancelTimer(context, it.id) }
     }
 
@@ -168,14 +167,14 @@ class TimerRepository private constructor(private val context: Context) {
 
     private fun load(): List<TimerItem> {
         val raw = prefs.getString("list", null)
-        val list = raw?.let {
+        var list = raw?.let {
             runCatching {
                 val arr = JSONArray(it)
                 List(arr.length()) { i -> TimerItem.fromJson(arr.getJSONObject(i)) }
             }.getOrNull()
         }
         if (list.isNullOrEmpty()) {
-            prefs.edit().putBoolean(CLEANUP_V15, true).apply()
+            prefs.edit().putBoolean(CLEANUP_V15, true).putBoolean(ZERO_V19, true).apply()
             return defaultTimers()
         }
         // 1.5: однократно убрать лишние таймеры, оставшиеся от старых версий (если ни один не идёт)
@@ -183,7 +182,14 @@ class TimerRepository private constructor(private val context: Context) {
             val cleaned = if (list.size > 1 && list.all { it.state == TimerState.IDLE }) list.take(1) else list
             prefs.edit().putBoolean(CLEANUP_V15, true)
                 .putString("list", JSONArray(cleaned.map { it.toJson() }).toString()).apply()
-            return cleaned
+            list = cleaned
+        }
+        // 1.9: остановленные таймеры стоят на 00:00 – однократно обнулить сохранённое время
+        if (!prefs.getBoolean(ZERO_V19, false)) {
+            val zeroed = list.map { if (it.state == TimerState.IDLE) it.copy(remainingMs = 0, durationMs = 0) else it }
+            prefs.edit().putBoolean(ZERO_V19, true)
+                .putString("list", JSONArray(zeroed.map { it.toJson() }).toString()).apply()
+            return zeroed
         }
         return list
     }
@@ -206,6 +212,7 @@ class TimerRepository private constructor(private val context: Context) {
 
         /** Стандартный таймер один; остальные добавляются кнопкой "+" и удаляются "Сбросить все". */
         private const val CLEANUP_V15 = "cleanup_v15"
+        private const val ZERO_V19 = "zero_v19"
 
         fun defaultTimers() = listOf(TimerItem(1, "Таймер 1", 0, 0))
 

@@ -217,6 +217,9 @@ fun MainScreen(
                 onDragValue = { dragPreview = it },
                 onDragCommit = { repo.setRemaining(t.id, it) },
                 onCenter = { repo.toggle(t.id) },
+                onToggleSound = { repo.setSound(t.id, !t.sound) },
+                onToggleVibrate = { repo.setVibrate(t.id, !t.vibrate) },
+                onTimeClick = { dialog = DialogKind.KEYBOARD },
             )
         }
 
@@ -239,16 +242,7 @@ fun MainScreen(
                 RoundButton(KIcons.Keyboard, "Ввести время") { dialog = DialogKind.KEYBOARD }
             }
             val controls: @Composable () -> Unit = {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    SmallToggle(
-                        if (current.sound) KIcons.VolumeOn else KIcons.VolumeOff, current.sound, "Звук"
-                    ) { repo.setSound(current.id, !current.sound) }
-                    SmallToggle(
-                        if (current.vibrate) KIcons.Vibration else KIcons.Phone, current.vibrate, "Вибрация"
-                    ) { repo.setVibrate(current.id, !current.vibrate) }
-                    Spacer(Modifier.height(6.dp))
-                    RoundButton(Icons.Filled.Settings, "Настройки таймера") { dialog = DialogKind.TIMER_SETTINGS }
-                }
+                RoundButton(Icons.Filled.Settings, "Настройки таймера") { dialog = DialogKind.TIMER_SETTINGS }
             }
             // Под левую руку настройки таймера слева, клавиатура справа
             if (settings.leftHanded) controls() else keyboard()
@@ -273,7 +267,7 @@ fun MainScreen(
 
     when (dialog) {
         DialogKind.KEYBOARD -> KeyboardDialog(
-            initialMs = current.remainingAt(now).let { if (it == 0L) current.durationMs else it },
+            initialMs = current.remainingAt(now),
             onDismiss = { dialog = null },
             onSet = { ms, start ->
                 repo.setRemaining(current.id, ms)
@@ -297,8 +291,8 @@ fun MainScreen(
                 val extra = timers.size - 1
                 val first = timers.first().name
                 Text(
-                    if (extra > 0) "«$first» вернётся к заданному времени, добавленные таймеры будут удалены: $extra шт."
-                    else "«$first» вернётся к заданному времени.",
+                    if (extra > 0) "«$first» вернётся на 00:00, добавленные таймеры будут удалены: $extra шт."
+                    else "«$first» вернётся на 00:00.",
                     color = p.sub,
                 )
             },
@@ -328,17 +322,20 @@ private fun TimerPage(
     onDragValue: (Long?) -> Unit,
     onDragCommit: (Long) -> Unit,
     onCenter: () -> Unit,
+    onToggleSound: () -> Unit = {},
+    onToggleVibrate: () -> Unit = {},
+    onTimeClick: () -> Unit = {},
 ) {
     val p = LocalPalette.current
     val remaining = t.remainingAt(now)
     val shown = preview ?: remaining
     val canReset = t.state == TimerState.RUNNING || t.state == TimerState.PAUSED
     Column(
-        Modifier.fillMaxSize().padding(horizontal = 20.dp),
+        Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // Шапка: название и время по центру, отдельная круглая кнопка "изменить" справа
-        Box(Modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -355,6 +352,11 @@ private fun TimerPage(
                     color = timeColor, fontSize = if (t.state == TimerState.RINGING) 40.sp else 52.sp,
                     fontWeight = FontWeight.Bold, maxLines = 1,
                     textAlign = TextAlign.Center, letterSpacing = 1.sp,
+                    // нажатие на время – ручной ввод (как кнопка с клавиатурой)
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(enabled = t.state != TimerState.RINGING, onClickLabel = "Ввести время", onClick = onTimeClick)
+                        .padding(horizontal = 8.dp),
                 )
                 val sub = when (t.state) {
                     TimerState.RUNNING -> "до ${clockTime(t.endAt)}"
@@ -372,10 +374,22 @@ private fun TimerPage(
             Box(Modifier.align(if (leftHanded) Alignment.TopStart else Alignment.TopEnd).padding(top = 20.dp)) {
                 RoundButton(Icons.Filled.Edit, "Изменить таймер", size = 50.dp, onClick = onEdit)
             }
+            // звук и вибрация – с другой стороны от карандаша (место над нижней панелью уходит циферблату)
+            Column(
+                Modifier.align(if (leftHanded) Alignment.TopEnd else Alignment.TopStart).padding(top = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                SmallToggle(if (t.sound) KIcons.VolumeOn else KIcons.VolumeOff, t.sound, "Звук", onToggleSound)
+                SmallToggle(if (t.vibrate) KIcons.Vibration else KIcons.Phone, t.vibrate, "Вибрация", onToggleVibrate)
+            }
         }
-        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            // циферблат вписывается и по ширине, и по высоте (на низких экранах не наезжает на текст)
-            val side = minOf(maxWidth, maxHeight, 420.dp)
+        androidx.compose.foundation.layout.BoxWithConstraints(
+            Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            // циферблат занимает всё свободное место: вписывается и по ширине, и по высоте,
+            // на планшетах ограничен 560 dp
+            val side = minOf(maxWidth, maxHeight, 560.dp)
             Dial(
                 remainingMs = remaining,
                 state = t.state,
@@ -436,10 +450,10 @@ fun RoundButton(icon: ImageVector, description: String, size: Dp = 56.dp, onClic
 private fun SmallToggle(icon: ImageVector, on: Boolean, description: String, onClick: () -> Unit) {
     val p = LocalPalette.current
     Box(
-        Modifier.size(34.dp).clip(CircleShape).clickable(onClick = onClick),
+        Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, description, tint = if (on) p.text else p.sub.copy(alpha = .45f), modifier = Modifier.size(20.dp))
+        Icon(icon, description, tint = if (on) p.text else p.sub.copy(alpha = .45f), modifier = Modifier.size(24.dp))
     }
 }
 

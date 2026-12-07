@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -48,7 +49,7 @@ fun KeyboardDialog(initialMs: Long, onDismiss: () -> Unit, onSet: (Long, Boolean
     val p = LocalPalette.current
     val total = initialMs / 1000
     var h by remember { mutableStateOf(if (total >= 3600) (total / 3600).toString() else "") }
-    var m by remember { mutableStateOf(((total % 3600) / 60).toString()) }
+    var m by remember { mutableStateOf(if (total == 0L) "" else ((total % 3600) / 60).toString()) }
     var s by remember { mutableStateOf((total % 60).let { if (it == 0L) "" else it.toString() }) }
     val ms = ((h.toLongOrNull() ?: 0) * 3600 + (m.toLongOrNull() ?: 0) * 60 + (s.toLongOrNull() ?: 0)) * 1000
     val valid = ms in 1000..TimerRepository.MAX_MS
@@ -60,7 +61,10 @@ fun KeyboardDialog(initialMs: Long, onDismiss: () -> Unit, onSet: (Long, Boolean
         text = {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 NumField(h, { h = it }, "ч", Modifier.weight(1f))
-                NumField(m, { m = it }, "мин", Modifier.weight(1f))
+                // поле минут сразу в фокусе – клавиатура открывается без лишнего нажатия
+                val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+                NumField(m, { m = it }, "мин", Modifier.weight(1f).focusRequester(focus))
+                androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
                 NumField(s, { s = it }, "сек", Modifier.weight(1f))
             }
         },
