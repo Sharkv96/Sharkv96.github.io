@@ -44,6 +44,7 @@ data class Reliability(
 
 data class SettingsActions(
     val setTheme: (ThemeMode) -> Unit,
+    val setGlass: (Boolean) -> Unit,
     val setKeepScreenOn: (Boolean) -> Unit,
     val setRingMinutes: (Int) -> Unit,
     val fixNotifications: () -> Unit,
@@ -58,7 +59,7 @@ data class SettingsActions(
 @Composable
 fun SettingsScreen(settings: AppSettings, rel: Reliability, version: String, a: SettingsActions) {
     val p = LocalPalette.current
-    Column(Modifier.fillMaxSize().background(p.bg).safeDrawingPadding()) {
+    Column(Modifier.fillMaxSize().screenBackground(p).safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = a.back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Назад", tint = p.text) }
             Text("Настройки", color = p.text, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
@@ -69,6 +70,10 @@ fun SettingsScreen(settings: AppSettings, rel: Reliability, version: String, a: 
                 Segment("Как в системе", settings.theme == ThemeMode.SYSTEM, Modifier.weight(1.3f)) { a.setTheme(ThemeMode.SYSTEM) }
                 Segment("Светлая", settings.theme == ThemeMode.LIGHT, Modifier.weight(1f)) { a.setTheme(ThemeMode.LIGHT) }
                 Segment("Тёмная", settings.theme == ThemeMode.DARK, Modifier.weight(1f)) { a.setTheme(ThemeMode.DARK) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 6.dp)) {
+                Segment("Стекло", settings.glass, Modifier.weight(1f)) { a.setGlass(true) }
+                Segment("Объёмный", !settings.glass, Modifier.weight(1f)) { a.setGlass(false) }
             }
             SwitchRow("Не гасить экран", settings.keepScreenOn, "Пока приложение открыто") { a.setKeepScreenOn(it) }
 

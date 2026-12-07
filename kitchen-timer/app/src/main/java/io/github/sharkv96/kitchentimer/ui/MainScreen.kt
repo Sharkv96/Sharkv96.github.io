@@ -97,7 +97,7 @@ fun MainScreen(
     Column(
         Modifier
             .fillMaxSize()
-            .background(p.bg)
+            .screenBackground(p)
             .safeDrawingPadding()
     ) {
         // ---- верхняя панель ----

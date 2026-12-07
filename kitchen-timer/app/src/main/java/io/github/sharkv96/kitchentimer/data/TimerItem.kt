@@ -65,6 +65,8 @@ data class AppSettings(
     val keepScreenOn: Boolean = false,
     /** Сколько минут звонить, если никто не нажал "Стоп". */
     val ringMinutes: Int = 3,
+    /** Стиль "стекло" (по умолчанию) или "объёмный". */
+    val glass: Boolean = true,
 )
 
 fun formatTime(ms: Long, forceHours: Boolean = false): String {

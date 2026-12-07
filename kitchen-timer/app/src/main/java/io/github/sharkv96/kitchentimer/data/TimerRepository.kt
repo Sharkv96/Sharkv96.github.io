@@ -126,9 +126,10 @@ class TimerRepository private constructor(private val context: Context) {
     fun updateSettings(transform: (AppSettings) -> AppSettings) {
         val s = transform(_settings.value)
         _settings.value = s
+        TimerWidget.updateAll(context)
         prefs.edit().putString("settings", JSONObject()
             .put("theme", s.theme.name).put("keepScreenOn", s.keepScreenOn)
-            .put("ringMinutes", s.ringMinutes).toString()).apply()
+            .put("ringMinutes", s.ringMinutes).put("glass", s.glass).toString()).apply()
     }
 
     // ---------- внутреннее ----------
@@ -169,6 +170,7 @@ class TimerRepository private constructor(private val context: Context) {
             theme = runCatching { ThemeMode.valueOf(o.optString("theme")) }.getOrDefault(ThemeMode.SYSTEM),
             keepScreenOn = o.optBoolean("keepScreenOn", false),
             ringMinutes = o.optInt("ringMinutes", 3),
+            glass = o.optBoolean("glass", true),
         )
     }
 

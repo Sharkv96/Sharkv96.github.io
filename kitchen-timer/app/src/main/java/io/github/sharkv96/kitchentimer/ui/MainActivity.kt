@@ -96,7 +96,14 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
-            KitchenTheme(settings.theme) {
+            androidx.compose.runtime.DisposableEffect(dark) {
+                // Цвет значков строки состояния под выбранную тему, а не под системную
+                val style = if (dark) androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                else androidx.activity.SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                onDispose {}
+            }
+            KitchenTheme(settings.theme, settings.glass) {
                 if (showSettings) {
                     BackHandler { showSettings = false }
                     SettingsScreen(settings, reliability, versionName(), settingsActions())
@@ -161,6 +168,7 @@ class MainActivity : ComponentActivity() {
 
     private fun settingsActions() = SettingsActions(
         setTheme = { m -> repo.updateSettings { it.copy(theme = m) } },
+        setGlass = { g -> repo.updateSettings { it.copy(glass = g) } },
         setKeepScreenOn = { v -> repo.updateSettings { it.copy(keepScreenOn = v) } },
         setRingMinutes = { v -> repo.updateSettings { it.copy(ringMinutes = v) } },
         fixNotifications = {

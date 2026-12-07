@@ -55,6 +55,12 @@ class TimerWidget : AppWidgetProvider() {
         fun build(context: Context, timers: List<TimerItem>, now: Long): RemoteViews {
             val v = RemoteViews(context.packageName, R.layout.widget_timers)
             v.setOnClickPendingIntent(R.id.widget_root, Notifications.openApp(context, -1))
+            val glass = TimerRepository.get(context).settings.value.glass
+            v.setInt(R.id.widget_root, "setBackgroundResource", if (glass) R.drawable.widget_bg_glass else R.drawable.widget_bg)
+            if (glass) {
+                // Обои могут быть любыми, поэтому на стекле текст всегда белый с тенью-подложкой
+                v.setTextColor(R.id.empty, 0xDDFFFFFF.toInt())
+            }
             val list = ordered(timers)
             v.setViewVisibility(R.id.empty, if (list.isEmpty()) View.VISIBLE else View.GONE)
             for (i in 0 until 4) {
@@ -87,6 +93,13 @@ class TimerWidget : AppWidgetProvider() {
                     else -> R.drawable.ic_w_play to ActionReceiver.ACTION_TOGGLE
                 }
                 v.setImageViewResource(BTNS[i], icon)
+                if (glass) {
+                    v.setTextColor(NAMES[i], 0xCCFFFFFF.toInt())
+                    v.setTextColor(CHRONOS[i], 0xFFFFFFFF.toInt())
+                    v.setTextColor(TIMES[i], 0xFFFFFFFF.toInt())
+                    if (t.state != TimerState.RINGING) v.setInt(BTNS[i], "setColorFilter", 0xFFFFFFFF.toInt())
+                    else v.setInt(BTNS[i], "setColorFilter", 0)
+                }
                 v.setOnClickPendingIntent(BTNS[i], Notifications.action(context, action, t.id))
             }
             return v

@@ -135,13 +135,13 @@ fun Dial(
             drawCircle(p.shadowLight, R * 1.0f, c - Offset(R * .025f, R * .03f))
             drawCircle(
                 Brush.linearGradient(
-                    listOf(p.surface, p.bg),
+                    listOf(p.surface, p.face),
                     start = c - Offset(R, R), end = c + Offset(R, R)
                 ), R, c
             )
             // утопленная лицевая часть
             drawCircle(p.shadowDark.copy(alpha = p.shadowDark.alpha * .7f), face * 1.03f, c - Offset(face * .02f, face * .02f))
-            drawCircle(p.bg, face, c)
+            drawCircle(p.face, face, c)
 
             // сектор остатка
             val minutes = shown / 60_000.0
@@ -187,9 +187,11 @@ fun Dial(
             val pr = face * .97f
             val knob = Offset(c.x + (pr * cos(pa)).toFloat(), c.y + (pr * sin(pa)).toFloat())
             drawLine(col, c, knob, strokeWidth = R * 0.02f)
+            // В стиле "стекло" под центральной кнопкой матовая подложка, чтобы сектор и стрелка не просвечивали
+            if (p.glass) drawCircle(p.dialog.copy(alpha = if (p.dark) .9f else .8f), size.minDimension * 0.18f, c)
             drawCircle(p.shadowDark, R * 0.055f, knob + Offset(R * .01f, R * .015f))
             drawCircle(if (ringing) col else p.accent, R * 0.05f, knob)
-            drawCircle(p.surface, R * 0.02f, knob)
+            drawCircle(if (p.glass) androidx.compose.ui.graphics.Color.White else p.surface, R * 0.02f, knob)
             drawCircle(p.tick.copy(alpha = .15f), R, c, style = Stroke(R * 0.006f))
         }
 

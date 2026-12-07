@@ -58,7 +58,7 @@ fun KeyboardDialog(initialMs: Long, onDismiss: () -> Unit, onSet: (Long, Boolean
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = p.surface,
+        containerColor = p.dialog,
         title = { Text("Ввести время", color = p.text) },
         text = {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -131,7 +131,7 @@ fun TimerSettingsDialog(
 
     AlertDialog(
         onDismissRequest = ::close,
-        containerColor = p.surface,
+        containerColor = p.dialog,
         title = { Text("Настройки таймера", color = p.text) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -185,7 +185,7 @@ fun SwitchRow(title: String, checked: Boolean, subtitle: String? = null, onChang
         }
         Switch(
             checked, onChange,
-            colors = SwitchDefaults.colors(checkedTrackColor = p.accent, checkedThumbColor = p.surface),
+            colors = SwitchDefaults.colors(checkedTrackColor = p.accent, checkedThumbColor = androidx.compose.ui.graphics.Color.White),
         )
     }
 }

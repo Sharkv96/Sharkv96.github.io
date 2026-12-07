@@ -37,6 +37,7 @@ import io.github.sharkv96.kitchentimer.data.TimerState
 import io.github.sharkv96.kitchentimer.ui.KIcons
 import io.github.sharkv96.kitchentimer.ui.KitchenTheme
 import io.github.sharkv96.kitchentimer.ui.LocalPalette
+import io.github.sharkv96.kitchentimer.ui.screenBackground
 
 /** Полноэкранный сигнал, в том числе поверх экрана блокировки. */
 class RingActivity : ComponentActivity() {
@@ -56,7 +57,7 @@ class RingActivity : ComponentActivity() {
             val settings by repo.settings.collectAsStateWithLifecycle()
             val ringing = timers.filter { it.state == TimerState.RINGING }
             LaunchedEffect(ringing.isEmpty()) { if (ringing.isEmpty()) finish() }
-            KitchenTheme(settings.theme) {
+            KitchenTheme(settings.theme, settings.glass) {
                 RingScreen(
                     ringing,
                     onStop = { repo.stopAllRinging() },
@@ -71,7 +72,7 @@ class RingActivity : ComponentActivity() {
 fun RingScreen(ringing: List<TimerItem>, onStop: () -> Unit, onAddMinute: (Long) -> Unit) {
     val p = LocalPalette.current
     Column(
-        Modifier.fillMaxSize().background(p.bg).padding(24.dp),
+        Modifier.fillMaxSize().screenBackground(p).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

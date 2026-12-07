@@ -23,6 +23,14 @@ data class Palette(
     val accentSoft: Color,
     val ringing: Color,
     val tick: Color,
+    /** Стиль "стекло": полупрозрачные панели на цветном фоне. */
+    val glass: Boolean = false,
+    /** Лицевая часть циферблата. */
+    val face: Color = bg,
+    /** Фон диалогов (должен быть почти непрозрачным, чтобы текст читался). */
+    val dialog: Color = surface,
+    /** Цвета фона в стиле "стекло": две краски градиента и три пятна. */
+    val backdrop: List<Color> = emptyList(),
 )
 
 val LightPalette = Palette(
@@ -43,16 +51,43 @@ val DarkPalette = Palette(
     ringing = Color(0xFFFF5A47), tick = Color(0xFFCFCBD6),
 )
 
+val GlassLightPalette = Palette(
+    dark = false, glass = true,
+    bg = Color(0xFFF3E6E4), surface = Color(0x59FFFFFF), face = Color(0x26FFFFFF),
+    dialog = Color(0xF2F7F3F6),
+    shadowDark = Color(0x2A5A4A70), shadowLight = Color(0x00FFFFFF),
+    text = Color(0xFF221F2A), sub = Color(0xFF5E5868),
+    accent = Color(0xFFE8742F), accentSoft = Color(0x55E8742F),
+    ringing = Color(0xFFD9412F), tick = Color(0xFF2E2A36),
+    backdrop = listOf(Color(0xFFFFE3D3), Color(0xFFD9E0FF), Color(0xFFFFB98C), Color(0xFFF5A8CB), Color(0xFF9FBBFF)),
+)
+
+val GlassDarkPalette = Palette(
+    dark = true, glass = true,
+    bg = Color(0xFF141022), surface = Color(0x24FFFFFF), face = Color(0x0FFFFFFF),
+    dialog = Color(0xF2231E33),
+    shadowDark = Color(0x66000000), shadowLight = Color(0x00FFFFFF),
+    text = Color(0xFFF4F1FA), sub = Color(0xFFB4AEC2),
+    accent = Color(0xFFF08A4B), accentSoft = Color(0x55F08A4B),
+    ringing = Color(0xFFFF5A47), tick = Color(0xFFE6E1F0),
+    backdrop = listOf(Color(0xFF1B1433), Color(0xFF0C1A2A), Color(0xB3E8742F), Color(0x997B4DFF), Color(0x8C1FA6A0)),
+)
+
 val LocalPalette = staticCompositionLocalOf { LightPalette }
 
 @Composable
-fun KitchenTheme(mode: ThemeMode, content: @Composable () -> Unit) {
+fun KitchenTheme(mode: ThemeMode, glass: Boolean = false, content: @Composable () -> Unit) {
     val dark = when (mode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    val p = if (dark) DarkPalette else LightPalette
+    val p = when {
+        glass && dark -> GlassDarkPalette
+        glass -> GlassLightPalette
+        dark -> DarkPalette
+        else -> LightPalette
+    }
     val scheme = if (dark) darkColorScheme(
         primary = p.accent, background = p.bg, surface = p.surface, onSurface = p.text,
         onBackground = p.text, surfaceContainerHigh = p.surface, surfaceContainer = p.surface,

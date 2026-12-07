@@ -43,9 +43,9 @@ class ScreenshotTest {
         repo.clock = { now }
     }
 
-    private fun main(name: String, theme: ThemeMode = ThemeMode.LIGHT, dialog: DialogKind? = null, menu: Boolean = false) {
+    private fun main(name: String, theme: ThemeMode = ThemeMode.LIGHT, dialog: DialogKind? = null, menu: Boolean = false, glass: Boolean = false) {
         compose.setContent {
-            KitchenTheme(theme) {
+            KitchenTheme(theme, glass) {
                 MainScreen(
                     repo = repo, timers = repo.timers.value, settings = repo.settings.value, now = now,
                     darkNow = theme == ThemeMode.DARK, focusTimerId = null, onFocusConsumed = {},
@@ -90,10 +90,10 @@ class ScreenshotTest {
 
     @Test fun s08_settings() {
         compose.setContent {
-            KitchenTheme(ThemeMode.LIGHT) {
+            KitchenTheme(ThemeMode.LIGHT, glass = true) {
                 SettingsScreen(
                     AppSettings(), Reliability(true, true, true, false), "1.0",
-                    SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}),
+                    SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}),
                 )
             }
         }
@@ -105,12 +105,28 @@ class ScreenshotTest {
         repo.start(1)
         repo.onAlarm(1)
         compose.setContent {
-            KitchenTheme(ThemeMode.DARK) { RingScreen(repo.timers.value.filter { it.id == 1L }, {}, {}) }
+            KitchenTheme(ThemeMode.DARK, glass = true) { RingScreen(repo.timers.value.filter { it.id == 1L }, {}, {}) }
         }
         compose.onRoot().captureRoboImage("$dir/09_ring_screen.png")
     }
 
+    @Test fun s11_glass() { running(); main("11_glass", glass = true) }
+
+    @Test fun s12_glass_dark() { running(); main("12_glass_dark", ThemeMode.DARK, glass = true) }
+
+    @Test fun s13_glass_ringing() {
+        repo.rename(1, "Макароны")
+        repo.start(1)
+        repo.onAlarm(1)
+        main("13_glass_ringing", glass = true)
+    }
+
+    @Test @Config(qualifiers = "w320dp-h700dp-xxhdpi") fun s14_glass_dialog() {
+        repo.rename(1, "Макароны"); main("14_glass_dialog", dialog = DialogKind.TIMER_SETTINGS, glass = true)
+    }
+
     @Test fun s10_widget() {
+        repo.updateSettings { it.copy(glass = true) }
         running()
         repo.addTimer()
         val ctx = ApplicationProvider.getApplicationContext<Application>()
@@ -127,7 +143,11 @@ class ScreenshotTest {
         val pad = (24 * ctx.resources.displayMetrics.density).toInt()
         val bmp = android.graphics.Bitmap.createBitmap(w + pad * 2, h + pad * 2, android.graphics.Bitmap.Config.ARGB_8888)
         val canvas = android.graphics.Canvas(bmp)
-        canvas.drawColor(0xFF5B6B7A.toInt()) // условные обои
+        // условные обои
+        canvas.drawPaint(android.graphics.Paint().apply {
+            shader = android.graphics.LinearGradient(0f, 0f, bmp.width.toFloat(), bmp.height.toFloat(),
+                0xFF3E5F8A.toInt(), 0xFFB0627A.toInt(), android.graphics.Shader.TileMode.CLAMP)
+        })
         canvas.translate(pad.toFloat(), pad.toFloat())
         v.draw(canvas)
         java.io.File(dir).mkdirs()
