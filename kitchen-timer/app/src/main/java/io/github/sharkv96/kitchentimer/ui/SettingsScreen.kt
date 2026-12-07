@@ -46,6 +46,7 @@ data class Reliability(
 data class SettingsActions(
     val setTheme: (ThemeMode) -> Unit,
     val setGlass: (Boolean) -> Unit,
+    val setLeftHanded: (Boolean) -> Unit,
     val setKeepScreenOn: (Boolean) -> Unit,
     val setRingMinutes: (Int) -> Unit,
     val fixNotifications: () -> Unit,
@@ -77,6 +78,7 @@ fun SettingsScreen(settings: AppSettings, rel: Reliability, version: String, a: 
                 Segment("Стекло", settings.glass, Modifier.weight(1f)) { a.setGlass(true) }
                 Segment("Объёмный", !settings.glass, Modifier.weight(1f)) { a.setGlass(false) }
             }
+            SwitchRow("Под левую руку", settings.leftHanded, "Кнопки настроек и изменения таймера слева") { a.setLeftHanded(it) }
             SwitchRow("Не гасить экран", settings.keepScreenOn, "Пока приложение открыто") { a.setKeepScreenOn(it) }
 
             Section("Сигнал")

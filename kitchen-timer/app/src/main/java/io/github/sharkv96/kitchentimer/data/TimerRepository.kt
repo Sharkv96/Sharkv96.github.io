@@ -137,7 +137,7 @@ class TimerRepository private constructor(private val context: Context) {
         TimerWidget.updateAll(context)
         prefs.edit().putString("settings", JSONObject()
             .put("theme", s.theme.name).put("keepScreenOn", s.keepScreenOn)
-            .put("ringMinutes", s.ringMinutes).put("glass", s.glass).toString()).apply()
+            .put("ringMinutes", s.ringMinutes).put("glass", s.glass).put("leftHanded", s.leftHanded).toString()).apply()
     }
 
     // ---------- внутреннее ----------
@@ -179,6 +179,7 @@ class TimerRepository private constructor(private val context: Context) {
             keepScreenOn = o.optBoolean("keepScreenOn", false),
             ringMinutes = o.optInt("ringMinutes", 3),
             glass = o.optBoolean("glass", true),
+            leftHanded = o.optBoolean("leftHanded", false),
         )
     }
 

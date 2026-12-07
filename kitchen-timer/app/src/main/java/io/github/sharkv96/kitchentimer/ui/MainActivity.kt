@@ -171,6 +171,7 @@ class MainActivity : ComponentActivity() {
     private fun settingsActions() = SettingsActions(
         setTheme = { m -> repo.updateSettings { it.copy(theme = m) } },
         setGlass = { g -> repo.updateSettings { it.copy(glass = g) } },
+        setLeftHanded = { v -> repo.updateSettings { it.copy(leftHanded = v) } },
         setKeepScreenOn = { v -> repo.updateSettings { it.copy(keepScreenOn = v) } },
         setRingMinutes = { v -> repo.updateSettings { it.copy(ringMinutes = v) } },
         fixNotifications = {

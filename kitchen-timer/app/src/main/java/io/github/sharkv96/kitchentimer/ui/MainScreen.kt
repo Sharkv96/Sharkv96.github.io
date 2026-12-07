@@ -127,6 +127,11 @@ fun MainScreen(
                         onClick = { repo.updateSettings { it.copy(keepScreenOn = !it.keepScreenOn) } },
                     )
                     DropdownMenuItem(
+                        text = { Text("Под левую руку") },
+                        trailingIcon = { Checkbox(settings.leftHanded, null) },
+                        onClick = { repo.updateSettings { it.copy(leftHanded = !it.leftHanded) } },
+                    )
+                    DropdownMenuItem(
                         text = { Text("Тёмная тема") },
                         trailingIcon = { Checkbox(darkNow, null) },
                         onClick = {
@@ -193,6 +198,7 @@ fun MainScreen(
                 onReset = { repo.reset(t.id) },
                 anyActive = timers.any { it.state != TimerState.IDLE },
                 onResetAll = { dialog = DialogKind.RESET_ALL },
+                leftHanded = settings.leftHanded,
                 onDragValue = { dragPreview = it },
                 onDragCommit = { repo.setRemaining(t.id, it) },
                 onCenter = { repo.toggle(t.id) },
@@ -239,7 +245,23 @@ fun MainScreen(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 18.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
-            RoundButton(KIcons.Keyboard, "Ввести время") { dialog = DialogKind.KEYBOARD }
+            val keyboard: @Composable () -> Unit = {
+                RoundButton(KIcons.Keyboard, "Ввести время") { dialog = DialogKind.KEYBOARD }
+            }
+            val controls: @Composable () -> Unit = {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    SmallToggle(
+                        if (current.sound) KIcons.VolumeOn else KIcons.VolumeOff, current.sound, "Звук"
+                    ) { repo.setSound(current.id, !current.sound) }
+                    SmallToggle(
+                        if (current.vibrate) KIcons.Vibration else KIcons.Phone, current.vibrate, "Вибрация"
+                    ) { repo.setVibrate(current.id, !current.vibrate) }
+                    Spacer(Modifier.height(6.dp))
+                    RoundButton(Icons.Filled.Settings, "Настройки таймера") { dialog = DialogKind.TIMER_SETTINGS }
+                }
+            }
+            // Под левую руку настройки таймера слева, клавиатура справа
+            if (settings.leftHanded) controls() else keyboard()
             Spacer(Modifier.width(12.dp))
             Row(
                 Modifier
@@ -255,16 +277,7 @@ fun MainScreen(
                 AddChip("+5m", Modifier.weight(1f)) { repo.add(current.id, 5 * MIN) }
             }
             Spacer(Modifier.width(12.dp))
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                SmallToggle(
-                    if (current.sound) KIcons.VolumeOn else KIcons.VolumeOff, current.sound, "Звук"
-                ) { repo.setSound(current.id, !current.sound) }
-                SmallToggle(
-                    if (current.vibrate) KIcons.Vibration else KIcons.Phone, current.vibrate, "Вибрация"
-                ) { repo.setVibrate(current.id, !current.vibrate) }
-                Spacer(Modifier.height(6.dp))
-                RoundButton(Icons.Filled.Settings, "Настройки таймера") { dialog = DialogKind.TIMER_SETTINGS }
-            }
+            if (settings.leftHanded) keyboard() else controls()
         }
     }
 
@@ -309,6 +322,7 @@ private fun TimerPage(
     onReset: () -> Unit,
     anyActive: Boolean,
     onResetAll: () -> Unit,
+    leftHanded: Boolean,
     onDragValue: (Long?) -> Unit,
     onDragCommit: (Long) -> Unit,
     onCenter: () -> Unit,
@@ -348,8 +362,12 @@ private fun TimerPage(
                 Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
                     if (sub.isNotEmpty()) Text(sub, color = p.sub, fontSize = 15.sp)
                 }
+                // Сверху – сброс этого таймера (место занято всегда, чтобы циферблат не прыгал)
+                Box(Modifier.height(56.dp), contentAlignment = Alignment.Center) {
+                    if (canReset) PillButton("Сброс", Icons.Filled.Refresh, onReset)
+                }
             }
-            Box(Modifier.align(Alignment.TopEnd).padding(top = 20.dp)) {
+            Box(Modifier.align(if (leftHanded) Alignment.TopStart else Alignment.TopEnd).padding(top = 20.dp)) {
                 RoundButton(Icons.Filled.Edit, "Изменить таймер", size = 50.dp, onClick = onEdit)
             }
         }
@@ -365,16 +383,9 @@ private fun TimerPage(
                 modifier = Modifier.size(side),
             )
         }
-        // Под циферблатом: сброс этого таймера и сброс всех таймеров
-        androidx.compose.foundation.layout.BoxWithConstraints(
-            Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.Center,
-        ) {
-            // на узких экранах без значков, чтобы обе надписи помещались целиком
-            val icon = if (maxWidth >= 300.dp) Icons.Filled.Refresh else null
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (canReset) PillButton("Сброс", icon, onReset)
-                if (anyActive) PillButton("Сбросить все", icon, onResetAll)
-            }
+        Box(Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.Center) {
+            // Снизу – сброс всех таймеров
+            if (anyActive) PillButton("Сбросить все", Icons.Filled.Refresh, onResetAll)
         }
     }
 }

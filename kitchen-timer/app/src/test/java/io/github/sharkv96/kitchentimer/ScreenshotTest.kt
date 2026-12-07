@@ -93,7 +93,7 @@ class ScreenshotTest {
             KitchenTheme(ThemeMode.LIGHT, glass = true) {
                 SettingsScreen(
                     AppSettings(), Reliability(true, true, true, false), "1.0",
-                    SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}),
+                    SettingsActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}),
                 )
             }
         }
@@ -142,6 +142,18 @@ class ScreenshotTest {
         running()
         repo.pause(1)
         main("18_reset_buttons_narrow", ThemeMode.LIGHT, glass = true)
+    }
+
+    @Test fun s19_left_handed() {
+        repo.updateSettings { it.copy(leftHanded = true) }
+        running()
+        repo.pause(1)
+        main("19_left_handed", ThemeMode.DARK, glass = true)
+    }
+
+    @Test fun s20_menu_left_handed() {
+        repo.updateSettings { it.copy(leftHanded = true) }
+        main("20_menu_left_handed", ThemeMode.DARK, glass = true, menu = true)
     }
 
     @Test fun s10_widget() {

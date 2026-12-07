@@ -62,6 +62,8 @@ data class AppSettings(
     val ringMinutes: Int = 3,
     /** Стиль "стекло" (по умолчанию) или "объёмный". */
     val glass: Boolean = true,
+    /** Режим под левую руку: кнопки зеркально переставлены. */
+    val leftHanded: Boolean = false,
 )
 
 fun formatTime(ms: Long, forceHours: Boolean = false): String {
