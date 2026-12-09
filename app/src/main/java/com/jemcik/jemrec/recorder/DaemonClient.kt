@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 0.29.
 package com.jemcik.jemrec.recorder
 
 import com.jemcik.jemrec.audio.AudioStream
@@ -7,6 +8,7 @@ import android.util.Log
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.edit
 import com.jemcik.jemrec.Prefs
+import com.jemcik.jemrec.capture.RecordingMode
 import com.jemcik.jemrec.answering.AnsweringMachine
 import com.jemcik.jemrec.answering.Greeting
 import com.jemcik.jemrec.calls.CallTracking
@@ -47,7 +49,7 @@ object DaemonClient {
     internal const val PING_READ_MS = 3_000
     private const val PORT_PROBE_MS = 200
 
-    const val PORT = 28472
+    const val PORT = 28473
 
     /**
      * THE PROTOCOL THIS APP SPEAKS, AND WHY THERE IS A VERSION.
@@ -205,6 +207,7 @@ object DaemonClient {
     const val MODE_OFF = 0
     const val MODE_AUTOMATIC = 1
     const val MODE_ON_DEMAND = 2
+    const val MODE_MESSENGERS = 3
 
     /**
      * What a daemon answers a ping with: the protocol version it speaks and,
@@ -943,10 +946,15 @@ object DaemonClient {
     }
 
     /** The mode the daemon should be in right now, from the app's settings. */
-    internal fun currentMode(context: Context): Int = when (CoverageHistory.current(context)) {
-        CoverageHistory.State.OFF -> MODE_OFF
-        CoverageHistory.State.AUTOMATIC -> MODE_AUTOMATIC
-        CoverageHistory.State.ASK_FIRST -> MODE_ON_DEMAND
+    internal fun currentMode(context: Context): Int {
+        val coverage = CoverageHistory.current(context)
+        if (coverage == CoverageHistory.State.OFF) return MODE_OFF
+        if (!RecordingMode.regularCalls(context)) return MODE_MESSENGERS
+        return when (coverage) {
+            CoverageHistory.State.OFF -> MODE_OFF
+            CoverageHistory.State.AUTOMATIC -> MODE_AUTOMATIC
+            CoverageHistory.State.ASK_FIRST -> MODE_ON_DEMAND
+        }
     }
 
     /**
@@ -1172,7 +1180,7 @@ object DaemonClient {
     private suspend fun setDaemonMode(context: Context, mode: Int): Boolean = withContext(Dispatchers.IO) {
         runCatching {
             open(context, COMMAND_SET_ENABLED, byteArrayOf(mode.toByte()), readMs = 1_500).use { socket ->
-                socket.getInputStream().read() >= 0
+                socket.getInputStream().bufferedReader().readLine()?.toIntOrNull() == mode
             }
         }.getOrDefault(false)
     }

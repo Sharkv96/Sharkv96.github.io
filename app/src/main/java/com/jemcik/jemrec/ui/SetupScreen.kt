@@ -1,5 +1,8 @@
+// Modified for RecVoIP from JemRec 0.29.
 package com.jemcik.jemrec.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -69,6 +72,9 @@ fun SetupScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Modifier
     // granted rather than from the result callback - "denied" and "denied
     // permanently" need different words, and only the real state knows.
     val permissionLauncher = rememberPermissionRequest { vm.refreshSetup() }
+    val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) vm.onSetupFolderChosen(uri)
+    }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
 
@@ -83,7 +89,7 @@ fun SetupScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Modifier
         // title - setup has no app bar of its own, but its heading should not be
         // a size the rest of the app never uses.
         Text(
-            if (askingAfterSetup) "One question" else "Set up JemRec",
+            if (askingAfterSetup) "One question" else "Set up RecVoIP",
             style = MaterialTheme.typography.titleLarge,
         )
         Text(
@@ -93,6 +99,18 @@ fun SetupScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Modifier
         )
 
         when (state.step) {
+            SetupStep.NEEDS_RECORDINGS_FOLDER -> Card(Modifier.fillMaxWidth()) {
+                Column(
+                    Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text("Choose a recordings folder", style = MaterialTheme.typography.titleMedium)
+                    Text("RecVoIP saves recordings automatically in this folder. You can change it later in Settings.")
+                    state.finishFailed?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    Button(onClick = { folderPicker.launch(null) }) { Text("Choose folder") }
+                }
+            }
+
             // Full width like every other card here. Wrapping its content left
             // a small box hugging the left edge, which read as a stray label
             // rather than as this step's card.

@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 0.29.
 package com.jemcik.jemrec.recordings
 
 import android.content.Context
@@ -46,7 +47,7 @@ object RecordingStore {
     const val EXTENSION = "ogg"
 
     /** Subfolder of the system Recordings directory. */
-    const val FOLDER = "JemRec"
+    const val FOLDER = "RecVoIP"
 
     /** Which way a call went, from the "_in." / "_out." tag of a saved
      *  name or a recorder's file alike (DaemonFile.isIncoming). */

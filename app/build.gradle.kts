@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 0.29.
 import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -44,7 +45,7 @@ android {
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "com.jemcik.jemrec"
+        applicationId = "com.recvoip.android"
         minSdk = 31
         targetSdk = 36
 

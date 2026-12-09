@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 0.29.
 package com.jemcik.jemrec.setup
 
 import android.content.Context
@@ -43,6 +44,7 @@ import kotlinx.coroutines.withContext
  * code. Everything after that is automatic.
  */
 enum class SetupStep {
+    NEEDS_RECORDINGS_FOLDER,
     /** Working it out. */
     CHECKING,
 
@@ -493,7 +495,13 @@ object Setup {
     /** Off the main thread: the probes read settings, ping the recorder,
      *  and ask the ADB library, whose lock a connect can hold for seconds. */
     suspend fun currentStep(context: Context): SetupStep =
-        withContext(Dispatchers.IO) { decide(LiveProbe(context)) }
+        withContext(Dispatchers.IO) {
+            if (!isComplete(context) && RecordingStore.treeUri(context) == null) {
+                SetupStep.NEEDS_RECORDINGS_FOLDER
+            } else {
+                decide(LiveProbe(context))
+            }
+        }
 
     internal suspend fun decide(world: Probe): SetupStep {
         // Asked first. The rest of setup is pointless without these, and

@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 0.29.
 package com.jemcik.jemrec.ui
 
 import android.app.StatusBarManager
@@ -267,7 +268,16 @@ fun SettingsScreen(
         SettingsGroup("Recording") {
             row {
                 SwitchRow(
-                    title = "Record every call",
+                    title = "Record regular calls",
+                    summary = "Messenger calls are recorded automatically when enabled",
+                    checked = state.regularCalls,
+                    enabled = !state.busy,
+                    onCheckedChange = vm::setRegularCalls,
+                )
+            }
+            row {
+                SwitchRow(
+                    title = "Record regular calls automatically",
                     summary = if (state.automatic) {
                         "Every call, without asking"
                     } else {
@@ -275,6 +285,7 @@ fun SettingsScreen(
                     },
                     mark = headerMark(Marked.MODE, headerFacts, status),
                     checked = state.automatic,
+                    enabled = state.regularCalls,
                     onCheckedChange = vm::setAutomatic,
                 )
             }
@@ -307,7 +318,8 @@ fun SettingsScreen(
             row {
                 val rules = rulesSummary(state)
                 SettingsRow(
-                    title = "Whose calls to keep",
+                    title = "Whose regular calls to keep",
+                    enabled = state.regularCalls,
                     summary = rules.text,
                     summaryColor = if (rules.nothing) {
                         MaterialTheme.colorScheme.error
@@ -321,6 +333,7 @@ fun SettingsScreen(
             row {
                 SettingsRow(
                     title = "Answering machine",
+                    enabled = state.regularCalls,
                     summary = answerSummary(answer),
                     mark = headerMark(Marked.ANSWERING, headerFacts, status),
                     onClick = { vm.showScreen(Screen.ANSWERING_MACHINE) },
@@ -1235,10 +1248,9 @@ fun MessengerCallsScreen(state: UiState, vm: MainViewModel, modifier: Modifier =
         }
 
         SettingsFooter(
-            "Both sides are recorded, the way phone calls are. Each app is off until " +
-                "you turn it on. An app can refuse to let its calls be recorded, and " +
+            "Enabled apps are recorded automatically. An app can refuse to let its calls be recorded, and " +
                 "Android honours that. Their recordings are in Recordings, marked with " +
-                "the app's icon; Whose calls to keep does not apply to them - the switch for " +
+                "the app's icon; regular call filters do not apply to them - the switch for " +
                 "each app is the rule.",
             "These are not phone calls, so JemRec does not look them up in the call " +
                 "log; only the app's own call notification says who it was. Reading it " +

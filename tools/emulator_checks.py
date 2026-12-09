@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified for RecVoIP from JemRec 0.29.
 """Release checks on an Android emulator: real call handling, end to end.
 
     python3 tools/emulator_checks.py --changed [BASE] | --core | --full | --files LIST
@@ -381,7 +382,8 @@ import traceback
 from xml.etree import ElementTree
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PKG = "com.jemcik.jemrec"
+PKG = "com.recvoip.android"
+NAMESPACE = "com.jemcik.jemrec"
 APP_DIR = f"/data/data/{PKG}"
 PREFS = "shared_prefs/jemrec.xml"
 CONTACT = "5557777"      # made a contact here, as "TestKept"
@@ -546,7 +548,7 @@ def send_diag(*extra):
     log - while adb returned, and the wait for its answer timed out with
     nothing to say why: what adb and am said is the failure now."""
     # am's words, Android's: kept apart from the app's answers (LogLinesTest).
-    am = adb("shell", "am", "broadcast", "-n", f"{PKG}/.diag.SpikeReceiver", *extra, check=True)
+    am = adb("shell", "am", "broadcast", "-n", f"{PKG}/{NAMESPACE}.diag.SpikeReceiver", *extra, check=True)
     assert "Broadcast completed" in am, f"the diag broadcast was not taken - am said: {am.strip()[:200] or 'nothing'}"
 
 
@@ -574,20 +576,20 @@ def diag_cut_off(op, *extra):
     an adb going with adbd: `adb logcat` hung its full 120 s (the Android 16
     AVD, 2026-10-28). What follows such an op waits for adb itself."""
     try:
-        adb("shell", "am", "broadcast", "-n", f"{PKG}/.diag.SpikeReceiver", "--es", "token", diag.token,
+        adb("shell", "am", "broadcast", "-n", f"{PKG}/{NAMESPACE}.diag.SpikeReceiver", "--es", "token", diag.token,
             "--es", "op", op, *extra, timeout=15)
     except subprocess.TimeoutExpired:
         pass  # adbd going away under the command is the point
 
 
 def daemon_pid():
-    out = sh("ps -A -o PID,USER,ARGS | grep com.jemcik.jemrec.shell.Main | grep -v grep").split()
+    out = sh("ps -A -o PID,USER,ARGS | grep com.recvoip.shell.Main | grep -v grep").split()
     return out[0] if out else None
 
 
 def recorder_answers():
     """The recorder answering PONG on its loopback port."""
-    return "PONG" in sh("printf P | toybox nc -w 2 127.0.0.1 28472")
+    return "PONG" in sh("printf P | toybox nc -w 2 127.0.0.1 28473")
 
 
 def adb_ready():
@@ -744,7 +746,7 @@ def start_recorder():
     to the emulator's adbd, and start a fresh daemon from this build."""
     # -W: returned once the launch is done, where a fixed 3 s stood (46
     # places call this, and 21 more through start_recorder_after).
-    sh(f"am start -W -n {PKG}/.MainActivity")
+    sh(f"am start -W -n {PKG}/{NAMESPACE}.MainActivity")
     connect_app()
     sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
     wait_for(lambda: not daemon_pid(), 10, "the recorder before to end")
@@ -896,7 +898,7 @@ def set_up(apk):
     # passed with every wake of the app refused ("Unable to start service
     # ... not found"), saved by the backup collector. Before the install,
     # whose stop of the app covers the one an enable makes.
-    quietly(su, f"pm enable {PKG}/.capture.CallMonitorService")
+    quietly(su, f"pm enable {PKG}/{NAMESPACE}.capture.CallMonitorService")
     print(f"installing {apk}")
     adb("install", "-r", apk, check=True, timeout=SLOW_ADB_S)
     for permission in ("READ_CALL_LOG", "READ_CONTACTS", "POST_NOTIFICATIONS"):
@@ -909,7 +911,7 @@ def set_up(apk):
     add_contact("TestKept", CONTACT)
     # The diag receiver's token: refused once, it says what it wants. The
     # app opened first (-W: once its launch is done).
-    sh(f"am start -W -n {PKG}/.MainActivity")
+    sh(f"am start -W -n {PKG}/{NAMESPACE}.MainActivity")
     sh("logcat -c")
     send_diag("--es", "op", "selftest")
     diag.token = wait_log(r"diag token: (\S+)", 20, "the diag token").group(1)
@@ -1487,7 +1489,7 @@ def logged_as(number, bind, name_part):
     [bind] (content update's --bind) before it is saved, then exact(). For
     the change to come first, the save at hang-up is turned off - the backup
     collector saves 5 s later."""
-    as_root(f"pm disable {PKG}/.capture.CallMonitorService")
+    as_root(f"pm disable {PKG}/{NAMESPACE}.capture.CallMonitorService")
     try:
         start = sh("date +%s").strip()
         sh("logcat -c")
@@ -1500,7 +1502,7 @@ def logged_as(number, bind, name_part):
         # Before the finally: putting the service back restarts the daemon.
         raise RuntimeError(f"{e}\n{what_happened()}") from e
     finally:
-        quietly(as_root, f"pm enable {PKG}/.capture.CallMonitorService")
+        quietly(as_root, f"pm enable {PKG}/{NAMESPACE}.capture.CallMonitorService")
 
 
 def caller_id():
@@ -2272,7 +2274,7 @@ def end_app_call():
     except Exception:  # a diag that never answers too: the app may be gone
         sh(f"am force-stop {PKG}")
         wait_for(stand_in_down, 10, "the stand-in call to end with the app stopped")
-        sh(f"am start -n {PKG}/.MainActivity")
+        sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
 
 
 def app_call():
@@ -2926,7 +2928,7 @@ def decoder_pause():
         minutes."""
         sh(f"am force-stop {PKG}")
         su(f"rm -rf {cache}")
-        sh(f"am start -n {PKG}/.MainActivity")
+        sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
         end, last, since = time.monotonic() + 60, -1, time.monotonic()
         while time.monotonic() < end:
             if want is None:
@@ -2956,7 +2958,7 @@ def decoder_pause():
             sh(f"am force-stop {PKG}")
             su(f"rm -rf {cache} {DECODER_FLAG}")
             sh("logcat -c")
-            sh(f"am start -n {PKG}/.MainActivity")
+            sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
             # Its first waveform kept: the next one's decode under way, at
             # the decoder's own speed - work queued as it goes, which the
             # watchdog needs (held reads from the start left none).
@@ -3579,7 +3581,7 @@ def background_playback():
     seconds, name = played_recording()
     sh("logcat -c")
     try:
-        sh(f"am start -n {PKG}/.MainActivity")
+        sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
         wait_for(lambda: tap_recording(STRANGER_OUT, name, seconds), 30, "the recording's row to tap")
         wait_for(lambda: session_is("PLAYING"), 10, "the recording to play")
         sh("input keyevent KEYCODE_SLEEP")
@@ -3629,7 +3631,7 @@ def both_ears():
     try:
         set_prefs(both_ears=None)
         sh("logcat -c")
-        sh(f"am start -n {PKG}/.MainActivity")
+        sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
         wait_for(lambda: tap_recording(STRANGER_OUT, name, seconds), 30, "the recording's row to tap")
         wait_for(lambda: session_is("PLAYING"), 10, "the recording to play")
         wait_log(r"player: open, both sides in both ears", 10, "the recording to open mixed")
@@ -3856,11 +3858,11 @@ def raise_to_listen():
     uid = app_uid()
     try:
         proximity(5)
-        sh(f"am start -n {PKG}/.MainActivity")
+        sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
         diag("earpiece", "--ez", "on", "true")
         # Opened again, so the screen reads the earpiece it now has.
         sh(f"am force-stop {PKG}")
-        sh(f"am start -n {PKG}/.MainActivity")
+        sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
         wait_for(lambda: play_row(STRANGER_OUT, name, seconds), 40, "the recording's row to play it")
         wait_for(ear_lock, 10, "the lock that darkens the screen at the ear")
         wait_for(lambda: ("started", "USAGE_MEDIA") in players(uid), 10, "it to play on the loudspeaker")
@@ -3920,7 +3922,7 @@ def raise_to_listen():
         proximity(5)
         wait_for(lambda: ("started", "USAGE_MEDIA") in players(uid), 10,
                  "the loudspeaker as it is lowered after the call")
-        sh(f"am start -n {PKG}/.MainActivity")
+        sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
         tap_until("Playing through the loudspeaker - tap for the earpiece",
                   "Playing through the earpiece - tap for the loudspeaker", 15, "the player's earpiece button")
         wait_for(lambda: ("started", "USAGE_VOICE_COMMUNICATION") in players(uid), 10,
@@ -3956,7 +3958,7 @@ def raise_to_listen():
         # reads the setting as it opens: opened again after.
         diag("pref", "--es", "key", "play_through", "--es", "value", "EARPIECE")
         sh(f"am force-stop {PKG}")
-        sh(f"am start -n {PKG}/.MainActivity")
+        sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
         wait_for(lambda: play_row(STRANGER_OUT, name, seconds), 40, "the recording's row to play it with Earpiece set")
         wait_for(lambda: ("started", "USAGE_VOICE_COMMUNICATION") in players(uid), 10,
                  "it to open at the earpiece")
@@ -4008,15 +4010,15 @@ def one_window():
     finishes it."""
     # Launcher3's flags for an icon's tap: NEW_TASK and RESET_TASK_IF_NEEDED.
     launcher = (f"am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "
-                f"-f 0x10200000 -n {PKG}/.MainActivity")
+                f"-f 0x10200000 -n {PKG}/{NAMESPACE}.MainActivity")
     try:
         sh("input keyevent KEYCODE_WAKEUP")
         sh("wm dismiss-keyguard")
         sh(f"am force-stop {PKG}")
-        sh(f"am start -W -n {PKG}/.MainActivity -f {OPEN_FLAGS}")
+        sh(f"am start -W -n {PKG}/{NAMESPACE}.MainActivity -f {OPEN_FLAGS}")
         wait_for(lambda: windows() == 1, 15, "JemRec open")
-        sh(f"am start -W -n {PKG}/.MainActivity -f {OPEN_FLAGS}")
-        sh(f"am start -W -a android.service.quicksettings.action.QS_TILE_PREFERENCES -n {PKG}/.MainActivity")
+        sh(f"am start -W -n {PKG}/{NAMESPACE}.MainActivity -f {OPEN_FLAGS}")
+        sh(f"am start -W -a android.service.quicksettings.action.QS_TILE_PREFERENCES -n {PKG}/{NAMESPACE}.MainActivity")
         time.sleep(2)
         assert windows() == 1, f"{windows()} windows after JemRec's way in and the tile's long press"
         tap_until("Settings", "Back", 30, "the Settings gear")
@@ -4028,7 +4030,7 @@ def one_window():
         time.sleep(2)
         assert on_screen_any_case("Use this folder"), "the launcher did not bring the picker back"
         assert windows() == 1, f"{windows()} windows after the launcher over the picker"
-        sh(f"am start -W -n {PKG}/.MainActivity -f {OPEN_FLAGS}")
+        sh(f"am start -W -n {PKG}/{NAMESPACE}.MainActivity -f {OPEN_FLAGS}")
         wait_for(lambda: not on_screen_any_case("Use this folder"), 10, "JemRec's own way in to finish the picker")
         assert windows() == 1, f"{windows()} windows after JemRec's way in over the picker"
     finally:
@@ -4075,7 +4077,7 @@ def search_field():
         sh("input keyevent KEYCODE_WAKEUP")
         sh("wm dismiss-keyguard")
         sh(f"am force-stop {PKG}")
-        sh(f"am start -W -n {PKG}/.MainActivity -f {OPEN_FLAGS}")
+        sh(f"am start -W -n {PKG}/{NAMESPACE}.MainActivity -f {OPEN_FLAGS}")
         wait_for(lambda: recording_row(STRANGER_OUT, name, seconds) is not None, 30, "the call's row")
         assert not keyboard_up(), "the keyboard up before the search opened"
         # Tapped again until the field is there, never for the keyboard: a
@@ -4136,7 +4138,7 @@ def process_death():
     intent, which brings the task forward. Until 1.2 it came back on home's
     first tab."""
     launcher = (f"am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "
-                f"-f 0x10200000 -n {PKG}/.MainActivity")
+                f"-f 0x10200000 -n {PKG}/{NAMESPACE}.MainActivity")
 
     def tab_picked(label):
         # Compose marks the tab selected and draws its name in a child:
@@ -4156,7 +4158,7 @@ def process_death():
         sh("input keyevent KEYCODE_WAKEUP")
         sh("wm dismiss-keyguard")
         sh(f"am force-stop {PKG}")
-        sh(f"am start -W -n {PKG}/.MainActivity -f {OPEN_FLAGS}")
+        sh(f"am start -W -n {PKG}/{NAMESPACE}.MainActivity -f {OPEN_FLAGS}")
         tap_until("Calls", lambda: tab_picked("Calls"), 30, "the Calls tab")
         tap_until("Settings", "Back", 30, "the Settings gear")
         sh("input keyevent KEYCODE_HOME")
@@ -4312,7 +4314,7 @@ def open_settings_row(row, shown, what):
     sh("input keyevent KEYCODE_WAKEUP")
     sh("wm dismiss-keyguard")
     sh(f"am force-stop {PKG}")
-    sh(f"am start -n {PKG}/.MainActivity")
+    sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
     tap_until("Settings", "Back", 30, "the Settings gear")
     scroll_to(row)
     return tap_until(row, shown, 15, what)
@@ -4638,7 +4640,7 @@ def looks():
         for look, sign in LOOK_SIGNS.items():
             set_prefs(look=look, light_dark="DARK" if look == "DECK" else "PHONE")
             sh(f"am force-stop {PKG}")
-            sh(f"am start -n {PKG}/.MainActivity")
+            sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
             wait_for(lambda: sign(ui()), 30, f"the app to open in {look}")
             assert sh(f"pidof {PKG}").strip(), f"the app stopped in {look}"
     finally:
@@ -4678,7 +4680,7 @@ def reinstall():
     assert b"JEMREC_MESSAGE=1" in head(name), f"{name} was saved without its message tag"
     before = wait_for(lambda: media_row(name), 10, "the message in Android's media index")
     try:
-        sh(f"am start -n {PKG}/.MainActivity")
+        sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
         # The newest row is the message's: its keep button is the first.
         wait_for(lambda: tap("Keep: never auto-delete"), 30, "the message's keep button")
         wait_for(lambda: b"JEMREC_KEEP=1" in head(name), 10, "the keep mark to be written into the file")
@@ -4695,7 +4697,7 @@ def reinstall():
         # question - READ_MEDIA_AUDIO, or READ_EXTERNAL_STORAGE before 13 -
         # whose words are kept for the report.
         sh(f"am force-stop {PKG}")
-        sh(f"am start -n {PKG}/.MainActivity")
+        sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
         wait_for(lambda: tap("Allow"), 30, "the card asking to show the older recordings")
         question = wait_for(lambda: re.search(
             r'<node [^>]*text="([^"]*)"[^>]*resource-id="com.android.permissioncontroller:id/permission_message"', ui()),
@@ -4720,7 +4722,7 @@ def cable():
     seconds and starts it again if it went. An emulator has no port, so
     UsbService's simulated one stands in, and the kill a computer's cable
     brings on an Honor is done by hand."""
-    daemon_log = "cat /data/local/tmp/jemrec-capture.out"
+    daemon_log = "cat /data/local/tmp/recvoip-capture.out"
     sh("dumpsys usb add-port cable dual")
     sh("dumpsys usb connect-port cable ufp sink device")
     try:
@@ -4735,7 +4737,7 @@ def cable():
         sh("dumpsys usb connect-port cable ufp sink device")
         wait_log(r"cable: plugged in; watching the recorder", 10, "the app woken by the plug")
         time.sleep(2)
-        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        sh("pkill -f '[c]om.recvoip.shell.Main'")
         wait_log(r"cable: the recorder went", 10, "the app to see the recorder go")
         wait_log(r"switching Wireless debugging off and on", 15, "Wireless debugging switched off and on")
         back = wait_log(r"cable: the recorder is back", 40, "the recorder started again")
@@ -4999,7 +5001,7 @@ def _adbd_stopped_and_started(before):
         raise RuntimeError("no snapshot to come back to; not stopping adbd")
     try:
         diag("revivelater")
-        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        sh("pkill -f '[c]om.recvoip.shell.Main'")
         try:
             adb("shell", "su 0 setprop ctl.stop adbd", timeout=15)
         except subprocess.TimeoutExpired:
@@ -5017,7 +5019,7 @@ def _adbd_stopped_and_started(before):
     after = wait_for(daemon_pid, 30, "a recorder process")
     wait_for(recorder_answers, 30, "the recorder answering")
     assert after != before, "the same recorder: it never went"
-    user = sh("ps -A -o USER,ARGS | grep com.jemcik.jemrec.shell.Main | grep -v grep").split()
+    user = sh("ps -A -o USER,ARGS | grep com.recvoip.shell.Main | grep -v grep").split()
     assert user and user[0] == "shell", f"the recorder runs as {user[:1]}, not shell"
     return "adbd stopped with Wireless debugging on: read stopped, switched off and on, recorder back as shell"
 
@@ -5116,7 +5118,7 @@ def debugging_off():
     wait_for(recorder_answers, 30, "the recorder answering")
     log_text = revive_since(log_before)
     assert "debugging off: the recorder says OFF NOW" in log_text, "the recorder was not the one to switch it off"
-    assert "debugging off: Wireless debugging, then USB debugging" in sh("cat /data/local/tmp/jemrec-capture.out.1"), \
+    assert "debugging off: Wireless debugging, then USB debugging" in sh("cat /data/local/tmp/recvoip-capture.out.1"), \
         "the old recorder never switched them off"
     assert sh("pidof adbd").strip() != adbd_before, "adbd never stopped: USB debugging did not go off"
     assert "debugging back on: USB_DEBUGGING" in log_text, "On did not put USB debugging back"
@@ -5542,7 +5544,7 @@ def pairing_card():
     try:
         for i in range(1, rounds + 1):
             before = updated()
-            su(f"am start-foreground-service -n {PKG}/.ui.PairingService")
+            su(f"am start-foreground-service -n {PKG}/{NAMESPACE}.ui.PairingService")
             wait_for(lambda: updated() > before, 5, f"the pairing card after code {i}")
             # Long enough for the queue to have shown all it holds.
             time.sleep(1)
@@ -5805,7 +5807,7 @@ def newest_version():
     sh("input keyevent KEYCODE_WAKEUP")
     sh("wm dismiss-keyguard")
     sh(f"am force-stop {PKG}")
-    sh(f"am start -n {PKG}/.MainActivity")
+    sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
     tap_until("Settings", "Back", 30, "the Settings gear")
     scroll_to("Newest version")
     assert on_screen("JemRec version") and on_screen(version), f"JemRec version {version} not shown"
@@ -6280,9 +6282,9 @@ def allow_this_wifi():
         rule = f"OUTPUT -p tcp --dport 5555 -m owner --uid-owner {uid} -j REJECT"
         su(f"iptables -I {rule}")
         set_prefs(look="MEMO")
-        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        sh("pkill -f '[c]om.recvoip.shell.Main'")
         sh(f"am force-stop {PKG}")  # the screen opened afresh, and its revive with it
-        sh(f"am start -n {PKG}/.MainActivity")
+        sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
 
         def asking():
             _answer_questions(allow=False)
@@ -6296,7 +6298,7 @@ def allow_this_wifi():
             # 17 AVD, 2026-11-27, it was never read (traced from the 1.10
             # run's logcat, 2026-11-29).
             if not in_front("MainActivity"):
-                sh(f"am start -n {PKG}/.MainActivity")
+                sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
             return False
 
         try:
@@ -7058,7 +7060,7 @@ def usb_default_lock():
         assert usb_default_now() == "MTP", f"the default reads {usb_default_now()}, not MTP"
         # The change itself can end the recorder (a mode change, 1.6's watch
         # brings it back); opened, JemRec starts it in any case.
-        sh(f"am start -n {PKG}/.MainActivity")
+        sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
         wait_for(recorder_answers, 60, "the recorder up with File transfer as the default", step=1)
 
         # The kill the card is about, first: no check can pass that does not
@@ -7075,7 +7077,7 @@ def usb_default_lock():
         def card(shown):
             if on_screen("Locking your phone stops the recorder") == shown:
                 return True
-            sh(f"am start -n {PKG}/.MainActivity")
+            sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
             return False
 
         wait_for(lambda: card(True), 60, "home's card about the USB default", step=3)
@@ -7400,12 +7402,12 @@ def notifications_off():
         # on the Android 17 AVD, 2026-11-28, where newest_version left it
         # (traced from the 1.11 run's logcat, 2026-11-29).
         sh(f"am force-stop {PKG}")
-        sh(f"am start -n {PKG}/.MainActivity")
+        sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
         wait_for(lambda: on_screen("Notifications are off"), 20, "home's notice")
         assert on_screen("Recordings"), "home's Recordings tab not there"
         set_prefs(recording_mode="ON_DEMAND")
         sh(f"am force-stop {PKG}")
-        sh(f"am start -n {PKG}/.MainActivity")
+        sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
         wait_for(lambda: on_screen("Tap to turn on notifications"), 20, "the header's way back")
         sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
         if sdk >= 34:
@@ -7414,7 +7416,7 @@ def notifications_off():
             # pass a check that looked only for the notice (review round 9).
             given = sh(f"appops get {PKG} USE_FULL_SCREEN_INTENT").strip()
             sh(f"am force-stop {PKG}")
-            sh(f"am start -n {PKG}/.MainActivity")
+            sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
             # The header's "Ready to record" comes once home has read the
             # settings; "Recordings", the tab, is there from the first frame
             # and would pass the absence before anything was read (review
@@ -7424,7 +7426,7 @@ def notifications_off():
             assert not on_screen("Ask first's question will not stay up"), f"said with full-screen allowed ({given})"
             sh(f"appops set {PKG} USE_FULL_SCREEN_INTENT deny")
             sh(f"am force-stop {PKG}")
-            sh(f"am start -n {PKG}/.MainActivity")
+            sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
             wait_for(lambda: on_screen("Ask first's question will not stay up"), 20, "home's notice of full-screen off")
             tap("Turn on")
             # The page itself, by its intent's action - not any Settings
@@ -7435,7 +7437,7 @@ def notifications_off():
             sh("input keyevent KEYCODE_BACK")
             sh(f"appops set {PKG} USE_FULL_SCREEN_INTENT allow")
             sh(f"am force-stop {PKG}")
-            sh(f"am start -n {PKG}/.MainActivity")
+            sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
             wait_for(lambda: header_says("Ready to record"), 20, "home again, its settings read")
             time.sleep(2)
             assert not on_screen("Ask first's question will not stay up"), "still said once allowed again"
@@ -7473,7 +7475,7 @@ def folder_lost():
         name = new[0]
         notes = sh("dumpsys notification --noredact")
         assert "Recording saved elsewhere" in notes, "no notification that it went elsewhere"
-        sh(f"am start -n {PKG}/.MainActivity")
+        sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
         wait_for(lambda: on_screen("Your recordings folder cannot be reached"), 20, "home's notice")
     finally:
         quietly(leave_androids_screens)
@@ -7828,7 +7830,7 @@ def stopped_early():
         # two such words from the top "Part 2 of 2", then "Part 1 of 2" (the
         # first call's above are further down). Until 1.14's review round 1
         # only the JVM's tests read them.
-        sh(f"am start -W -n {PKG}/.MainActivity -f {OPEN_FLAGS}")
+        sh(f"am start -W -n {PKG}/{NAMESPACE}.MainActivity -f {OPEN_FLAGS}")
         seen = []
         try:
             def numbered():
@@ -8126,7 +8128,7 @@ def killed_saving(folder, at, die=False):
     if folder == RECORDINGS and at in ("transfer", "publish", "publishing"):
         assert not half, f"killed at {at}: {sorted(half)} shows in the folder"
     sh("logcat -c")
-    sh(f"am start -n {PKG}/.MainActivity")
+    sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
     f = re.escape(recfile)
     m = wait_log(rf"save: (?:wrote \d+ packets, ([\d.]+)s from {f}|{f} was cut short while publishing; \d+ file)", 90,
                  f"killed at {at}: the call collected")
@@ -8657,7 +8659,7 @@ def battery_restricted():
                     # Opened by a new process, as when the user next opens
                     # it: its start says so once (BatteryHealth).
                     sh(f"am kill {PKG}")
-                    sh(f"am start -n {PKG}/.MainActivity")
+                    sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
                     _, seconds, _ = saved()
                     assert seconds > 4, f"{label}: saved {seconds:.1f} s of a 6 s call"
                     wait_for(lambda: on_screen("Battery use is Restricted"), 20, "home to say the battery use is Restricted")
@@ -8678,7 +8680,7 @@ def battery_restricted():
         sh(restricted)
         assert held(restricted), "Ask first: Battery Restricted did not take"
         sh(f"am force-stop {PKG}")
-        sh(f"am start -n {PKG}/.MainActivity")
+        sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
         wait_for(lambda: re.search(r'text="Battery Restricted . tap to allow"', ui()), 20,
                  "the header to say Ask first cannot ask, the battery Restricted")
         to_background("Ask first, Battery Restricted, tracking off")
@@ -8689,7 +8691,7 @@ def battery_restricted():
         # by some moment after the open (review, 2026-11-18).
         assert not re.search(r"recording: started at", sh("cat /data/local/tmp/jemrec-capture.out")), \
             "the recorder recorded a call Ask first could not ask about"
-        sh(f"am start -n {PKG}/.MainActivity")
+        sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
         time.sleep(8)
         assert not re.search(SAVE_SAID, log()), "a call Ask first could not ask about was saved"
         said.append("Ask first, Restricted, tracking off: not asked, nothing recorded, the header saying so")
@@ -8939,7 +8941,7 @@ def wifi_back():
         sh(f"am force-stop {PKG}")
         wifi_on(False)
         wait_wifi_off()
-        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        sh("pkill -f '[c]om.recvoip.shell.Main'")
         wait_for(lambda: not recorder_answers(), 10, "the recorder gone")
         diag("monitor", "--include-stopped-packages")  # the kick, as an open off Wi-Fi makes it
 
@@ -9194,7 +9196,7 @@ def port_opened_elsewhere():
         sh("input keyevent KEYCODE_WAKEUP")
         sh("wm dismiss-keyguard")
         sh(f"am force-stop {PKG}")
-        sh(f"am start -n {PKG}/.MainActivity")
+        sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
         tap_until("Settings", "Back", 30, "the Settings gear")
 
     def line():
@@ -9265,7 +9267,7 @@ def _start_without_wifi_line():
     sh("input keyevent KEYCODE_WAKEUP")
     sh("wm dismiss-keyguard")
     sh(f"am force-stop {PKG}")
-    sh(f"am start -n {PKG}/.MainActivity")
+    sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
     tap_until("Settings", "Back", 30, "the Settings gear")
     scroll_to("Hide the debugging notification")
     return " ".join(html.unescape(t) for t in re.findall(r'text="([^"]*)"', ui()))
@@ -9570,7 +9572,7 @@ def background():
     From Android 15, the open check's other source too: the app's own start
     record says whether it began stopped. A Force stop makes one to read,
     and checks it is not taken for the phone's doing."""
-    daemon_log = "cat /data/local/tmp/jemrec-capture.out"
+    daemon_log = "cat /data/local/tmp/recvoip-capture.out"
     start_recorder()  # the kill-watch starts with the daemon, like the others
     wait_for(lambda: "killwatch: watching" in sh(daemon_log), 15,
              "the kill-watch to read exit-info")
@@ -9585,7 +9587,7 @@ def background():
     opens = lambda: [l for l in revive_log().splitlines() if "backgroundkill: on open" in l]
     before = len(opens())
     sh(f"am force-stop {PKG}")
-    sh(f"am start -n {PKG}/.MainActivity")
+    sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
     wait_for(lambda: len(opens()) > before, 20, "the open check to run")
     seen = opens()[-1]
     assert "started stopped true" in seen and "newest exit reason 10 " in seen and "nothing new" in seen, seen
@@ -9612,11 +9614,11 @@ def update_not_a_kill():
     before = revive_log()
     checks = lambda: [l for l in revive_since(before).splitlines() if "backgroundkill:" in l]
     try:
-        sh(f"am start -n {PKG}/.MainActivity")
+        sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
         wait_for(lambda: tap_recording(STRANGER_OUT, name, seconds), 30, "the recording's row to tap")
         wait_for(lambda: session_is("PLAYING"), 10, "the recording to play")
         adb("install", "-r", APK, check=True, timeout=SLOW_ADB_S)
-        sh(f"am start -n {PKG}/.MainActivity")
+        sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
         wait_for(lambda: any("backgroundkill: on open" in l for l in checks()), 20, "the open check after the update")
     finally:
         sh(f"am force-stop {PKG}")
@@ -9648,7 +9650,7 @@ def off_just_left():
     def in_front():
         return PKG in sh("dumpsys activity activities | grep -E 'topResumedActivity|ResumedActivity:'")
 
-    sh(f"am start -n {PKG}/.MainActivity")
+    sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
     wait_for(in_front, 15, "JemRec on the screen")
     sh("input keyevent KEYCODE_HOME")
     wait_for(lambda: not in_front(), 15, "JemRec off the screen")
@@ -10402,7 +10404,7 @@ def nothing_pending():
         wait_for(lambda: "jemrec_rec_" not in sh("ls /data/local/tmp"), 20, "")
     except TimeoutError:
         print("     (a recording from before was still on the daemon; deleted)")
-        sh("rm -f /data/local/tmp/jemrec_rec_*")
+        sh("rm -f /data/local/tmp/recvoip-recordings/jemrec_rec_*")
     sh("logcat -c")
 
 

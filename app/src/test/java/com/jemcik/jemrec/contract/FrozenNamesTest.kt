@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 0.29.
 package com.jemcik.jemrec.contract
 
 import androidx.work.ListenableWorker
@@ -46,9 +47,9 @@ class FrozenNamesTest {
         // one too, still running from before an update, which a newer app
         // could not find under a new name - and the tools look for it by it.
         val main = Repo.text("shellserver/src/com/jemcik/jemrec/shell/Main.java")
-        assertTrue("package com.jemcik.jemrec.shell;" in main)
+        assertTrue("package com.recvoip.shell;" in main)
         assertTrue("public final class Main " in main)
-        assertTrue("const val MAIN_CLASS = \"com.jemcik.jemrec.shell.Main\"" in Repo.app)
+        assertTrue("const val MAIN_CLASS = \"com.recvoip.shell.Main\"" in Repo.app)
         assertTrue("pkill -f '[c]om.jemcik.jemrec.shell.Main'" in Repo.app)
     }
 

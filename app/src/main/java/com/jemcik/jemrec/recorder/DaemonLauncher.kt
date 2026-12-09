@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 0.29.
 package com.jemcik.jemrec.recorder
 
 import android.content.Context
@@ -33,9 +34,9 @@ object DaemonLauncher {
     private const val TAG = "JemRec"
 
     private const val ASSET = "jemrec-capture.jar"
-    private const val DEVICE_PATH = "/data/local/tmp/jemrec-capture.jar"
-    private const val LOG_PATH = "/data/local/tmp/jemrec-capture.out"
-    private const val MAIN_CLASS = "com.jemcik.jemrec.shell.Main"
+    private const val DEVICE_PATH = "/data/local/tmp/recvoip-capture.jar"
+    private const val LOG_PATH = "/data/local/tmp/recvoip-capture.out"
+    private const val MAIN_CLASS = "com.recvoip.shell.Main"
     private const val PORT = DaemonClient.PORT
 
     /**
@@ -47,7 +48,7 @@ object DaemonLauncher {
      * pattern a regex that matches "com.jemcik..." in the daemon's arguments
      * but not the literal "[c]om.jemcik..." in the shell's.
      */
-    private const val PKILL = "pkill -f '[c]om.jemcik.jemrec.shell.Main'"
+    private const val PKILL = "pkill -f '[c]om.recvoip.shell.Main'"
 
     /** A ping is lost to a busy phone often enough that one "no" means nothing. */
     // Sized for a throttled CPU, not a plugged-in one. A loopback round trip

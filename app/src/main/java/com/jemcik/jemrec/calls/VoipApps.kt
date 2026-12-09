@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 0.29.
 package com.jemcik.jemrec.calls
 
 import android.content.Context
@@ -127,6 +128,12 @@ object VoipApps {
     private const val WECHAT_SHARED_SOUND =
         "After a WeChat stream or screen share: only your side, until a restart"
 
+    /** RecVoIP: messengers switched on for a fresh install. */
+    private val DEFAULT_ENABLED = setOf(
+        "com.whatsapp", "org.telegram.messenger", "org.telegram.messenger.web", "org.telegram.messenger.beta",
+        "org.telegram.plus", "org.thoughtcrime.securesms", "com.viber.voip",
+    )
+
     /** For a package not on the list, which should never be recording - but
      *  a file the daemon made is saved whatever it is. Called "Messenger"
      *  until 1.12, when Meta's Messenger came on the list under that name:
@@ -208,7 +215,7 @@ object VoipApps {
      *  none where messenger calls cannot work ([supported]). */
     fun enabled(context: Context): Set<String> {
         if (!supported(context)) return emptySet()
-        return (Prefs.of(context).getStringSet(KEY, emptySet()) ?: emptySet())
+        return (Prefs.of(context).getStringSet(KEY, DEFAULT_ENABLED) ?: DEFAULT_ENABLED)
             .filter { pkg -> KNOWN.any { it.pkg == pkg } }
             .toSet()
     }

@@ -1,5 +1,7 @@
+// Modified for RecVoIP from JemRec 0.29.
 package com.jemcik.jemrec.calls
 
+import com.jemcik.jemrec.capture.RecordingMode
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
@@ -84,7 +86,7 @@ internal object MissedCalls {
 
     suspend fun check(context: Context) {
         if (!CallLogLookup.granted(context)) return
-        if (!CoverageHistory.automatic(context)) return
+        if (!RecordingMode.regularCalls(context) || !CoverageHistory.automatic(context)) return
         // A call in progress is not in the log yet, and its recording is not
         // saved yet. Ask again after it - and after a ring: Android mutes
         // every notification while telephony is not idle (AOSP

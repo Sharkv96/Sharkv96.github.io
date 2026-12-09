@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 0.29.
 package com.jemcik.jemrec.recorder
 
 import android.content.Context
@@ -501,6 +502,7 @@ object SelfTest {
 
     private fun verdict(mode: Int): String = when (mode) {
         CaptureDaemon.MODE_AUTOMATIC -> "a call would be recorded"
+        DaemonClient.MODE_MESSENGERS -> "enabled messenger calls would be recorded"
         CaptureDaemon.MODE_ON_DEMAND -> "you would be asked to record a call"
         else -> "the recorder works; recording is off"
     }
@@ -508,6 +510,7 @@ object SelfTest {
     /** In the app's own words for the modes - see MainScreen. */
     private fun modeName(mode: Int): String = when (mode) {
         CaptureDaemon.MODE_AUTOMATIC -> "every call"
+        DaemonClient.MODE_MESSENGERS -> "messenger calls only"
         CaptureDaemon.MODE_ON_DEMAND -> "asks first"
         else -> "off"
     }
