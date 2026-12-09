@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -170,7 +171,8 @@ fun HomeScreen(
     // the link alone, and let go however it ends - a touch taking the scroll
     // over, the row not drawn - or it waited, and a later change to the list
     // jumped to it while the user was elsewhere.
-    val offer = state.offerCallLog && state.recordings.isNotEmpty()
+    // RecVoIP: the call log serves regular calls alone.
+    val offer = state.offerCallLog && state.recordings.isNotEmpty() && state.regularCalls
     // Not over a list not read yet: it showed over nothing, at every cold
     // open, before "No recordings yet." (review, 2026-11-18).
     val tip = !state.selectHintSeen && !state.selecting && !state.listUnread
@@ -291,11 +293,11 @@ fun HomeScreen(
             item {
                 NoticeCard(
                     title = "Show who called",
-                    text = "JemRec can label each recording with the contact's name " +
+                    text = "RecVoIP can label each recording with the contact's name " +
                         "and photo, or the number if they are not in your " +
                         "contacts. That means permission to read your call log, " +
                         "which holds the name, and your contacts, which hold " +
-                        "the photo. The call log also lets JemRec tell you if a " +
+                        "the photo. The call log also lets RecVoIP tell you if a " +
                         "call ever goes by unrecorded.\n\nNothing else changes, " +
                         "and you can say no to either.",
                     action = "Allow",
@@ -479,7 +481,7 @@ fun HomeScreen(
                         // Conditional: on a first install there is nothing from
                         // before, and saying there is would be false.
                         Text(
-                            "If JemRec was installed on this phone before, the calls " +
+                            "If RecVoIP was installed on this phone before, the calls " +
                                 "it recorded then are still here. " + AudioAccess.askFor,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -591,14 +593,14 @@ private fun NotificationsOffCard(
         NotificationHealth.Off.ALL -> "Notifications are off" to when {
             askFirst && !button ->
                 "Ask first asks whether to record each call in a notification, so while " +
-                    "JemRec's notifications are off, no call is recorded. Nor can it tell " +
+                    "RecVoIP's notifications are off, no call is recorded. Nor can it tell " +
                     "you when something stops it recording."
             askFirst ->
-                "JemRec still asks with its button over calls, but cannot tell you " +
+                "RecVoIP still asks with its button over calls, but cannot tell you " +
                     "anything: not that a call was recorded, and not when something stops " +
                     "it recording."
             else ->
-                "JemRec still records your calls, but cannot tell you anything: not that a " +
+                "RecVoIP still records your calls, but cannot tell you anything: not that a " +
                     "call was recorded, and not when something stops it recording."
         }
         NotificationHealth.Off.ASK_FIRST -> "Ask first cannot ask" to
@@ -609,12 +611,12 @@ private fun NotificationsOffCard(
             "a call it waits in the notification shade, easy to miss - and a call it " +
             "is not answered for is not recorded."
         NotificationHealth.Off.ASK_FIRST_BRIEF -> "Ask first's question will not stay up" to
-            "JemRec's full-screen notifications are off in Android's settings, so " +
+            "RecVoIP's full-screen notifications are off in Android's settings, so " +
             "during a call \"Record this call?\" stays on screen for a minute rather " +
             "than until you answer it, then waits in the notification shade, easy " +
             "to miss."
         NotificationHealth.Off.PROBLEMS -> "Problem alerts are off" to
-            "If a call goes unrecorded, or something stops JemRec recording, it " +
+            "If a call goes unrecorded, or something stops RecVoIP recording, it " +
             "cannot tell you: its \"Recording problems\" notifications are off in " +
             "Android's settings."
     }
@@ -669,7 +671,7 @@ private fun FolderLostCard(state: UiState, choose: () -> Unit, useStandard: () -
     }
     NoticeCard(
         title = "Your recordings folder cannot be reached",
-        text = "JemRec can no longer reach ${RecordingStore.chosenWords(state.folder)} - " +
+        text = "RecVoIP can no longer reach ${RecordingStore.chosenWords(state.folder)} - " +
             "${com.jemcik.jemrec.recordings.FolderAccess.WHY_LOST}. New recordings go to the standard " +
             "Recordings folder until you choose it again, and the ones in it do not show here.$honor",
         action = "Choose again",

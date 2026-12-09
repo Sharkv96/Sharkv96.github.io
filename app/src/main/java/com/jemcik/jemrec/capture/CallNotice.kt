@@ -68,7 +68,7 @@ internal object CallNotice {
         // says what it is doing about THIS call. "Recording call" while it
         // records; "Call in progress" in the gap before recording starts.
         val (title, text) = when {
-            warningWake -> "Checking JemRec" to "Making sure it keeps running"
+            warningWake -> "Checking RecVoIP" to "Making sure it keeps running"
             cableOnly -> "Checking the recorder" to "A USB cable went in or came out"
             ticket != null && s.testing -> "Testing the answering machine" to "Your greeting is playing to the caller"
             ticket != null -> "Taking a message" to "Your greeting is playing; your microphone is muted"
@@ -79,7 +79,7 @@ internal object CallNotice {
             s.recording -> "Recording call" to "Saving this call"
             record != null -> "Not recording this call" to "Tap Record to record it from now on"
             s.notRecording -> "Not recording this call" to "Tap to see why"
-            else -> "Call in progress" to "JemRec is handling this call"
+            else -> "Call in progress" to "RecVoIP is handling this call"
         }
         return Notice(title, text, deferred = cableOnly || warningWake, buttonTicket = ticket, recordTicket = record)
     }

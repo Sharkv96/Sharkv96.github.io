@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.ui
 
 import androidx.compose.animation.AnimatedVisibility
@@ -404,7 +405,7 @@ internal fun NarrowingHeader(
  */
 @Composable
 internal fun NarrowingPanel(state: UiState, vm: MainViewModel) {
-    val calls = state.homeTab == HomeTab.CALLS
+    val calls = state.shownTab == HomeTab.CALLS
     if (if (calls) state.calls.isEmpty() else state.recordings.isEmpty()) return
     NarrowingPanel(narrowingOf(state, vm, calls), chipsShown = calls || !state.selecting)
 }

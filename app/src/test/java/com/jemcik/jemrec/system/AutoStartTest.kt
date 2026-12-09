@@ -16,7 +16,7 @@ class AutoStartTest {
     @Test fun anHonorIsToldManageManuallyOnAppLaunch() {
         assertEquals("App launch", AutoStart.labelFor("com.hihonor.systemmanager"))
         assertEquals(
-            "Find JemRec, switch it to Manage manually, and leave its switches on.",
+            "Find RecVoIP, switch it to Manage manually, and leave its switches on.",
             AutoStart.instructionFor("com.hihonor.systemmanager",
                 "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
         )
@@ -25,12 +25,12 @@ class AutoStartTest {
     @Test fun huaweisOlderProtectedAppsScreenGetsItsOwnLine() {
         val line = AutoStart.instructionFor("com.huawei.systemmanager",
             "com.huawei.systemmanager.optimize.process.ProtectActivity")
-        assertEquals("Find JemRec and switch it on, so it is protected.", line)
+        assertEquals("Find RecVoIP and switch it on, so it is protected.", line)
     }
 
     @Test fun switchPerAppScreensAreToldToTurnTheSwitchOn() {
         for (pkg in listOf("com.miui.securitycenter", "com.coloros.safecenter", "com.oppo.safe", "com.vivo.permissionmanager")) {
-            assertEquals(pkg, "Find JemRec and turn its switch on.", AutoStart.instructionFor(pkg, null))
+            assertEquals(pkg, "Find RecVoIP and turn its switch on.", AutoStart.instructionFor(pkg, null))
         }
         assertEquals("Autostart", AutoStart.labelFor("com.miui.securitycenter"))
     }
@@ -38,7 +38,7 @@ class AutoStartTest {
     @Test fun aSamsungIsSentToNeverSleepingApps() {
         assertEquals("Battery", AutoStart.labelFor("com.samsung.android.lool"))
         assertEquals(
-            "Open Background usage limits, then Never sleeping apps, and add JemRec.",
+            "Open Background usage limits, then Never sleeping apps, and add RecVoIP.",
             AutoStart.instructionFor("com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"),
         )
     }
@@ -51,7 +51,7 @@ class AutoStartTest {
     }
 
     @Test fun anUnknownScreenGetsTheGenericLine() {
-        assertEquals("Find JemRec and allow it to start and run in the background.", AutoStart.instructionFor(null, null))
+        assertEquals("Find RecVoIP and allow it to start and run in the background.", AutoStart.instructionFor(null, null))
         assertNull(AutoStart.labelFor("com.asus.mobilemanager"))
     }
 

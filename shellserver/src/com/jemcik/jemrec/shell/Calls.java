@@ -1,4 +1,5 @@
-package com.jemcik.jemrec.shell;
+// Modified for RecVoIP from JemRec 1.16.1.
+package com.recvoip.shell;
 
 import android.os.SystemClock;
 
@@ -93,6 +94,7 @@ final class Calls {
     static @Nullable String beginRecording(boolean incoming, @Nullable String app,
             @Nullable Boolean appIncoming) {
         synchronized (LOCK) {
+            if (app == null && !CallDecisions.regularCallsAllowed(recordingMode)) return null;
             if (activeRecording != null) {
                 Ln.w("recording: a call is already being recorded");
                 return activeRecording.name;
@@ -167,6 +169,7 @@ final class Calls {
      */
     static void onCallStart(boolean incoming, boolean joined, @Nullable String app, @Nullable Boolean appIncoming) {
         synchronized (LOCK) {
+            if (app == null && !CallDecisions.regularCallsAllowed(recordingMode)) return;
             AnswerMachine machine = Answering.answerMachine;
             CallDecisions.Start start = CallDecisions.start(callActive, app != null, callVoipApp != null,
                     machine != null && machine.takingMessage(),
@@ -206,7 +209,7 @@ final class Calls {
             }
         }
         RecordingSession running = activeRecording;
-        switch (CallDecisions.byMode(recordingMode, running != null)) {
+        switch (CallDecisions.byMode(CallDecisions.effectiveMode(recordingMode, app != null), running != null)) {
             case RECORD:
                 String name = beginRecording(incoming, app, appIncoming);
                 if (name != null) {
@@ -556,7 +559,7 @@ final class Calls {
             }
             AnswerTest.testState = "done";
         }
-        if (CallDecisions.endWakes(wasRecording, recordingMode)) {
+        if (CallDecisions.endWakes(wasRecording, recordingMode, app != null)) {
             Wakes.wake(Wakes.ACTION_CALL_ENDED, callIncoming, "", app);
         }
         if (outcome != null) {

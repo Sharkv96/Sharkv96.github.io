@@ -1,4 +1,4 @@
-package com.jemcik.jemrec.shell;
+package com.recvoip.shell;
 
 /**
  * 16 kHz mono to 48 kHz stereo, the same sound in both channels: the call

@@ -1,4 +1,4 @@
-package com.jemcik.jemrec.shell;
+package com.recvoip.shell;
 
 /**
  * How many bits a second a call's recording is given: the app's Quality

@@ -1,4 +1,4 @@
-package com.jemcik.jemrec.shell;
+package com.recvoip.shell;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;

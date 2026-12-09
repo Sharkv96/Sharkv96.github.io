@@ -1,4 +1,4 @@
-package com.jemcik.jemrec.shell;
+package com.recvoip.shell;
 
 /**
  * When a capture whose read failed is made anew (Restarting), and when it is

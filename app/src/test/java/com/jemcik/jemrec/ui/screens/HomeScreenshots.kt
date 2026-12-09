@@ -526,7 +526,7 @@ class HomeScreenshots : ScreenTest() {
                 overlayAllowed = true,
             ),
         )
-        compose.onNodeWithText("JemRec still asks with its button over calls", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("RecVoIP still asks with its button over calls", substring = true).assertIsDisplayed()
         compose.onNodeWithText("no call is recorded", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Not now").assertIsDisplayed()
     }

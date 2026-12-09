@@ -60,7 +60,7 @@ class BootReceiver : BroadcastReceiver() {
                 // without Wi-Fi. When the switch is off the daemon runs but
                 // captures nothing (CallMonitorService gates that).
                 if (!RecorderLifecycle.goes(context, Trigger.BOOT)) {
-                    Log.i(TAG, "boot: JemRec is not set up, nothing to revive")
+                    Log.i(TAG, "boot: RecVoIP is not set up, nothing to revive")
                     return
                 }
                 Log.i(TAG, "boot: arming the keep-alive job to revive the recorder")

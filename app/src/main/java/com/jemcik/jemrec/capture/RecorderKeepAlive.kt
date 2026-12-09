@@ -80,7 +80,7 @@ class RecorderKeepAlive(
                 return Result.success()
             }
             Admit.StandDown -> {
-                Log.i(TAG, "keepalive: debugging is off with JemRec, no recorder to keep")
+                Log.i(TAG, "keepalive: debugging is off with RecVoIP, no recorder to keep")
                 retention()
                 return Result.success()
             }

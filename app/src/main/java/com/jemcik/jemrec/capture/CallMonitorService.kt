@@ -1017,7 +1017,7 @@ class CallMonitorService : Service() {
         // the cap, not the watch. The cable watch does the same.
         val awake = runCatching {
             getSystemService(android.os.PowerManager::class.java)
-                .newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "JemRec:recorderWatch")
+                .newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "RecVoIP:recorderWatch")
                 .apply { setReferenceCounted(false) }
         }.getOrNull()
         recorderWatch = scope.launch {

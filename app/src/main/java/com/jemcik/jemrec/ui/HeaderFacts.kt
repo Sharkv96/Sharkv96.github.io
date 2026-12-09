@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.ui
 
 import com.jemcik.jemrec.setup.SetupStep
@@ -70,10 +71,13 @@ internal data class Marks(
     val answering: Boolean,
     val messengers: Boolean,
     val autoDeleteDays: Int,
+    /** RecVoIP: regular calls recorded too; off, the mode is about messengers. */
+    val regularCalls: Boolean = true,
 )
 
 internal fun marks(state: UiState, answering: Boolean) = Marks(
     automatic = state.automatic,
+    regularCalls = state.regularCalls,
     // The machine is the recorder's, and off with all debugging there is no
     // recorder: set, but not answering, so not lit. Neither it nor the
     // messengers before anything is read: the machine's settings and the
@@ -243,10 +247,15 @@ internal fun headerSpeech(state: UiState, marks: Marks): String {
         RecorderStatus.STARTING -> "Starting."
         // Nothing read: nothing said of the settings either.
         RecorderStatus.CHECKING -> return "Checking."
-        RecorderStatus.READY -> if (marks.automatic) "Ready to record. Records every call." else "Ready to record. Asks before each call."
+        RecorderStatus.READY -> when {
+            !marks.regularCalls && marks.automatic -> "Ready to record. Records messenger calls."
+            !marks.regularCalls -> "Ready to record. Asks before each messenger call."
+            marks.automatic -> "Ready to record. Records every call."
+            else -> "Ready to record. Asks before each call."
+        }
         RecorderStatus.CANNOT -> when (instruction(state)) {
             Instruction.ALLOW_WIFI -> "Cannot record. Android has not allowed this Wi-Fi."
-            Instruction.PAIR_AGAIN -> "Cannot record. Wireless debugging turns JemRec away; pair again."
+            Instruction.PAIR_AGAIN -> "Cannot record. Wireless debugging turns RecVoIP away; pair again."
             Instruction.START_AGAIN -> "Cannot record. The recorder did not start; start it again."
             Instruction.TURN_ON_NOTIFICATIONS -> "Cannot record. Ask first asks in a notification, and it is off."
             Instruction.ALLOW_BACKGROUND -> "Cannot record. With the battery use Restricted, Ask first cannot ask."

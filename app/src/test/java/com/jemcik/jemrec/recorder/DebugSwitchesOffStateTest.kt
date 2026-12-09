@@ -180,7 +180,7 @@ class DebugSwitchesOffStateTest {
         assertTrue(DebugSwitchesOff.switchedOff(context).isEmpty())
     }
 
-    private val stoodDown = "revive: debugging is off with JemRec; nothing to do until it is on"
+    private val stoodDown = "revive: debugging is off with RecVoIP; nothing to do until it is on"
 
     private fun aPhoneSetUpOffWifi() {
         TestPhone.setUp(context)
@@ -271,7 +271,7 @@ class DebugSwitchesOffStateTest {
         val log = TestPhone.reviveLog(context)
         assertEquals(
             listOf(
-                "revive: JemRec is on with debugging still recorded off; putting it back",
+                "revive: RecVoIP is on with debugging still recorded off; putting it back",
                 "debugging back on: USB_DEBUGGING, WIRELESS_DEBUGGING, DEVELOPER_OPTIONS",
                 "revive: start",
             ),

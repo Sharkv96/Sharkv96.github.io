@@ -14,9 +14,9 @@ class NotStartedTest {
             mapOf(
                 Problem.NEEDS_WIFI to "it needs Wi-Fi for a few seconds, or Start without Wi-Fi's port",
                 Problem.NETWORK_NOT_ALLOWED to "Android has not allowed Wireless debugging on this Wi-Fi",
-                Problem.CANNOT_CONNECT to "JemRec cannot connect to Wireless debugging - the pairing may be gone",
+                Problem.CANNOT_CONNECT to "RecVoIP cannot connect to Wireless debugging - the pairing may be gone",
                 Problem.CANNOT_START to "it would not start on this network",
-                null to "JemRec is off, or setup has not finished",
+                null to "RecVoIP is off, or setup has not finished",
             ),
             (Problem.entries + null).associateWith(::notStarted),
         )

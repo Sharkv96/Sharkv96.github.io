@@ -50,7 +50,7 @@ class BackgroundKillUpdateTest {
     @Test fun anExitAtTheUpdateIsNotedAsItsAndNotWarnedOf() {
         exitAt(updated + 4_000)
         BackgroundKill.checkOwnRecords(context, "on open")
-        assertTrue(log(), log().contains("newest exit reason 13 importance 125 at ${updated + 4_000} (JemRec's update); "))
+        assertTrue(log(), log().contains("newest exit reason 13 importance 125 at ${updated + 4_000} (RecVoIP's update); "))
         assertTrue(log(), log().trimEnd().endsWith("nothing new"))
         assertEquals("counted past it", updated + 4_000, countFrom())
     }

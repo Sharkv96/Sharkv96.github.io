@@ -1,4 +1,4 @@
-package com.jemcik.jemrec.shell;
+package com.recvoip.shell;
 
 import com.genymobile.scrcpy.AsyncProcessor;
 import com.genymobile.scrcpy.audio.AudioCapture;

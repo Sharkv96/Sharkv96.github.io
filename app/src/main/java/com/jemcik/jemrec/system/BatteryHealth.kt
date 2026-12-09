@@ -79,7 +79,7 @@ object BatteryHealth {
             else -> "some calls are saved only when you open it"
         }
         return "Android does not let a Restricted app run in the background: a recorder that stops " +
-            "may stay stopped until you open JemRec, missing calls meanwhile, and $cost. " +
+            "may stay stopped until you open RecVoIP, missing calls meanwhile, and $cost. " +
             "Allow its background use on App info's battery page."
     }
 

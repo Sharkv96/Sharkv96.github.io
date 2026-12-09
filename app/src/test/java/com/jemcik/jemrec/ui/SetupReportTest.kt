@@ -46,7 +46,7 @@ class SetupReportTest {
     @Test fun aPhoneStuckOnFinishConnecting() {
         assertEquals(
             """
-            JemRec 1.9 - setup report
+            RecVoIP 1.9 - setup report
             Phone: motorola motorola edge 50 neo, Android 15 (API 35), build V1UI35H.11-27-5
             Step: NEEDS_CONNECTION, paired
             Switches: USB debugging on, Wireless debugging on; Wi-Fi on
@@ -67,8 +67,8 @@ class SetupReportTest {
     }
 
     @Test fun beforeAnyConnectAndAfterAFailedLastStep() {
-        val text = report(emptyList(), finishFailed = "Android would not let JemRec change debugging settings.")
-        assertEquals("Last step failed: Android would not let JemRec change debugging settings.", text.lines()[4])
+        val text = report(emptyList(), finishFailed = "Android would not let RecVoIP change debugging settings.")
+        assertEquals("Last step failed: Android would not let RecVoIP change debugging settings.", text.lines()[4])
         assertEquals("Connects: none yet", text.lines().last())
     }
 

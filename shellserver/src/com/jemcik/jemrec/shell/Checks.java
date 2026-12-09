@@ -1,4 +1,4 @@
-package com.jemcik.jemrec.shell;
+package com.recvoip.shell;
 
 /**
  * Small decisions of the daemon's, in plain Java so they can be tested

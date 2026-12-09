@@ -90,7 +90,7 @@ class ShellGrantTest {
 
     @Test fun aOnePlusIsToldItsSwitch() {
         val said = ShellGrant.advice(ShellGrant.Outcome.REFUSED, DeviceSkin.OPLUS, monitoring = null)
-        assertTrue(said.startsWith("Android would not let JemRec change debugging settings."))
+        assertTrue(said.startsWith("Android would not let RecVoIP change debugging settings."))
         assertTrue(said.contains("Disable system optimization"))
         assertTrue(said.contains("Disable permission monitoring"))
         assertTrue(said.contains("English"))
@@ -124,7 +124,7 @@ class ShellGrantTest {
 
     @Test fun anyOtherPhoneIsToldBoth() {
         val said = ShellGrant.advice(ShellGrant.Outcome.NOT_GRANTED, DeviceSkin.STOCK, monitoring = null)
-        assertTrue(said.startsWith("Android did not give JemRec the permission"))
+        assertTrue(said.startsWith("Android did not give RecVoIP the permission"))
         assertTrue(said.contains("Disable system optimization"))
         assertTrue(said.contains("USB debugging (Security settings)"))
     }

@@ -1,4 +1,5 @@
-package com.jemcik.jemrec.shell;
+// Modified for RecVoIP from JemRec 1.16.1.
+package com.recvoip.shell;
 
 import com.genymobile.scrcpy.FakeContext;
 import com.genymobile.scrcpy.util.Ln;
@@ -30,8 +31,8 @@ import java.io.OutputStream;
  */
 final class Greeting {
 
-    static final File FILE = new File("/data/local/tmp/jemrec-greeting.pcm");
-    static final File TAKE = new File("/data/local/tmp/jemrec-greeting-take.pcm");
+    static final File FILE = new File("/data/local/tmp/recvoip-greeting.pcm");
+    static final File TAKE = new File("/data/local/tmp/recvoip-greeting-take.pcm");
     static final int RATE = GreetingPlayer.RATE;
     /** Thirty seconds, and a little room. */
     static final long MAX_MS = 30_000L;

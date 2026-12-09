@@ -1,4 +1,4 @@
-package com.jemcik.jemrec.shell;
+package com.recvoip.shell;
 
 import com.genymobile.scrcpy.FakeContext;
 import com.genymobile.scrcpy.audio.AudioCaptureException;

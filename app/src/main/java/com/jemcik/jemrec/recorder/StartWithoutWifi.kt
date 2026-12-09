@@ -274,7 +274,7 @@ object StartWithoutWifi {
         val legacy = legacyOpenedThisBoot(context)
         if (!armed && !legacy) return
         if (notesStale(configuredPort(), ownPort(context), armed, legacy)) {
-            Log.i(TAG, "port: this boot's port notes left, as the property names no port of JemRec's")
+            Log.i(TAG, "port: this boot's port notes left, as the property names no port of RecVoIP's")
             noteClosed(context)
         }
     }

@@ -88,8 +88,8 @@ fun WhenOffScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Modifi
 internal fun whenOffFooter(state: UiState): List<String> = listOfNotNull(
     "Some banking apps won't open while Developer options or debugging is on. Try " +
         "Hide Developer options first; if your bank still refuses, Turn all " +
-        "debugging off. Turning JemRec back on switches back on what it switched off.",
-    "Wireless debugging is off while JemRec runs: JemRec switches it on only for " +
+        "debugging off. Turning RecVoIP back on switches back on what it switched off.",
+    "Wireless debugging is off while RecVoIP runs: RecVoIP switches it on only for " +
         "the few seconds it takes to start its recorder. If you switch it on " +
         "yourself, the last two choices switch it off too.",
     when {
@@ -98,14 +98,14 @@ internal fun whenOffFooter(state: UiState): List<String> = listOfNotNull(
         // port first: open until a restart whatever the switch says.
         state.portSet && (!state.portOurs || !state.startWithoutWifi) ->
             "${portWords(state.portNumber).replaceFirstChar { it.uppercase() }} stays open until the phone " +
-                "restarts - while JemRec is off too, unless Turn all debugging off goes with it."
+                "restarts - while RecVoIP is off too, unless Turn all debugging off goes with it."
         state.startWithoutWifi ->
-            "With Start without Wi-Fi on, ${state.portNumber?.let { portWords(it) } ?: "JemRec's debugging port"} " +
-                "stays open while JemRec is off, unless Turn all debugging off goes with it."
+            "With Start without Wi-Fi on, ${state.portNumber?.let { portWords(it) } ?: "RecVoIP's debugging port"} " +
+                "stays open while RecVoIP is off, unless Turn all debugging off goes with it."
         else ->
             "To turn back on away from Wi-Fi after Turn all debugging off, switch on " +
                 "Start without Wi-Fi in Settings, under Debugging."
     },
-    "JemRec is off now, so a new choice applies the next time you turn it off."
+    "RecVoIP is off now, so a new choice applies the next time you turn it off."
         .takeIf { !state.enabled },
 )

@@ -1,4 +1,4 @@
-package com.jemcik.jemrec.shell;
+package com.recvoip.shell;
 
 /**
  * THE ANSWERING MACHINE: answer a call nobody took, play the user's greeting

@@ -356,18 +356,18 @@ internal object RecorderHealth {
         val (text, button) = when (problem) {
             Problem.NEEDS_WIFI ->
                 "Calls are not being recorded until the phone is on Wi-Fi for a few seconds. " +
-                    "Any network will do - it does not need internet. JemRec restarts on its own." to null
+                    "Any network will do - it does not need internet. RecVoIP restarts on its own." to null
             Problem.NETWORK_NOT_ALLOWED ->
-                "Android has not allowed Wireless debugging on this Wi-Fi, and JemRec needs it " +
+                "Android has not allowed Wireless debugging on this Wi-Fi, and RecVoIP needs it " +
                     "for a few seconds to restart the recorder. Tap Allow this Wi-Fi, tick Always " +
                     "allow on this network, and tap Allow." to
                     ("Allow this Wi-Fi" to DeepLink.intent(context, DeepLink.Kind.ALLOW_WIFI))
             Problem.CANNOT_CONNECT ->
-                "JemRec cannot connect to Wireless debugging. The phone may have forgotten " +
+                "RecVoIP cannot connect to Wireless debugging. The phone may have forgotten " +
                     "its pairing. Pairing again takes a minute." to
                     ("Pair again" to DeepLink.intent(context, DeepLink.Kind.PAIR_AGAIN))
             Problem.CANNOT_START ->
-                "JemRec could not restart the recorder on this network. Open JemRec, or try " +
+                "RecVoIP could not restart the recorder on this network. Open RecVoIP, or try " +
                     "another Wi-Fi network." to null
         }
         // The tap: home, whose header says why; the button: the fix.
@@ -381,7 +381,7 @@ internal object RecorderHealth {
             android.content.Intent(context, com.jemcik.jemrec.capture.AfterCallReceiver::class.java).setAction(ACTION_DISMISSED),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val notification = AfterCall.problem(context, "JemRec is not recording calls", text, open, button?.first?.let { it to fix!! })
+        val notification = AfterCall.problem(context, "RecVoIP is not recording calls", text, open, button?.first?.let { it to fix!! })
             .setOnlyAlertOnce(true)
             .setDeleteIntent(gone)
             .apply {

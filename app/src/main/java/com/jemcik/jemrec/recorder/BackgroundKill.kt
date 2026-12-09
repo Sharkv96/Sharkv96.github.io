@@ -353,7 +353,7 @@ object BackgroundKill {
         ReviveLog.note(context, "backgroundkill: $where; " +
             "newest exit ${newest?.let {
                 "reason ${it.reason} importance ${it.importance} at ${it.timestampMs}" +
-                    if (atUpdate(it, updated)) " (JemRec's update)" else ""
+                    if (atUpdate(it, updated)) " (RecVoIP's update)" else ""
             }}; " +
             "started stopped ${if (fromDaemon) "not read (the recorder judged)" else leftStopped}; " +
             (if (kill != null) "warning of ${kill.timestampMs}" else "nothing new"))
@@ -364,11 +364,11 @@ object BackgroundKill {
         if (counted != since) prefs.edit { putLong(KEY_LAST, counted) }
         if (kill == null) return
         val screen = AutoStart.screen(context) ?: return
-        Log.i(TAG, "backgroundkill: system killed JemRec at ${kill.timestampMs} (reason ${kill.reason}, $where); warning")
+        Log.i(TAG, "backgroundkill: system killed RecVoIP at ${kill.timestampMs} (reason ${kill.reason}, $where); warning")
         post(
             context, screen,
-            "JemRec was stopped in the background",
-            "This phone stopped JemRec in the background, so a call could go unrecorded.",
+            "RecVoIP was stopped in the background",
+            "This phone stopped RecVoIP in the background, so a call could go unrecorded.",
         )
     }
 
@@ -392,11 +392,11 @@ object BackgroundKill {
         // switch may have gone off while the phone held it.
         if (!watching(context)) return
         val screen = AutoStart.screen(context) ?: return
-        Log.i(TAG, "backgroundkill: the phone held JemRec back ${tookMs / 1000} s; warning")
+        Log.i(TAG, "backgroundkill: the phone held RecVoIP back ${tookMs / 1000} s; warning")
         post(
             context, screen,
-            "JemRec was held back in the background",
-            "This phone kept JemRec from restarting the recorder for about " +
+            "RecVoIP was held back in the background",
+            "This phone kept RecVoIP from restarting the recorder for about " +
                 "${heldBackMinutes(tookMs)} min, so a call could go unrecorded.",
         )
     }

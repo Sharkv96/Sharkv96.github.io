@@ -178,7 +178,7 @@ class BehaviourTest : ScreenTest() {
         // The version, under its title: the summary scrolled to, as the
         // title at the screen's edge leaves the line below it out of view.
         compose.onNodeWithText("1.0").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("JemRec version").assertIsDisplayed()
+        compose.onNodeWithText("RecVoIP version").assertIsDisplayed()
 
         compose.onNodeWithText("Newest version").performScrollTo().performClick()
         compose.waitForIdle()
@@ -885,7 +885,7 @@ class BehaviourTest : ScreenTest() {
     @Test fun thePairingStepSaysWhyItIsBack() {
         val lost = Fixtures.ready().copy(step = com.jemcik.jemrec.setup.SetupStep.NEEDS_PAIRING, pairingLost = true)
         show { AppScaffold(lost, viewModel(lost)) }
-        compose.onNodeWithText("Wireless debugging no longer lets JemRec in", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Wireless debugging no longer lets RecVoIP in", substring = true).assertIsDisplayed()
     }
 
     /** Call waiting: two calls on the Calls tab share one recording, and

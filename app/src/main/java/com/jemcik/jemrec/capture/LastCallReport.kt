@@ -44,7 +44,7 @@ object LastCallReport {
         monoCalls: Boolean,
         recorder: String?,
     ): String = buildString {
-        appendLine("JemRec $appVersion - call report")
+        appendLine("RecVoIP $appVersion - call report")
         appendLine(ThisPhone.line(phone, android))
         appendLine(
             "Settings: messenger calls " + (messengerApps.joinToString(", ").ifEmpty { "off" }) +

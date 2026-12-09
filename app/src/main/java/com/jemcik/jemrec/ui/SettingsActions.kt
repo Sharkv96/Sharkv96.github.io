@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.ui
 
 import android.app.Application
@@ -15,6 +16,7 @@ import com.jemcik.jemrec.calls.CallButton
 import com.jemcik.jemrec.calls.CallLogLookup
 import com.jemcik.jemrec.calls.CallRules
 import com.jemcik.jemrec.calls.CallTracking
+import com.jemcik.jemrec.calls.MissedCalls
 import com.jemcik.jemrec.calls.VoipApps
 import com.jemcik.jemrec.calls.VoipCallNotes
 import com.jemcik.jemrec.capture.AudioAccess
@@ -25,6 +27,7 @@ import com.jemcik.jemrec.playback.BothEarsSetting
 import com.jemcik.jemrec.playback.PlayThrough
 import com.jemcik.jemrec.playback.PlayThroughSetting
 import com.jemcik.jemrec.recorder.DaemonClient
+import com.jemcik.jemrec.recorder.RecorderSwitch
 import com.jemcik.jemrec.recorder.SettingsSync
 import com.jemcik.jemrec.recordings.FileNames
 import com.jemcik.jemrec.recordings.MonoCallsSetting
@@ -162,6 +165,34 @@ internal class SettingsActions(
      * could arrive seconds from now and it must use the setting the user just
      * chose, not the one this screen last read.
      */
+    /** RecVoIP: whether regular calls are recorded as well as messenger
+     *  calls. Written at once and pushed to the recorder, as setAutomatic. */
+    fun setRegularCalls(enabled: Boolean) {
+        RecordingMode.setRegularCalls(app, enabled)
+        MissedCalls.coverageChanged(app)
+        state.update { it.copy(regularCalls = enabled) }
+        actions.run(Action.TELL_RECORDER) {
+            if (RecorderSwitch.isOn(app) && !CaptureDaemon.sendMode(app)) {
+                log.say("the recorder will pick up regular calls on or off ${SettingsSync.NEXT_CHECK}")
+            }
+        }
+    }
+
+    /** RecVoIP: the folder chosen on setup's first-run step. A folder whose
+     *  access could not be kept is reported on the setup card, and setup is
+     *  checked again so the next step shows once one is kept. */
+    fun onSetupFolderChosen(uri: Uri, recheckSetup: () -> Unit) {
+        actions.run(Action.FOLDER_CHOSEN) {
+            val selected = withContext(Dispatchers.IO) { RecordingStore.setTree(app, uri) }
+            if (selected) {
+                state.update { it.copy(finishFailed = null) }
+                recheckSetup()
+            } else {
+                state.update { it.copy(finishFailed = "Could not keep access to that folder. Choose another folder.") }
+            }
+        }
+    }
+
     fun setAutomatic(automatic: Boolean) {
         RecordingMode.set(
             app,
@@ -226,13 +257,13 @@ internal class SettingsActions(
             // Said over Android's list, which names every app, not just
             // JemRec: a snackbar would wait under it.
             if (CallButton.openSettings(app)) {
-                Toast.makeText(app, "Choose JemRec and allow it", Toast.LENGTH_LONG).show()
+                Toast.makeText(app, "Choose RecVoIP and allow it", Toast.LENGTH_LONG).show()
             } else {
                 log.tell("This phone has no page to allow it on")
             }
         }
         if (!wanted && allowed) {
-            log.tell("Android still lets JemRec display over other apps. You can take that back in its settings.")
+            log.tell("Android still lets RecVoIP display over other apps. You can take that back in its settings.")
         }
     }
 
@@ -436,7 +467,7 @@ internal class SettingsActions(
             } else {
                 // Android would not let JemRec keep it: the folder before
                 // stays, and the user is told, not left to find out.
-                log.tell("Android did not let JemRec keep that folder. Recordings still go where they went.")
+                log.tell("Android did not let RecVoIP keep that folder. Recordings still go where they went.")
             }
             reading.now()
         }

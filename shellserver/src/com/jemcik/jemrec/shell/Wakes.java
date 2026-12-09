@@ -1,4 +1,5 @@
-package com.jemcik.jemrec.shell;
+// Modified for RecVoIP from JemRec 1.16.1.
+package com.recvoip.shell;
 
 import com.genymobile.scrcpy.util.Ln;
 
@@ -13,7 +14,7 @@ final class Wakes {
     private Wakes() {
     }
 
-    private static final String APP_SERVICE = "com.jemcik.jemrec/.capture.CallMonitorService";
+    private static final String APP_SERVICE = "com.recvoip.android/com.jemcik.jemrec.capture.CallMonitorService";
     static final String ACTION_CALL_STARTED = "com.jemcik.jemrec.CALL_STARTED";
     static final String ACTION_CALL_ENDED = "com.jemcik.jemrec.CALL_ENDED";
     /** A USB cable went in or came out: adbd may be about to go. See CableWatch.watchCable. */

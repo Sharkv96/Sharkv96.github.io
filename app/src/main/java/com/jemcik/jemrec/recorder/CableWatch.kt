@@ -392,7 +392,7 @@ internal object CableWatch {
                     ReviveLog.note(context, "cable: $gap ms between two reads, the recorder up")
                 } else {
                     heldBack.set(true)
-                    Log.w(TAG, "cable: ${gap / 1000} s went by between two reads of the clock; the phone held JemRec back")
+                    Log.w(TAG, "cable: ${gap / 1000} s went by between two reads of the clock; the phone held RecVoIP back")
                     ReviveLog.note(context, "cable: held back $gap ms between two reads")
                     BackgroundKill.warnHeldBack(context, SystemClock.elapsedRealtime() - start)
                 }

@@ -103,7 +103,7 @@ class HeaderFactsTest {
             headerSpeech(down.copy(networkNotAllowed = true), none)
                 .startsWith("Cannot record. Android has not allowed this Wi-Fi."),
         )
-        assertTrue(headerSpeech(down.copy(pairingRefused = true), none).startsWith("Cannot record. Wireless debugging turns JemRec away"))
+        assertTrue(headerSpeech(down.copy(pairingRefused = true), none).startsWith("Cannot record. Wireless debugging turns RecVoIP away"))
         assertTrue(headerSpeech(down, none).startsWith("Cannot record. The recorder did not start"))
     }
 

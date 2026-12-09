@@ -14,13 +14,13 @@ class CallNoticeTest {
         testing = false, checkingRecorder = false, warningOnly = false,
     )
 
-    private val call = Notice("Call in progress", "JemRec is handling this call", false, null)
+    private val call = Notice("Call in progress", "RecVoIP is handling this call", false, null)
     private val recording = Notice("Recording call", "Saving this call", false, null)
     private val notRecording = Notice("Not recording this call", "Tap to see why", false, null)
     private val message = Notice("Taking a message", "Your greeting is playing; your microphone is muted", false, "t")
     private val test = Notice("Testing the answering machine", "Your greeting is playing to the caller", false, "t")
     private val cable = Notice("Checking the recorder", "A USB cable went in or came out", true, null)
-    private val warning = Notice("Checking JemRec", "Making sure it keeps running", true, null)
+    private val warning = Notice("Checking RecVoIP", "Making sure it keeps running", true, null)
 
     @Test fun eachOnItsOwn() {
         assertEquals(call, CallNotice.of(idle))

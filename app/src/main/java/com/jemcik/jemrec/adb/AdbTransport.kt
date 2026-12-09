@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.adb
 
 import android.content.Context
@@ -56,7 +57,7 @@ private class JemAdbConnectionManager(context: Context) : AbsAdbConnectionManage
     override fun getCertificate(): Certificate = identity.certificate
 
     /** Shown on the phone's "paired devices" list in Wireless debugging. */
-    override fun getDeviceName(): String = "JemRec"
+    override fun getDeviceName(): String = "RecVoIP"
 
     /**
      * The connection closed, the key left alone. libadb's close (3.1.1)

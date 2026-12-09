@@ -1,4 +1,5 @@
-package com.jemcik.jemrec.shell;
+// Modified for RecVoIP from JemRec 1.16.1.
+package com.recvoip.shell;
 
 import com.genymobile.scrcpy.Workarounds;
 import com.genymobile.scrcpy.util.Ln;
@@ -13,7 +14,7 @@ import java.security.MessageDigest;
 
 /**
  * The JemRec shell-side capture daemon, and its start. The recorder's own code
- * is the package com.jemcik.jemrec.shell; everything under com.genymobile.scrcpy
+ * is the package com.recvoip.shell; everything under com.genymobile.scrcpy
  * is a trimmed fork of scrcpy v4.1 (Apache-2.0), and Main replaces its
  * Server.java (shellserver/PATCHES.md lists what was kept and what changed).
  *
@@ -63,7 +64,7 @@ import java.security.MessageDigest;
  */
 public final class Main {
 
-    static final int DEFAULT_PORT = 28472;
+    static final int DEFAULT_PORT = 28473;
 
     private Main() {
         // not instantiable
@@ -148,6 +149,11 @@ public final class Main {
             // keeps other apps out of shell_data_file regardless; a recorded
             // phone call should not be one policy layer away from readable.
             Os.umask(0077);
+            // RecVoIP keeps its files in a folder of its own, apart from JemRec's.
+            java.io.File recordings = new java.io.File(Paths.REC_DIR);
+            if (!recordings.mkdirs() && !recordings.isDirectory()) {
+                throw new java.io.IOException("Could not create RecVoIP scratch storage");
+            }
 
             // Known before anything can connect, so the first connection is
             // checked against the same token as the last.
@@ -227,7 +233,7 @@ public final class Main {
      *  Here, so it is set as Main is loaded, as the process starts. */
     static final long STARTED_AT = System.currentTimeMillis();
 
-    static final String APP_PACKAGE = "com.jemcik.jemrec";
+    static final String APP_PACKAGE = "com.recvoip.android";
 
     /**
      * The first eight hex digits of the SHA-256 of the jar this process runs

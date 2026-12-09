@@ -219,7 +219,7 @@ class RecordPromptTest {
         channel.importance = NotificationManager.IMPORTANCE_HIGH
         shadowOf(manager).setNotificationsEnabled(false)
         RecordPrompt.show(context, incoming = true)
-        assertEquals("JemRec's notifications off", 0, vibrations.size)
+        assertEquals("RecVoIP's notifications off", 0, vibrations.size)
         shadowOf(manager).setNotificationsEnabled(true)
         RecordPrompt.show(context, incoming = true)
         assertEquals(1, vibrations.size)

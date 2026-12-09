@@ -31,12 +31,12 @@ class PairingCodeTest {
             timedOut(PairingService.Stage.PAIRING),
         )
         assertEquals(
-            "Paired! I could not connect in time. Reopen JemRec to finish - it " +
+            "Paired! I could not connect in time. Reopen RecVoIP to finish - it " +
                 "will say which switch to turn on. No need to pair again.",
             timedOut(PairingService.Stage.CONNECTING),
         )
         assertEquals(
-            "Paired, but setup did not finish in time. Reopen JemRec - it will finish " +
+            "Paired, but setup did not finish in time. Reopen RecVoIP - it will finish " +
                 "on its own. No need to pair again.",
             timedOut(PairingService.Stage.FINISHING),
         )

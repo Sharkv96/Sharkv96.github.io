@@ -211,7 +211,7 @@ class PairingServiceTest {
             "No pairing dialog found. Open it in Settings and tap Enter code again. [field]" to steps(port = null),
             "Pairing failed. Reopen the dialog for a fresh code and try again. [field]" to steps(pairs = false),
             timedOut(PairingService.Stage.CONNECTING) to steps(connects = false),
-            "Paired, but the recorder did not start. Reopen JemRec - it will finish on its own." to steps(finishes = false),
+            "Paired, but the recorder did not start. Reopen RecVoIP - it will finish on its own." to steps(finishes = false),
         )
         for ((said, steps) in failures) {
             told.clear()

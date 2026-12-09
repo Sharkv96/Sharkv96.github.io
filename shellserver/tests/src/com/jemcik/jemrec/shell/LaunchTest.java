@@ -1,4 +1,4 @@
-package com.jemcik.jemrec.shell;
+package com.recvoip.shell;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -121,7 +121,7 @@ public class LaunchTest {
         String line = Launch.command(28472, "/data/local/tmp/jemrec-capture.out");
         assertEquals("/system/bin/mv -f /data/local/tmp/jemrec-capture.out /data/local/tmp/jemrec-capture.out.1"
                 + " 2>/dev/null; /system/bin/setsid /system/bin/nohup /system/bin/app_process /"
-                + " com.jemcik.jemrec.shell.Main 28472 < /dev/null > /data/local/tmp/jemrec-capture.out 2>&1 &", line);
+                + " com.recvoip.shell.Main 28472 < /dev/null > /data/local/tmp/jemrec-capture.out 2>&1 &", line);
         // No setting, and no token, in the line: they go on the process.
         assertFalse(line.contains("JEMREC_"));
         assertTrue(line.endsWith("&"));

@@ -99,8 +99,8 @@ object UsbDefault {
             ""
         }
         return "Developer options' Default USB configuration is $now. With your screen lock, Android " +
-            "switches USB at every lock and unlock, and each switch stops JemRec's recorder, which may " +
-            "stay stopped until you open JemRec. Calls while the phone is locked can go unrecorded, and locking it " +
+            "switches USB at every lock and unlock, and each switch stops RecVoIP's recorder, which may " +
+            "stay stopped until you open RecVoIP. Calls while the phone is locked can go unrecorded, and locking it " +
             "during a call cuts the recording. With No data transfer, a computer only charges the phone " +
             "until you choose File transfer in the USB notification.$again"
     }
@@ -361,8 +361,8 @@ object UsbDefault {
         // handed over still settling, which comes only with a call up or
         // just ended.
         Outcome.BUSY -> "Not during a call, or while a recording is saved: try again in a moment"
-        Outcome.UNREADABLE -> "JemRec could not change it: set it in Developer options, Default USB configuration"
-        Outcome.NO_ANSWER -> "JemRec's recorder did not answer: try again in a moment"
+        Outcome.UNREADABLE -> "RecVoIP could not change it: set it in Developer options, Default USB configuration"
+        Outcome.NO_ANSWER -> "RecVoIP's recorder did not answer: try again in a moment"
         // Not "did not answer, try again in a moment": no retry starts it
         // until its cause goes - Wi-Fi, the network allowed, the pairing -
         // so in Start recorder's words for each (reviews, rounds 2 and 4).

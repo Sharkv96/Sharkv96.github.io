@@ -223,7 +223,7 @@ class CallButtonScreenTest : ScreenTest() {
         settle(vm)
         assertFalse(CallButton.enabled(app))
         assertEquals("Android still lets it", true, vm.state.value.overlayAllowed)
-        assertTrue("said", "Android still lets JemRec display over other apps" in vm.state.value.log)
+        assertTrue("said", "Android still lets RecVoIP display over other apps" in vm.state.value.log)
         assertNull("no page opened for an off", shadowOf(app).nextStartedActivity)
     }
 
@@ -336,7 +336,7 @@ class CallButtonScreenTest : ScreenTest() {
         vm.setCallButton(true)
         settle(vm)
         assertEquals(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, shadowOf(app).nextStartedActivity?.action)
-        assertEquals("Choose JemRec and allow it", org.robolectric.shadows.ShadowToast.getTextOfLatestToast())
+        assertEquals("Choose RecVoIP and allow it", org.robolectric.shadows.ShadowToast.getTextOfLatestToast())
         assertTrue("wanted, once allowed there", CallButton.enabled(app))
         assertEquals(false, vm.state.value.overlayAllowed)
     }

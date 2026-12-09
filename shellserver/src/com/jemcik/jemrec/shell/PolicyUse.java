@@ -1,4 +1,4 @@
-package com.jemcik.jemrec.shell;
+package com.recvoip.shell;
 
 /**
  * The messenger copy's audio policy (Voip.Policy): whether one is registered,

@@ -84,6 +84,8 @@ object VoipApps {
         App("org.telegram.messenger", "Telegram", "telegram"),
         App("org.telegram.messenger.web", "Telegram", "telegram", settingsName = "Telegram (telegram.org)"),
         App("org.telegram.messenger.beta", "Telegram", "telegram", settingsName = "Telegram Beta"),
+        // RecVoIP: Plus Messenger, a Telegram client installed as Telegram+.
+        App("org.telegram.plus", "Telegram", "telegram", settingsName = "Telegram+"),
         App("org.thunderdog.challegram", "Telegram X", "telegram"),
         App("org.thoughtcrime.securesms", "Signal", "signal"),
         App("com.viber.voip", "Viber", "viber"),

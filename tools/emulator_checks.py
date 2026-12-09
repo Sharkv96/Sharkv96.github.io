@@ -4744,7 +4744,7 @@ def cable():
         after = wait_for(daemon_pid, 10, "a recorder process")
         assert after != before, "the same recorder process"
         # Nothing held it back: no tick told a freeze (CableWatch.ticking).
-        assert "the phone held JemRec back" not in log(), "a restart nothing held back was told as held back"
+        assert "the phone held RecVoIP back" not in log(), "a restart nothing held back was told as held back"
         return f"left alone when it lived; started again when killed ({back.group(0)})"
     finally:
         sh("dumpsys usb reset")
@@ -4833,13 +4833,13 @@ def cable_held_back():
         pid, stopped = stopped, None
         if either:
             told = wait_log(r"cable: (\d+) s went by between two reads of the clock; the (?:recorder answers, so it ran "
-                            r"through them|phone held JemRec back)", 15, "the tick to read the stop, inside the launch")
+                            r"through them|phone held RecVoIP back)", 15, "the tick to read the stop, inside the launch")
         elif ran_through:
             told = wait_log(r"cable: (\d+) s went by between two reads of the clock; the recorder answers, so it ran "
                             r"through them", 15, "the tick to read the stop, the recorder up")
-            assert "held JemRec back" not in log(), "a stop the recorder ran through was told"
+            assert "held RecVoIP back" not in log(), "a stop the recorder ran through was told"
         else:
-            told = wait_log(r"cable: (\d+) s went by between two reads of the clock; the phone held JemRec back", 15,
+            told = wait_log(r"cable: (\d+) s went by between two reads of the clock; the phone held RecVoIP back", 15,
                             "the tick to tell the freeze")
         assert int(told.group(1)) >= 60, told.group(0)
         back = wait_log(r"cable: the recorder is back", 90, "the recorder started again")
@@ -5462,7 +5462,7 @@ def refused_grant():
 
 
 PAIRING_TIMEOUT = "adb_allowed_connection_time"
-PAIRING_RECORD = "/data/local/tmp/jemrec-pairing-timeout"
+PAIRING_RECORD = "/data/local/tmp/recvoip-recordings/recvoip-pairing-timeout"
 
 
 def pairing_timeout():
@@ -5810,7 +5810,7 @@ def newest_version():
     sh(f"am start -n {PKG}/{NAMESPACE}.MainActivity")
     tap_until("Settings", "Back", 30, "the Settings gear")
     scroll_to("Newest version")
-    assert on_screen("JemRec version") and on_screen(version), f"JemRec version {version} not shown"
+    assert on_screen("RecVoIP version") and on_screen(version), f"RecVoIP version {version} not shown"
 
     def started():
         return re.search(r"START u0 \{act=android\.intent\.action\.VIEW dat=https://github\.com/\S*",
@@ -5822,7 +5822,7 @@ def newest_version():
     taken = re.search(r"dat=https://github\.com/\S*.*?cmp=([\w.]+)/", adb("logcat", "-d", "-s", "ActivityTaskManager:I"))
     if taken:
         sh(f"am force-stop {taken.group(1)}")
-    return f"JemRec version {version}; {found.group(0)}"
+    return f"RecVoIP version {version}; {found.group(0)}"
 
 
 def framework_restart_reads():
@@ -9240,7 +9240,7 @@ def port_opened_elsewhere():
         assert said == "theirs", f"reopened, the line said the {said} text for a port a computer opened"
         # When JemRec is off, which said so before 1.10 already - reached
         # afresh: the row may be scrolled away above the line just read.
-        open_settings_row("When JemRec is off", lambda: "Back on:" in ui(), "When JemRec is off")
+        open_settings_row("When RecVoIP is off", lambda: "Back on:" in ui(), "When RecVoIP is off")
         scroll_to("Turn all debugging off")
         assert "anywhere, about 15 s" in ui(), "When JemRec is off no longer says Back on: anywhere"
 
@@ -9355,7 +9355,7 @@ def port_number_own():
         adb("tcpip", "5555", timeout=30)
         wait_for(lambda: adb_ready() and port() == "5555", 60, "the port set by adb tcpip 5555")
 
-        # Back on Wi-Fi, where a port of JemRec's would be closed. No cable on
+        # Back on Wi-Fi, where a port of RecVoIP's would be closed. No cable on
         # an emulator to have the recorder looked at after adbd's restarts
         # (CableWatch, on a phone): revives asked for until it is back, then
         # two more on Wi-Fi with it up, where a close would be made. Sent
@@ -9442,7 +9442,7 @@ def port_note_stale():
     wherever the property read empty (1.11's review, round 2 #4): an empty
     property and one that does not answer were one "cannot be told". Made
     here as such a kill leaves it - the note written, no port set: the debug
-    op `port` reads no port of JemRec's at once, and the next revive forgets
+    op `port` reads no port of RecVoIP's at once, and the next revive forgets
     the note and says why."""
     own = own_port_for_check()
 
@@ -9460,13 +9460,13 @@ def port_note_stale():
         assert "ours=false" in said, f"a note with no port set taken for JemRec's open port: {said}"
         diag("check", wait=120)
         wait_for(lambda: "own_port_armed_boot" not in app_file(PREFS), 30, "the note forgotten by the revive")
-        assert "port: this boot's port notes left, as the property names no port of JemRec's" in log(), \
+        assert "port: this boot's port notes left, as the property names no port of RecVoIP's" in log(), \
             "the revive did not say why it forgot the note"
         assert port() in ("", "0"), f"a port opened: {port()}"
     finally:
         quietly(set_prefs, own_port_armed_boot=None)
     assert recorder_answers(), "the recorder stopped answering"
-    return f"a note of an ask in boot {boot} with no port set: read as no port of JemRec's, and forgotten by a revive"
+    return f"a note of an ask in boot {boot} with no port set: read as no port of RecVoIP's, and forgotten by a revive"
 
 
 def session_proof():
@@ -9625,7 +9625,7 @@ def update_not_a_kill():
     seen = checks()
     told = [l for l in seen if "warning of" in l]
     assert not told, f"the update told as a stop in the background: {told}"
-    newest = re.search(r"newest exit (reason \d+ importance \d+)[^;]*?( \(JemRec's update\))?;", seen[-1])
+    newest = re.search(r"newest exit (reason \d+ importance \d+)[^;]*?( \(RecVoIP's update\))?;", seen[-1])
     assert newest, seen[-1]
     if newest.group(1).startswith("reason 13 ") and not newest.group(2):
         raise AssertionError(f"a reason-13 exit at the update not taken for it: {seen[-1]}")
@@ -10479,7 +10479,7 @@ def app_crashes():
         # every few seconds, and read twice one could change between.
         said = su("for f in /data/tombstones/tombstone_[0-9][0-9]; do "
                   "h=$(head -n 20 \"$f\" 2>/dev/null); "
-                  "case \"$h\" in *'Cmdline: '*com.jemcik.jemrec.shell.Main*) "
+                  "case \"$h\" in *'Cmdline: '*com.recvoip.shell.Main*) "
                   "printf '%s\\n' \"$h\" | grep -m1 '^Timestamp:';; esac; done")
     except subprocess.TimeoutExpired:
         return None

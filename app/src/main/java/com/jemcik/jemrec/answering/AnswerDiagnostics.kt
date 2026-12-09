@@ -511,7 +511,7 @@ object AnswerDiagnostics {
         messages: Map<String, Messages> = emptyMap(),
     ): String =
         buildString {
-            appendLine("JemRec $appVersion - answering machine report")
+            appendLine("RecVoIP $appVersion - answering machine report")
             appendLine("Checks: ${stageOneLine ?: "not run"}")
             appendLine("Route: $route")
             if (results.isEmpty()) {

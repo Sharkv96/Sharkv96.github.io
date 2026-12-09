@@ -42,9 +42,9 @@ private const val RECORDER_ELSEWHERE_MS = 30_000L
 internal fun notStarted(cause: RecorderHealth.Problem?): String = when (cause) {
     RecorderHealth.Problem.NEEDS_WIFI -> "it needs Wi-Fi for a few seconds, or Start without Wi-Fi's port"
     RecorderHealth.Problem.NETWORK_NOT_ALLOWED -> "Android has not allowed Wireless debugging on this Wi-Fi"
-    RecorderHealth.Problem.CANNOT_CONNECT -> "JemRec cannot connect to Wireless debugging - the pairing may be gone"
+    RecorderHealth.Problem.CANNOT_CONNECT -> "RecVoIP cannot connect to Wireless debugging - the pairing may be gone"
     RecorderHealth.Problem.CANNOT_START -> "it would not start on this network"
-    null -> "JemRec is off, or setup has not finished"
+    null -> "RecVoIP is off, or setup has not finished"
 }
 
 /** A start that failed, and why: Start recorder's line, and Set to No data

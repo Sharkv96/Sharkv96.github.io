@@ -93,7 +93,7 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
     when (dialog) {
         AnswerDialog.DELAY -> ChoiceDialog(
             title = "Answer after",
-            intro = "How long it rings before JemRec answers. Your carrier's own voicemail, " +
+            intro = "How long it rings before RecVoIP answers. Your carrier's own voicemail, " +
                 "if you have it, must wait longer.",
             choices = AnsweringMachine.DELAYS,
             selected = a.delay,
@@ -112,7 +112,7 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
         )
         AnswerDialog.LONGEST -> ChoiceDialog(
             title = "Longest message",
-            intro = "How long a caller can speak after the beep before JemRec hangs up and " +
+            intro = "How long a caller can speak after the beep before RecVoIP hangs up and " +
                 "saves the message. No limit waits for the caller to hang up, or to fall silent.",
             choices = AnsweringMachine.LONGEST,
             selected = a.longest,
@@ -236,7 +236,7 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
 
         SettingsGroup(
             "When it answers",
-            note = "It answers only the callers JemRec records: Whose calls to keep, in " +
+            note = "It answers only the callers RecVoIP records: Whose calls to keep, in " +
                 "Settings, applies here too.",
         ) {
             row {
@@ -424,7 +424,7 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
                     summary = when {
                         a.checkingCarrier -> "Asking your carrier... this takes a few seconds"
                         a.carrier == null -> "Tap to ask your carrier when its voicemail answers"
-                        a.carrier?.startsWith("off") == true -> "Off: nothing answers before JemRec"
+                        a.carrier?.startsWith("off") == true -> "Off: nothing answers before RecVoIP"
                         a.carrierSeconds != null -> "Answers unanswered calls after ${a.carrierSeconds} seconds"
                         else -> "Your carrier did not say"
                     },
@@ -451,9 +451,9 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
             "It answers phone calls only - not WhatsApp, Telegram, Viber or Google Meet " +
                 "calls - and never while you are on another call, a messenger call or in a " +
                 "meeting, or roaming, or " +
-                "for a day after you call an emergency number. If JemRec cannot tell who is " +
+                "for a day after you call an emergency number. If RecVoIP cannot tell who is " +
                 "calling, it lets the phone ring.",
-            "JemRec records your greeting the way it records calls, through its recorder, so it " +
+            "RecVoIP records your greeting the way it records calls, through its recorder, so it " +
                 "never needs permission to use the microphone. Experimental: tested on two phones, an Honor " +
                 "on 2G calls and a Galaxy S23 over Wi-Fi Calling. " +
                 "The test call here is how to know it works on yours.",
@@ -515,7 +515,7 @@ private fun TestDialog(pausedUntil: Long?, start: (Boolean, String) -> Unit, dis
                     },
                 )
                 Text(
-                    "Or JemRec calls a number that answers by itself, such as your carrier's " +
+                    "Or RecVoIP calls a number that answers by itself, such as your carrier's " +
                         "information line, and measures what it can.",
                 )
                 OutlinedTextField(
@@ -558,11 +558,11 @@ private fun CarrierDialog(a: AnswerUi, vm: MainViewModel, dismiss: () -> Unit) {
         text = {
             Text(
                 "Your carrier's own voicemail takes calls nobody answers, after its own " +
-                    "timer. JemRec has to answer first. JemRec can ask your carrier for the " +
+                    "timer. RecVoIP has to answer first. RecVoIP can ask your carrier for the " +
                     "timer" + if (longer) {
                         ", and make it wait the longest it allows, 30 seconds - your carrier's " +
-                            "voicemail then still takes calls JemRec does not. It is your carrier's " +
-                            "setting, so it stays if JemRec goes."
+                            "voicemail then still takes calls RecVoIP does not. It is your carrier's " +
+                            "setting, so it stays if RecVoIP goes."
                     } else {
                         "."
                     },

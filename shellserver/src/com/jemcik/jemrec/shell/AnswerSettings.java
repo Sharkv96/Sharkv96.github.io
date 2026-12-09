@@ -1,4 +1,4 @@
-package com.jemcik.jemrec.shell;
+package com.recvoip.shell;
 
 /**
  * The answering machine's settings as the app sends them, "on,seconds,route":

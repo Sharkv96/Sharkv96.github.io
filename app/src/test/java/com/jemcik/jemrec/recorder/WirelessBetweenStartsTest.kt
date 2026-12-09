@@ -672,7 +672,7 @@ class WirelessBetweenStartsTest {
 
         assertEquals(listOf("probe", "wireless off", "still up?"), phone.did)
         assertEquals(1, phone.offLosses)
-        assertTrue("still JemRec's, asked again", phone.jemRecs)
+        assertTrue("still RecVoIP's, asked again", phone.jemRecs)
     }
 
     /** An off written whose read-back the recorder could not read (1.16.1):
@@ -690,7 +690,7 @@ class WirelessBetweenStartsTest {
 
         assertEquals(listOf("probe", "wireless off", "still up?"), phone.did)
         assertEquals(1, phone.offLosses)
-        assertTrue("still JemRec's, asked again", phone.jemRecs)
+        assertTrue("still RecVoIP's, asked again", phone.jemRecs)
     }
 
     /** One off in a revive, whatever it took: a phone that loses the recorder

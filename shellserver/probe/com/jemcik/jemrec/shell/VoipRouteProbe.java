@@ -1,4 +1,4 @@
-package com.jemcik.jemrec.shell;
+package com.recvoip.shell;
 
 import com.genymobile.scrcpy.FakeContext;
 import com.genymobile.scrcpy.Workarounds;
@@ -27,7 +27,7 @@ import java.util.Locale;
  * into the probe jar alone by probe/build-probe.sh.
  *
  *   CLASSPATH=/data/local/tmp/voip-probe.jar setsid nohup app_process / \
- *       com.jemcik.jemrec.shell.VoipRouteProbe [seconds] [settleSeconds] \
+ *       com.recvoip.shell.VoipRouteProbe [seconds] [settleSeconds] \
  *       < /dev/null > /data/local/tmp/voiproute.log 2>&1 &
  *
  * WHY. Over Wi-Fi Calling on a Galaxy S23 (Android 16, 2026-10-24) the call ran

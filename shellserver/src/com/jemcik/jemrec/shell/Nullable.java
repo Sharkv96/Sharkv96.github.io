@@ -1,4 +1,4 @@
-package com.jemcik.jemrec.shell;
+package com.recvoip.shell;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

@@ -54,9 +54,9 @@ internal object FolderAccess {
             // The words before the lock, as the PendingIntents below (review
             // round 2): reached(), on the main thread, must not wait on what
             // another thread asks Android under it.
-            val text = "JemRec can no longer reach ${RecordingStore.chosenWords(RecordingStore.describe(context))} " +
+            val text = "RecVoIP can no longer reach ${RecordingStore.chosenWords(RecordingStore.describe(context))} " +
                 "- $WHY_LOST - so this call was saved in $where. " +
-                "Choose the folder again in JemRec."
+                "Choose the folder again in RecVoIP."
             // The tap: home, whose card says it too; the button: Android's
             // folder picker, at once. Built before the lock too: their
             // PendingIntents ask Android's activity manager (review round 3).

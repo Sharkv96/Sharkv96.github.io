@@ -227,7 +227,7 @@ class NotificationAccessTest : ScreenTest() {
         assertEquals(Setup.GrantProblem.NO_ANSWER, Setup.grantNotificationAccess(app))
         assertTrue(
             "the revive did not stand down",
-            "revive: debugging is off with JemRec; nothing to do until it is on" in
+            "revive: debugging is off with RecVoIP; nothing to do until it is on" in
                 java.io.File(app.filesDir, "revive.log").readText(),
         )
     }

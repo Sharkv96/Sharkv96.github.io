@@ -137,9 +137,9 @@ internal object ShellGrant {
     /** Why setup did not finish, and what to do. [monitoring]: see [monitoring]. */
     fun advice(outcome: Outcome, skin: DeviceSkin, monitoring: Boolean?): String {
         val what = if (outcome == Outcome.REFUSED) {
-            "Android would not let JemRec change debugging settings."
+            "Android would not let RecVoIP change debugging settings."
         } else {
-            "Android did not give JemRec the permission to change debugging settings, and did not say why."
+            "Android did not give RecVoIP the permission to change debugging settings, and did not say why."
         }
         val todo = when {
             monitoring == true || (monitoring == null && skin == DeviceSkin.OPLUS) ->
@@ -149,7 +149,7 @@ internal object ShellGrant {
             // a guess, unmeasured: what else could hold the old answer.
             monitoring == false ->
                 "The switch for it in Developer options is already set, so restart the phone, " +
-                    "then open JemRec on Wi-Fi and tap Try again."
+                    "then open RecVoIP on Wi-Fi and tap Try again."
             skin == DeviceSkin.XIAOMI ->
                 "Turn on \"USB debugging (Security settings)\" in Developer options, then tap Try again."
             else ->

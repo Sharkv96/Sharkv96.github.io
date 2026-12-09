@@ -1,4 +1,4 @@
-package com.jemcik.jemrec.shell;
+package com.recvoip.shell;
 
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -52,7 +52,7 @@ final class Launch {
 
     /** The class app_process runs: Main's name, written out because this
      *  file is compiled without Main off the phone. */
-    static final String MAIN_CLASS = "com.jemcik.jemrec.shell.Main";
+    static final String MAIN_CLASS = "com.recvoip.shell.Main";
 
     /** The mode in [value]; OFF where there is none, or it is not a mode.
      *  See CallDecisions' modes for why OFF. */

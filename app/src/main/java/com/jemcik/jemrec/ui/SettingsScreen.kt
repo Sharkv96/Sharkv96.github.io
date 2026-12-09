@@ -234,7 +234,8 @@ fun SettingsScreen(
         // Only while it is worth offering. Once granted there is nothing to
         // do here, and the recordings list shows the result better than a
         // settings row saying "on" ever could.
-        if (!state.canReadCallLog) {
+        // RecVoIP: the call log serves regular calls alone.
+        if (!state.canReadCallLog && state.regularCalls) {
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.secondaryContainer,
@@ -269,7 +270,11 @@ fun SettingsScreen(
             row {
                 SwitchRow(
                     title = "Record regular calls",
-                    summary = "Messenger calls are recorded automatically when enabled",
+                    summary = if (state.regularCalls) {
+                        "Phone calls are recorded as well as messenger calls"
+                    } else {
+                        "Off: only the messenger calls you enable are recorded"
+                    },
                     checked = state.regularCalls,
                     enabled = !state.busy,
                     onCheckedChange = vm::setRegularCalls,
@@ -277,7 +282,7 @@ fun SettingsScreen(
             }
             row {
                 SwitchRow(
-                    title = "Record regular calls automatically",
+                    title = "Record every call",
                     summary = if (state.automatic) {
                         "Every call, without asking"
                     } else {
@@ -285,7 +290,6 @@ fun SettingsScreen(
                     },
                     mark = headerMark(Marked.MODE, headerFacts, status),
                     checked = state.automatic,
-                    enabled = state.regularCalls,
                     onCheckedChange = vm::setAutomatic,
                 )
             }
@@ -512,7 +516,7 @@ fun SettingsScreen(
                         state.tileAdded -> "In your Quick Settings panel"
                         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
                             "Turn recording on and off from the panel. Tap to add it."
-                        else -> "Edit the Quick Settings panel and drag JemRec into place"
+                        else -> "Edit the Quick Settings panel and drag RecVoIP into place"
                     },
                     icon = SettingsIcons.Tile,
                     onClick = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -529,7 +533,7 @@ fun SettingsScreen(
         SettingsGroup("Debugging") {
             row {
                 SettingsRow(
-                    title = "When JemRec is off",
+                    title = "When RecVoIP is off",
                     summary = offModeTitle(state.offMode),
                     icon = SettingsIcons.Power,
                     onClick = { vm.showScreen(Screen.WHEN_OFF) },
@@ -576,7 +580,7 @@ fun SettingsScreen(
             // switch shows Android's setting as read, whoever set it.
             row {
                 SwitchRow(
-                    title = "Keep JemRec paired",
+                    title = "Keep RecVoIP paired",
                     summary = keepPairedSummary(state),
                     summaryColor = if (state.keepPairedRefused) {
                         MaterialTheme.colorScheme.error
@@ -624,6 +628,9 @@ fun SettingsScreen(
                         },
                         icon = SettingsIcons.CallMerge,
                         checked = state.monoCalls,
+                        // RecVoIP: messenger calls are captured another way; this
+                        // is for regular calls alone.
+                        enabled = state.regularCalls,
                         onCheckedChange = vm::setMonoCalls,
                     )
                 }
@@ -646,7 +653,7 @@ fun SettingsScreen(
             row {
                 SettingsRow(
                     title = "Start fresh",
-                    summary = "Set JemRec up again from the first step. Your " +
+                    summary = "Set RecVoIP up again from the first step. Your " +
                         "recordings are kept.",
                     titleColor = MaterialTheme.colorScheme.error,
                     iconTint = MaterialTheme.colorScheme.error,
@@ -663,7 +670,7 @@ fun SettingsScreen(
         SettingsGroup("About") {
             row {
                 SettingsRow(
-                    title = "JemRec version",
+                    title = "RecVoIP version",
                     summary = state.appVersion,
                     icon = Icons.Filled.Info,
                 )
@@ -707,7 +714,7 @@ private fun playThroughDetail(playThrough: PlayThrough): String = when (playThro
  *  (AutoStart.label) - the longest, "the app's start-up settings", within
  *  three lines too (SettingsLinesTest). */
 internal fun surviveSummary(autoStart: String): String =
-    "Allow JemRec in $autoStart, so it starts after a reboot and keeps running"
+    "Allow RecVoIP in $autoStart, so it starts after a reboot and keeps running"
 
 /**
  * Why a switch that needs notification access was not turned on
@@ -736,7 +743,7 @@ internal fun keepPairedSummary(state: UiState): String = when {
     // Turned off, Android deletes a pairing older than its days at once:
     // its own check runs as the setting changes (AdbDebuggingManager).
     state.pairingKept -> "Keeps every pairing and allowed computer. Off drops old ones at once"
-    else -> "Android forgets JemRec's pairing ${pairingDays(state.pairingDays)} after it is made: pair again"
+    else -> "Android forgets the pairing ${pairingDays(state.pairingDays)} after it is made: pair again"
 }
 
 /** Settings' names for [RecordingQuality]: plain words, the rate in the detail. */
@@ -753,7 +760,7 @@ private fun qualityDetail(quality: RecordingQuality): String {
     val size = "${quality.bitRate / 1000} kbps, about ${quality.mbPerHour} MB an hour"
     return when (quality) {
         RecordingQuality.SMALLEST -> "$size. The two sides of a call may blend into one."
-        RecordingQuality.HIGHEST -> "$size, as every recording was before JemRec 1.2."
+        RecordingQuality.HIGHEST -> "$size, as every recording was before RecVoIP 1.2."
         else -> "$size."
     }
 }
@@ -891,16 +898,16 @@ internal fun startWithoutWifiSummary(state: UiState): String {
                 "$port would not close. It stays open until a restart"
             }
         !state.startWithoutWifi && state.portSet && state.portOurs && state.debuggingOff ->
-            "$port opens with debugging until JemRec is next on Wi-Fi"
+            "$port opens with debugging until RecVoIP is next on Wi-Fi"
         !state.startWithoutWifi && state.portSet && state.portOurs ->
-            "$port stays open until JemRec is next on Wi-Fi, or a restart"
-        theirs && state.debuggingOff -> "$port is not JemRec's. Debugging opens it until a restart"
-        theirs -> "$port is not JemRec's: open to any network until a restart"
-        !state.startWithoutWifi -> "Turn JemRec on with no Wi-Fi. Opens a debugging port to any network"
-        state.portSet && state.debuggingOff -> "$port opens again as JemRec turns on, with or without Wi-Fi"
+            "$port stays open until RecVoIP is next on Wi-Fi, or a restart"
+        theirs && state.debuggingOff -> "$port is not RecVoIP's. Debugging opens it until a restart"
+        theirs -> "$port is not RecVoIP's: open to any network until a restart"
+        !state.startWithoutWifi -> "Turn RecVoIP on with no Wi-Fi. Opens a debugging port to any network"
+        state.portSet && state.debuggingOff -> "$port opens again as RecVoIP turns on, with or without Wi-Fi"
         state.portSet -> "$port is open to any network. Each restart needs Wi-Fi once"
-        state.portFailed -> "${portName(state.ownPort)} would not open. JemRec asks again after a restart"
-        else -> "Opens a debugging port the next time JemRec starts on Wi-Fi"
+        state.portFailed -> "${portName(state.ownPort)} would not open. RecVoIP asks again after a restart"
+        else -> "Opens a debugging port the next time RecVoIP starts on Wi-Fi"
     }
 }
 
@@ -948,7 +955,7 @@ private fun FolderDialog(state: UiState, change: () -> Unit, useDefault: () -> U
                             "The phone's standard Recordings folder. Any file manager " +
                                 "or music app can open these."
                         state.folderLost ->
-                            "A folder you chose - but JemRec can no longer reach it: " +
+                            "A folder you chose - but RecVoIP can no longer reach it: " +
                                 "${com.jemcik.jemrec.recordings.FolderAccess.WHY_LOST}. Until you choose it again, " +
                                 "new recordings go to the standard Recordings folder, and the " +
                                 "ones in it do not show."
@@ -1086,7 +1093,7 @@ fun WhoseCallsScreen(
         if (!state.canReadCallLog || !state.canReadContacts) {
             Text(
                 "Every call is kept. To leave some out - keep only your contacts' " +
-                    "calls, say, or everyone's but a few people's - JemRec needs to read " +
+                    "calls, say, or everyone's but a few people's - RecVoIP needs to read " +
                     "your call log and contacts, to tell who a call was with.",
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -1248,14 +1255,15 @@ fun MessengerCallsScreen(state: UiState, vm: MainViewModel, modifier: Modifier =
         }
 
         SettingsFooter(
-            "Enabled apps are recorded automatically. An app can refuse to let its calls be recorded, and " +
+            "Enabled apps are recorded as Record every call says: at once, or after asking. " +
+                "An app can refuse to let its calls be recorded, and " +
                 "Android honours that. Their recordings are in Recordings, marked with " +
                 "the app's icon; regular call filters do not apply to them - the switch for " +
                 "each app is the rule.",
-            "These are not phone calls, so JemRec does not look them up in the call " +
+            "These are not phone calls, so RecVoIP does not look them up in the call " +
                 "log; only the app's own call notification says who it was. Reading it " +
                 "takes notification access, which Android grants to all notifications - " +
-                "JemRec keeps just the caller's name, from these apps' call notifications.",
+                "RecVoIP keeps just the caller's name, from these apps' call notifications.",
         )
     }
 }
@@ -1414,9 +1422,9 @@ private fun addTile(context: Context, answered: (Int) -> Unit) {
  */
 internal fun startFreshWords(handsBack: Boolean): String {
     val permissions = if (handsBack) {
-        "JemRec will hand back the permissions you allowed, turn Wireless debugging off, "
+        "RecVoIP will hand back the permissions you allowed, turn Wireless debugging off, "
     } else {
-        "JemRec will turn Wireless debugging off, "
+        "RecVoIP will turn Wireless debugging off, "
     }
     val stays = if (handsBack) {
         ""
@@ -1427,7 +1435,7 @@ internal fun startFreshWords(handsBack: Boolean): String {
     return permissions + "forget its pairing and stop the recorder. Setup starts again " +
         "from the first step.\n\n" + stays +
         "What setup granted over debugging - changing settings, and notification access - " +
-        "stays until you uninstall JemRec, which does not use it until you set it up again.\n\n" +
+        "stays until you uninstall RecVoIP, which does not use it until you set it up again.\n\n" +
         "The app will close. Open it again to set it up.\n\n" +
         "Your recordings are NOT deleted."
 }

@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.ui
 
 import androidx.compose.foundation.background
@@ -228,9 +229,9 @@ internal fun DeckMark(mark: HeaderMark, small: TextStyle) {
  *  Recordings the number of them, printed as the key's legend is. */
 @Composable
 private fun DeckTabs(state: UiState, c: DeckColors, modifier: Modifier = Modifier, onSelect: (HomeTab) -> Unit) {
-    val selected = state.homeTab
+    val selected = state.shownTab
     Row(modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (tab in HomeTab.entries) {
+        for (tab in state.homeTabs) {
             val on = tab == selected
             val shape = RoundedCornerShape(10.dp)
             Row(

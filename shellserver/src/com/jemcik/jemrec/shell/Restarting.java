@@ -1,4 +1,4 @@
-package com.jemcik.jemrec.shell;
+package com.recvoip.shell;
 
 import android.media.MediaCodec;
 import android.os.SystemClock;

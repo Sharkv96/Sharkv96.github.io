@@ -205,7 +205,7 @@ class CableWakeTest {
         val log = revived()
         assertTrue(log.toString(), log.any { it.endsWith(" recorder gone") })
         assertEquals(listOf("cable: held back 61000 ms between two reads"), between(log))
-        assertTrue(logs().any { it.startsWith("cable: 61 s went by between two reads of the clock; the phone held JemRec back") })
+        assertTrue(logs().any { it.startsWith("cable: 61 s went by between two reads of the clock; the phone held RecVoIP back") })
     }
 
     /** The same freeze, between two looks - in the half second the watch
@@ -283,7 +283,7 @@ class CableWakeTest {
         val log = revived()
         assertEquals(listOf("cable: 61000 ms between two reads, the recorder up"), between(log))
         assertTrue(log.any { it.startsWith("cable: back (attempt 2, ") })
-        assertTrue(logs().none { it.contains("held JemRec back") })
+        assertTrue(logs().none { it.contains("held RecVoIP back") })
         assertTrue(log.toString(), log.none { it.endsWith(" ms in all") })
     }
 
@@ -301,7 +301,7 @@ class CableWakeTest {
 
         val log = revived()
         assertEquals(listOf("cable: held back 61000 ms between two reads"), between(log))
-        assertTrue(logs().any { it.startsWith("cable: 61 s went by between two reads of the clock; the phone held JemRec back") })
+        assertTrue(logs().any { it.startsWith("cable: 61 s went by between two reads of the clock; the phone held RecVoIP back") })
         assertTrue(log.toString(), log.any { it.startsWith("cable: back (attempt 2, ") })
     }
 

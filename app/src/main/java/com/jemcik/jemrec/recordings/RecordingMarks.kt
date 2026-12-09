@@ -332,7 +332,7 @@ internal object RecordingMarks {
         val failed = results.count { it.second.isFailure }
         if (found.isNotEmpty() || failed > 0) {
             note(context, found, names)
-            Log.i(TAG, "tags: read ${unread.size - failed} recording(s), ${found.size} with JemRec's tags, $failed to try again")
+            Log.i(TAG, "tags: read ${unread.size - failed} recording(s), ${found.size} with RecVoIP's tags, $failed to try again")
         }
         val now = (seen intersect names) + results.filter { it.second.isSuccess }.map { it.first } + newest(seen - names) { it }
         if (now != seen) {

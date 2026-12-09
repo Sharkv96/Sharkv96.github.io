@@ -230,6 +230,7 @@
         <package android:name="org.telegram.messenger" />
         <package android:name="org.telegram.messenger.web" />
         <package android:name="org.telegram.messenger.beta" />
+        <package android:name="org.telegram.plus" />
         <package android:name="org.thunderdog.challegram" />
         <package android:name="org.thoughtcrime.securesms" />
         <package android:name="com.viber.voip" />

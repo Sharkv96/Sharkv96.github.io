@@ -699,7 +699,7 @@ internal object AfterCall {
         when {
             // MediaStore wants the user to confirm in a system dialog, which
             // only an activity can show. The list can.
-            results.any { it is DeleteResult.NeedsConsent } -> note(context, "Open JemRec to delete this recording.", call)
+            results.any { it is DeleteResult.NeedsConsent } -> note(context, "Open RecVoIP to delete this recording.", call)
             results.any { it is DeleteResult.Failed } -> note(context, "Could not delete the recording.", call)
         }
     }
@@ -974,7 +974,7 @@ internal object AfterCall {
         // one place in Android's settings for everything that went wrong.
         manager.createNotificationChannel(
             NotificationChannel(PROBLEM_CHANNEL_ID, "Recording problems", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "When a call goes unrecorded, or something stops JemRec recording"
+                description = "When a call goes unrecorded, or something stops RecVoIP recording"
             },
         )
     }
@@ -1032,7 +1032,7 @@ internal object AfterCall {
             runCatching {
                 manager.createNotificationChannel(
                     NotificationChannel(OLD_MESSAGE_CHANNEL_ID, OLD_MESSAGE_NAME, old.importance).apply {
-                        description = "Messages from before JemRec 1.16, until they are dismissed"
+                        description = "Messages from before RecVoIP 1.16, until they are dismissed"
                     },
                 )
             }

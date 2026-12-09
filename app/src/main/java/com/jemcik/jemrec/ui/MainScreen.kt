@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.ui
 
 import android.app.Activity
@@ -353,11 +354,11 @@ internal fun AppScaffold(state: UiState, vm: MainViewModel) {
                 // end and lost (Compose's LazyListState keeps no index past
                 // the items it has). With the rows there, it is where it was
                 // (review, 2026-11-18).
-                val kept = key(state.homeTab) { rememberLazyListState() }
+                val kept = key(state.shownTab) { rememberLazyListState() }
                 val unread = remember { LazyListState() }
                 val listState = if (state.listUnread) unread else kept
                 val list = @Composable { modifier: Modifier, narrowingAside: Boolean ->
-                    if (state.homeTab == HomeTab.CALLS) {
+                    if (state.shownTab == HomeTab.CALLS) {
                         CallsScreen(state, vm, askForCallLog, listState, modifier = modifier, narrowingAside = narrowingAside)
                     } else {
                         HomeScreen(state, vm, askForCallLog, listState, modifier = modifier, narrowingAside = narrowingAside, pickFolder = pickFolder)
@@ -515,7 +516,7 @@ internal fun AppHeader(state: UiState, vm: MainViewModel, panel: (@Composable ()
             Screen.ANSWERING_MACHINE -> "Answering machine"
             Screen.TRASH -> "Recently deleted"
             Screen.THEME -> "Theme"
-            Screen.WHEN_OFF -> "When JemRec is off"
+            Screen.WHEN_OFF -> "When RecVoIP is off"
             else -> "Settings"
         },
         busy = state.busy,

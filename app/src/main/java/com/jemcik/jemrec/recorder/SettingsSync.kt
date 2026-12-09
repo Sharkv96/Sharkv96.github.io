@@ -31,7 +31,7 @@ internal object SettingsSync {
      *  the keep-alive's run (RecorderKeepAlive, every 15 minutes, which
      *  Android may put off in Doze) sends it again, or a recorder's start
      *  sends every one (DaemonClient.pushMode). */
-    const val NEXT_CHECK = "at JemRec's next check, usually within 15 minutes"
+    const val NEXT_CHECK = "at RecVoIP's next check, usually within 15 minutes"
 
     /** In the order a push sends them (DaemonClient.pushMode): the greeting
      *  before the answering machine that plays it. */

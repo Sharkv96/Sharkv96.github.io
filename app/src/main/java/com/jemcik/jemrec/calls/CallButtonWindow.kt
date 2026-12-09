@@ -285,7 +285,7 @@ internal class CallButtonWindow(
 
         /** The window's name, as `dumpsys window` lists it: the emulator
          *  check finds it by this. */
-        const val TITLE = "JemRecButton"
+        const val TITLE = "RecVoIPButton"
 
         /** Clear of the screen's edge, where Back's swipe begins. */
         private const val EDGE_DP = 8

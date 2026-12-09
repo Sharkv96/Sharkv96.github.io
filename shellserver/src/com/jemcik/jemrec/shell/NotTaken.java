@@ -1,4 +1,4 @@
-package com.jemcik.jemrec.shell;
+package com.recvoip.shell;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;

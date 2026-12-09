@@ -269,7 +269,7 @@ object RecordingStore {
         // loss is said again: only an open of the app took it back, and a
         // drive out, back and out again was said once (review, 2026-11-18).
         if (inFolder == null && treeUri(context) != null) {
-            FolderAccess.savedElsewhere(context, if (target.uri.authority == MediaStore.AUTHORITY) relativePath() else "JemRec's own storage")
+            FolderAccess.savedElsewhere(context, if (target.uri.authority == MediaStore.AUTHORITY) relativePath() else "RecVoIP's own storage")
         } else if (inFolder != null) {
             FolderAccess.reached(context)
         }

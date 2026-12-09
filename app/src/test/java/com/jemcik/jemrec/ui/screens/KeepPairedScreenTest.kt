@@ -107,11 +107,11 @@ class KeepPairedScreenTest : ScreenTest() {
             keepPairedSummary(on),
         )
         assertEquals(
-            "Android forgets JemRec's pairing 7 days after it is made: pair again",
+            "Android forgets RecVoIP's pairing 7 days after it is made: pair again",
             keepPairedSummary(on.copy(pairingKept = false)),
         )
         assertEquals(
-            "Android forgets JemRec's pairing 1 day after it is made: pair again",
+            "Android forgets RecVoIP's pairing 1 day after it is made: pair again",
             keepPairedSummary(on.copy(pairingKept = false, pairingDays = 1)),
         )
         assertEquals("Turns off when the recorder is running again", keepPairedSummary(on.copy(keepPairedWaiting = false)))
@@ -120,7 +120,7 @@ class KeepPairedScreenTest : ScreenTest() {
     @Test fun theSwitchInSettingsIsTheOneTheRowShows() {
         val state = Fixtures.ready().copy(screen = Screen.SETTINGS)
         show { AppScaffold(state, viewModel(state)) }
-        compose.onNodeWithText("Keep JemRec paired").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Keep RecVoIP paired").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(keepPairedSummary(state)).assertIsDisplayed()
     }
 
@@ -139,7 +139,7 @@ class KeepPairedScreenTest : ScreenTest() {
         val lost = Fixtures.ready().copy(step = SetupStep.NEEDS_PAIRING, pairingLost = true)
         show { AppScaffold(lost, viewModel(lost)) }
         compose.onNodeWithText(
-            "Android deletes it 7 days after it is made, unless Keep JemRec paired is on in Settings.",
+            "Android deletes it 7 days after it is made, unless Keep RecVoIP paired is on in Settings.",
             substring = true,
         ).assertIsDisplayed()
     }
@@ -147,7 +147,7 @@ class KeepPairedScreenTest : ScreenTest() {
     @Test fun thePairingStepDoesNotBlameTheTimeoutWhenItIsOff() {
         val lost = Fixtures.ready().copy(step = SetupStep.NEEDS_PAIRING, pairingLost = true, pairingKept = true)
         show { AppScaffold(lost, viewModel(lost)) }
-        compose.onNodeWithText("Wireless debugging no longer lets JemRec in", substring = true).assertIsDisplayed()
-        compose.onAllNodesWithText("Keep JemRec paired is on", substring = true).assertCountEquals(0)
+        compose.onNodeWithText("Wireless debugging no longer lets RecVoIP in", substring = true).assertIsDisplayed()
+        compose.onAllNodesWithText("Keep RecVoIP paired is on", substring = true).assertCountEquals(0)
     }
 }

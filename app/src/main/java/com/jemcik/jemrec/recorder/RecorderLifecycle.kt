@@ -85,7 +85,7 @@ object RecorderLifecycle {
             // RecorderHealth hears that JemRec stands down (standDown).
             val admitted = admitLocked(context, Trigger.REVIVE)
             if (admitted !is Admit.Go) {
-                ReviveLog.note(context, "revive: debugging is off with JemRec; nothing to do until it is on")
+                ReviveLog.note(context, "revive: debugging is off with RecVoIP; nothing to do until it is on")
                 return@withLock null
             }
             // With JemRec on, any record is an On cut short - the switch saved,
@@ -94,7 +94,7 @@ object RecorderLifecycle {
             // otherwise stay hidden, and a Wireless debugging the user had on
             // stay off, with JemRec on.
             if (admitted.putBack) {
-                ReviveLog.note(context, "revive: JemRec is on with debugging still recorded off; putting it back")
+                ReviveLog.note(context, "revive: RecVoIP is on with debugging still recorded off; putting it back")
                 DebugSwitchesOff.switchBackOn(context)
             }
             AdbTransport.forgetLastConnect()

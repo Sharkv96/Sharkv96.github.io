@@ -521,7 +521,7 @@ object Revive {
 
     /** Why Wireless debugging is not switched off now (wirelessOffHeld). */
     internal enum class OffHeld(val why: String) {
-        NOT_JEMRECS("not JemRec's"),
+        NOT_JEMRECS("not RecVoIP's"),
         KEEPS_ADBD("on this phone it keeps adbd up"),
         LOST_THIS_REVIVE("the recorder went after an off in this revive; asked at the next look"),
         IN_CALL("a call is up; asked at the next look"),

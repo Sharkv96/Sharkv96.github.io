@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.ui
 
 import android.content.IntentSender
@@ -173,6 +174,8 @@ data class UiState(
     val usingDefaultFolder: Boolean = true,
     /** True when every call is recorded without asking. */
     val automatic: Boolean = true,
+    /** RecVoIP: whether regular (cellular) calls are recorded too. */
+    val regularCalls: Boolean = false,
     /** Ask first's button over calls, switched on (CallButton.enabled). */
     val callButton: Boolean = false,
     /** Android lets JemRec display over other apps, as the last reading found
@@ -377,3 +380,12 @@ data class UiState(
     val waveform: List<Float>? = null,
     val log: String = "",
 )
+
+/** RecVoIP: the home tabs offered. The Calls tab is the phone's call log, which
+ *  has no messenger calls in it: with regular calls off it is left out. */
+internal val UiState.homeTabs: List<HomeTab>
+    get() = if (regularCalls) HomeTab.entries else listOf(HomeTab.RECORDINGS)
+
+/** RecVoIP: the home tab shown - Recordings while the Calls tab is left out. */
+internal val UiState.shownTab: HomeTab
+    get() = if (homeTab in homeTabs) homeTab else HomeTab.RECORDINGS

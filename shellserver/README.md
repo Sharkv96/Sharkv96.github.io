@@ -36,7 +36,7 @@ F-Droid's rebuild must make the same bytes.
 ```
 adb push jemrec-capture.jar /data/local/tmp/jemrec-capture.jar
 adb shell 'nohup sh -c "CLASSPATH=/data/local/tmp/jemrec-capture.jar \
-    exec app_process / com.jemcik.jemrec.shell.Main" \
+    exec app_process / com.recvoip.shell.Main" \
     > /data/local/tmp/jemrec-capture.out 2>&1 &'
 ```
 

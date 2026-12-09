@@ -208,6 +208,8 @@ object DaemonClient {
     const val MODE_AUTOMATIC = 1
     const val MODE_ON_DEMAND = 2
     const val MODE_MESSENGERS = 3
+    /** RecVoIP: messenger calls only, each asked about first. */
+    const val MODE_MESSENGERS_ASK = 4
 
     /**
      * What a daemon answers a ping with: the protocol version it speaks and,
@@ -949,7 +951,9 @@ object DaemonClient {
     internal fun currentMode(context: Context): Int {
         val coverage = CoverageHistory.current(context)
         if (coverage == CoverageHistory.State.OFF) return MODE_OFF
-        if (!RecordingMode.regularCalls(context)) return MODE_MESSENGERS
+        if (!RecordingMode.regularCalls(context)) {
+            return if (coverage == CoverageHistory.State.ASK_FIRST) MODE_MESSENGERS_ASK else MODE_MESSENGERS
+        }
         return when (coverage) {
             CoverageHistory.State.OFF -> MODE_OFF
             CoverageHistory.State.AUTOMATIC -> MODE_AUTOMATIC

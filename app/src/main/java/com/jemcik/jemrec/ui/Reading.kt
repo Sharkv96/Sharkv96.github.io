@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.ui
 
 import android.app.Application
@@ -89,6 +90,7 @@ internal fun asSaved(app: Application, state: UiState): UiState = state.copy(
     keepPairedWaiting = KeepPaired.waiting(app),
     keepPairedRefused = KeepPaired.refused(app),
     automatic = RecordingMode.of(app) == RecordingMode.AUTOMATIC,
+    regularCalls = RecordingMode.regularCalls(app),
     callButton = CallButton.enabled(app),
     afterCallNotice = AfterCall.enabled(app),
     playThrough = PlayThroughSetting.of(app),
@@ -263,7 +265,7 @@ internal class Reading(
         // it froze the dialer's touches with it. An unresponsive phone right
         // after a call is about the worst thing this app could do.
         val reading = withContext(Dispatchers.IO) {
-            val callsTab = state.value.homeTab == HomeTab.CALLS
+            val callsTab = state.value.shownTab == HomeTab.CALLS
             // The recorder's list and the ledger before the recordings: a
             // save inside this reading then reads as not saved yet or saved,
             // never as deleted (CallHistory.Before).

@@ -151,7 +151,7 @@ class BatteryHealthTest {
         assertEquals("every call is saved only when you open it", cost(false, true))
         assertEquals("some calls are saved only when you open it", cost(false, false))
         for (askFirst in listOf(true, false)) for (off in listOf(true, false)) {
-            assertTrue(BatteryHealth.words(askFirst, off).contains("may stay stopped until you open JemRec"))
+            assertTrue(BatteryHealth.words(askFirst, off).contains("may stay stopped until you open RecVoIP"))
         }
     }
 

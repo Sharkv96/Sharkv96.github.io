@@ -187,7 +187,7 @@ class PairingService : Service() {
                 stopSelf()
             } else {
                 finishWith(
-                    "Paired, but the recorder did not start. Reopen JemRec - it will " +
+                    "Paired, but the recorder did not start. Reopen RecVoIP - it will " +
                         "finish on its own.",
                     withReply = false,
                 )
@@ -418,10 +418,10 @@ internal fun timedOut(stage: PairingService.Stage): String = when (stage) {
     PairingService.Stage.PAIRING ->
         "Pairing did not finish in time. Reopen the dialog for a fresh code and try again."
     PairingService.Stage.CONNECTING ->
-        "Paired! I could not connect in time. Reopen JemRec to finish - it " +
+        "Paired! I could not connect in time. Reopen RecVoIP to finish - it " +
             "will say which switch to turn on. No need to pair again."
     PairingService.Stage.FINISHING ->
-        "Paired, but setup did not finish in time. Reopen JemRec - it will finish " +
+        "Paired, but setup did not finish in time. Reopen RecVoIP - it will finish " +
             "on its own. No need to pair again."
 }
 

@@ -93,7 +93,7 @@ fun SetupScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Modifier
             style = MaterialTheme.typography.titleLarge,
         )
         Text(
-            if (askingAfterSetup) "JemRec now asks this once of everyone."
+            if (askingAfterSetup) "RecVoIP now asks this once of everyone."
             else "A few short steps, all on this phone.",
             style = MaterialTheme.typography.bodyMedium,
         )
@@ -225,7 +225,7 @@ private fun PermissionsCard(state: UiState, permissionLauncher: PermissionReques
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                "They let JemRec show you when a call is being recorded, " +
+                "They let RecVoIP show you when a call is being recorded, " +
                     "and find recordings it made before. " +
                     "It never uses your microphone.",
                 style = MaterialTheme.typography.bodySmall,
@@ -251,26 +251,26 @@ private fun DebuggingChoiceCard(state: UiState, vm: MainViewModel) {
             Text("USB debugging stays on",
                 style = MaterialTheme.typography.titleMedium)
             Text(
-                "JemRec records through Android's debugging tools, so USB " +
+                "RecVoIP records through Android's debugging tools, so USB " +
                     "debugging stays on for as long as it is installed. If it " +
-                    "is turned off, JemRec turns it back on. Wireless debugging " +
-                    "is on only for the few seconds JemRec takes to start its " +
-                    "recorder; if you switch it on yourself, JemRec leaves it on.",
+                    "is turned off, RecVoIP turns it back on. Wireless debugging " +
+                    "is on only for the few seconds RecVoIP takes to start its " +
+                    "recorder; if you switch it on yourself, RecVoIP leaves it on.",
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
                 "While USB debugging is on, a computer you have allowed before " +
                     "can connect over a cable; while Wireless debugging is on, a " +
                     "computer paired with this phone can connect on the same " +
-                    "Wi-Fi. To switch debugging off for good, uninstall JemRec first.",
+                    "Wi-Fi. To switch debugging off for good, uninstall RecVoIP first.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             HorizontalDivider()
             Text(
-                "Android shows a notification each time JemRec connects to " +
+                "Android shows a notification each time RecVoIP connects to " +
                     "start its recorder, and while a computer's cable is in. " +
-                    "Should JemRec hide it?",
+                    "Should RecVoIP hide it?",
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
@@ -301,11 +301,11 @@ private fun KeepPairedCard(state: UiState, vm: MainViewModel) {
             Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Keep JemRec paired", style = MaterialTheme.typography.titleMedium)
+            Text("Keep RecVoIP paired", style = MaterialTheme.typography.titleMedium)
             // What happens without it, in the user's terms: not "the key
             // expires" but a pairing to do again, and when.
             Text(
-                "Android forgets JemRec's pairing ${pairingDays(state.pairingDays)} after it is " +
+                "Android forgets RecVoIP's pairing ${pairingDays(state.pairingDays)} after it is " +
                     "made. Calls are still recorded, but the next time the recorder has to " +
                     "start again - after the phone restarts, say - you would have to pair again.",
                 style = MaterialTheme.typography.bodyMedium,
@@ -315,7 +315,7 @@ private fun KeepPairedCard(state: UiState, vm: MainViewModel) {
             // else it keeps: a computer's approval is not JemRec's to extend
             // without saying so.
             Text(
-                "JemRec can turn Android's pairing timeout off - Disable adb " +
+                "RecVoIP can turn Android's pairing timeout off - Disable adb " +
                     "authorization timeout, in Developer options on phones that show " +
                     "it - so no pairing is forgotten, nor a computer you allowed for " +
                     "USB debugging. You can change this later in Settings.",
@@ -346,7 +346,7 @@ private fun BackgroundCard(state: UiState, vm: MainViewModel) {
             Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Let JemRec keep running",
+            Text("Let RecVoIP keep running",
                 style = MaterialTheme.typography.titleMedium)
             // What it is, before where to tap: the worry is "will this
             // drain my battery or do something odd", and the answer is
@@ -354,7 +354,7 @@ private fun BackgroundCard(state: UiState, vm: MainViewModel) {
             // to sleep, which is what a call recorder has to do.
             Text(
                 "This phone can stop apps in the background to save power. " +
-                    "If it stops JemRec, a call can go unrecorded until you " +
+                    "If it stops RecVoIP, a call can go unrecorded until you " +
                     "open the app again.",
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -363,10 +363,10 @@ private fun BackgroundCard(state: UiState, vm: MainViewModel) {
             Steps(
                 "Tap $launch below.",
                 instruction,
-                "Come back to JemRec - it moves on by itself.",
+                "Come back to RecVoIP - it moves on by itself.",
             )
             Text(
-                "JemRec cannot check this setting, so it only asks once. " +
+                "RecVoIP cannot check this setting, so it only asks once. " +
                     "You can change it later from Settings.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -435,7 +435,7 @@ private fun DeveloperOptionsCard(state: UiState, vm: MainViewModel) {
                 // back from Settings is itself what advances this - the old
                 // "I have done it" only re-ran that same check, and sat
                 // greyed while it ran.
-                "Come back to JemRec - it notices on its own.",
+                "Come back to RecVoIP - it notices on its own.",
             )
             Text(
                 "A message saying you are now a developer means it worked.",
@@ -456,7 +456,7 @@ private fun DeveloperOptionsCard(state: UiState, vm: MainViewModel) {
             // and that is where they find out.
             if (state.developerOptionsHidden) {
                 Text(
-                    "This phone does not tell JemRec whether Developer " +
+                    "This phone does not tell RecVoIP whether Developer " +
                         "options are on. If they are, carry on.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -492,9 +492,9 @@ private fun PairingCard(state: UiState, vm: MainViewModel) {
                 // switch that stops it (KeepPaired).
                 val why = if (state.pairingKept) "" else
                     " Android deletes it ${pairingDays(state.pairingDays)} after it is made, " +
-                        "unless Keep JemRec paired is on in Settings."
+                        "unless Keep RecVoIP paired is on in Settings."
                 Text(
-                    "Wireless debugging no longer lets JemRec in, as happens once its " +
+                    "Wireless debugging no longer lets RecVoIP in, as happens once its " +
                         "pairing is deleted.$why Pair again to record calls; your " +
                         "recordings and settings stay as they are.",
                     style = MaterialTheme.typography.bodyMedium,
@@ -507,7 +507,7 @@ private fun PairingCard(state: UiState, vm: MainViewModel) {
             Text(
                 "Android shows the pairing code in a small window that " +
                     "closes if you leave Settings, so you type it into the " +
-                    "JemRec notification instead.",
+                    "RecVoIP notification instead.",
                 style = MaterialTheme.typography.bodyMedium,
             )
             if (!state.wirelessDebuggingOn) {
@@ -521,7 +521,7 @@ private fun PairingCard(state: UiState, vm: MainViewModel) {
             // #61 and #64, a OnePlus each (ShellGrant).
             if (state.systemOptimizationSwitch) {
                 Text(
-                    "This phone will not let JemRec finish setting up until one more " +
+                    "This phone will not let RecVoIP finish setting up until one more " +
                         "switch is on, in Developer options too: ${ShellGrant.SWITCH}. " +
                         "Leave it that way afterwards.",
                     style = MaterialTheme.typography.bodyMedium,
@@ -536,7 +536,7 @@ private fun PairingCard(state: UiState, vm: MainViewModel) {
             // say "swipe down".
             if (state.pairingNotificationsBlocked) {
                 Text(
-                    "JemRec's notifications are turned off, so the code box " +
+                    "RecVoIP's notifications are turned off, so the code box " +
                         "cannot appear. Turn them on first.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
@@ -568,7 +568,7 @@ private fun PairingCard(state: UiState, vm: MainViewModel) {
                     }
                     add(
                         "Swipe down from the top of the screen, tap Enter code " +
-                            "on the JemRec notification, type the six digits and send."
+                            "on the RecVoIP notification, type the six digits and send."
                     )
                     add(
                         "The notification says what happens next. If a switch " +
@@ -585,10 +585,10 @@ private fun PairingCard(state: UiState, vm: MainViewModel) {
                     " You only do this once; the phone remembers it after restarts."
                 state.pairingLost -> ""
                 else -> " The phone remembers it after restarts, for ${pairingDays(state.pairingDays)} - " +
-                    "unless Keep JemRec paired is on in Settings."
+                    "unless Keep RecVoIP paired is on in Settings."
             }
             Text(
-                "The JemRec notification is already waiting for you - if it " +
+                "The RecVoIP notification is already waiting for you - if it " +
                     "slides away, swipe down again.$lasts",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -628,7 +628,7 @@ private fun ConnectionCard(state: UiState, vm: MainViewModel) {
             val bothOn = state.usbDebugging != GlobalSettings.Reading.OFF && state.wirelessDebuggingOn
             if (!(bothOn && state.connectOutcome == AdbTransport.ConnectOutcome.REFUSED)) {
                 Text(
-                    "Already paired - JemRec only needs to reach this phone " +
+                    "Already paired - RecVoIP only needs to reach this phone " +
                         "once. You will not pair again.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -641,7 +641,7 @@ private fun ConnectionCard(state: UiState, vm: MainViewModel) {
                         state.usbDebugging, state.wirelessDebuggingOn,
                         mayLookOn = true,
                     ),
-                    "Stay on that screen a few seconds so JemRec connects, " +
+                    "Stay on that screen a few seconds so RecVoIP connects, " +
                         "then come back here.",
                 )
                 // Start connecting in the BACKGROUND, then open Settings -
@@ -667,7 +667,7 @@ private fun ConnectionCard(state: UiState, vm: MainViewModel) {
                 when (state.connectOutcome) {
                     AdbTransport.ConnectOutcome.REFUSED -> {
                         Text(
-                            "Wireless debugging answers, but turns JemRec away, as it " +
+                            "Wireless debugging answers, but turns RecVoIP away, as it " +
                                 "does once a pairing is deleted. Pair again; nothing " +
                                 "else is lost.",
                             style = MaterialTheme.typography.bodyMedium,
@@ -689,14 +689,14 @@ private fun ConnectionCard(state: UiState, vm: MainViewModel) {
                                 (
                                     if (state.connectOutcome == AdbTransport.ConnectOutcome.UNPROVED) {
                                         ", and something answers for Wireless debugging, but " +
-                                            "JemRec could not confirm it is this phone's own."
+                                            "RecVoIP could not confirm it is this phone's own."
                                     } else {
                                         ", but nothing on this phone answers for Wireless debugging."
                                     }
                                     ) +
                                 " In Settings, turn Wireless debugging off and " +
                                 "on again" + (if (usbHidden) ", and check that USB debugging is on" else "") +
-                                " - JemRec connects while you are there - then come back.",
+                                " - RecVoIP connects while you are there - then come back.",
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         FlowRow(
@@ -720,11 +720,11 @@ private fun ConnectionCard(state: UiState, vm: MainViewModel) {
                         // than taking a single shot.
                         Text(
                             if (usbHidden) {
-                                "Wireless debugging is on, but JemRec could not reach " +
+                                "Wireless debugging is on, but RecVoIP could not reach " +
                                     "this phone just now. Check that USB debugging is on " +
                                     "too, then tap Try again."
                             } else {
-                                "Both switches are on, but JemRec could not reach this " +
+                                "Both switches are on, but RecVoIP could not reach this " +
                                     "phone just now. Tap Try again."
                             },
                             style = MaterialTheme.typography.bodyMedium,
@@ -780,7 +780,7 @@ private fun FinishingCard(state: UiState, vm: MainViewModel) {
             }
             if (failed == null) {
                 Text(
-                    "Paired. JemRec is starting the recorder now. This takes a " +
+                    "Paired. RecVoIP is starting the recorder now. This takes a " +
                         "few seconds, and there is nothing left for you to do.",
                     style = MaterialTheme.typography.bodyMedium,
                 )

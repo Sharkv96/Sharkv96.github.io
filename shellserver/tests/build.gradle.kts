@@ -91,7 +91,7 @@ dependencies {
 // F-Droid's reproducible build compares - cannot change. Run it with
 // ./gradlew :daemon-tests:errorProne; CI does on every build.
 //
-// NullAway rides along: in com.jemcik.jemrec.shell, what may be null is
+// NullAway rides along: in com.recvoip.shell, what may be null is
 // marked with the daemon's own @Nullable (../src/.../Nullable.java), and a
 // marked value used before it is checked fails the run, as does null given
 // where nothing is marked. When it went in (2026-10-25) it reported 88
@@ -165,7 +165,7 @@ tasks.register<JavaCompile>("errorProne") {
         // indexing over toCharArray.
         "-Werror",
         "-Xplugin:ErrorProne" +
-            " -Xep:NullAway:ERROR -XepOpt:NullAway:AnnotatedPackages=com.jemcik.jemrec.shell" +
+            " -Xep:NullAway:ERROR -XepOpt:NullAway:AnnotatedPackages=com.recvoip.shell" +
             " -Xep:StatementSwitchToExpressionSwitch:OFF" +
             " -Xep:PatternMatchingInstanceof:OFF" +
             " -Xep:JavaUtilDate:OFF" +
@@ -210,8 +210,8 @@ tasks.register<JavaExec>("pitest") {
     doFirst {
         args(
             "--reportDir", reports.get().asFile.path,
-            "--targetClasses", "com.jemcik.jemrec.shell.*",
-            "--targetTests", "com.jemcik.jemrec.shell.*",
+            "--targetClasses", "com.recvoip.shell.*",
+            "--targetTests", "com.recvoip.shell.*",
             "--sourceDirs", file("../src").path,
             "--mutableCodePaths", main.output.classesDirs.files.joinToString(","),
             "--classPath", test.runtimeClasspath.files.joinToString(","),

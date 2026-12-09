@@ -1025,7 +1025,7 @@ class AnswerController(
             AnswerDiagnostics.rawStageOne(app), AnswerDiagnostics.results(app), AnsweringMachine.route(app),
             appVersion(app), AnswerDiagnostics.mixerTypes(app), AnswerDiagnostics.messagesResults(app),
         )
-        reportToClipboard(app, "JemRec answering machine report", text)
+        reportToClipboard(app, "RecVoIP answering machine report", text)
     }
 
     internal companion object {

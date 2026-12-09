@@ -60,7 +60,7 @@ internal class LoopbackProbe(
     ) {
         /** For a log line and the setup report: ports only, nothing personal. */
         fun summary(): String = when {
-            blocked -> "loopback dropped for JemRec (a closed port timed out), no probe"
+            blocked -> "loopback dropped for RecVoIP (a closed port timed out), no probe"
             port != null -> "found by the probe on $port after $asked ports in $ms ms"
             cancelled -> "probe stopped by its caller after $asked ports"
             outOfTime -> "probe stopped at ${ms} ms after $asked ports, adbd not among them"

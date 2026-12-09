@@ -21,7 +21,7 @@ internal fun TurnOffAwayFromWifiDialog(onTurnOff: () -> Unit, onCancel: () -> Un
         title = { Text("Turn off away from Wi-Fi?") },
         text = {
             Text(
-                "JemRec can only turn back on over Wi-Fi. Until you join one, calls aren't " +
+                "RecVoIP can only turn back on over Wi-Fi. Until you join one, calls aren't " +
                     "recorded and the answering machine is off.",
             )
         },

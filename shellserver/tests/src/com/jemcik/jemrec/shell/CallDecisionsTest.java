@@ -1,8 +1,9 @@
-package com.jemcik.jemrec.shell;
+// Modified for RecVoIP from JemRec 1.16.1.
+package com.recvoip.shell;
 
-import static com.jemcik.jemrec.shell.CallDecisions.MODE_AUTOMATIC;
-import static com.jemcik.jemrec.shell.CallDecisions.MODE_OFF;
-import static com.jemcik.jemrec.shell.CallDecisions.MODE_ON_DEMAND;
+import static com.recvoip.shell.CallDecisions.MODE_AUTOMATIC;
+import static com.recvoip.shell.CallDecisions.MODE_OFF;
+import static com.recvoip.shell.CallDecisions.MODE_ON_DEMAND;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -199,12 +200,12 @@ public class CallDecisionsTest {
 
     @Test
     public void anEndWithNothingRecordedTellsTheAppUnlessRecordingIsOff() {
-        assertTrue(CallDecisions.endWakes(false, MODE_ON_DEMAND));
-        assertTrue(CallDecisions.endWakes(false, MODE_AUTOMATIC));
-        assertFalse(CallDecisions.endWakes(false, MODE_OFF));
+        assertTrue(CallDecisions.endWakes(false, MODE_ON_DEMAND, false));
+        assertTrue(CallDecisions.endWakes(false, MODE_AUTOMATIC, false));
+        assertFalse(CallDecisions.endWakes(false, MODE_OFF, false));
         // A recording's own end wakes the app with its name (stopRecording).
-        assertFalse(CallDecisions.endWakes(true, MODE_ON_DEMAND));
-        assertFalse(CallDecisions.endWakes(true, MODE_AUTOMATIC));
+        assertFalse(CallDecisions.endWakes(true, MODE_ON_DEMAND, false));
+        assertFalse(CallDecisions.endWakes(true, MODE_AUTOMATIC, false));
     }
 
     @Test
@@ -239,7 +240,9 @@ public class CallDecisionsTest {
         assertTrue(CallDecisions.isMode(MODE_ON_DEMAND));
         // Never guessed: 'E' keeps the mode in force, the environment means off.
         assertFalse(CallDecisions.isMode(-1));
-        assertFalse(CallDecisions.isMode(3));
+        assertTrue(CallDecisions.isMode(CallDecisions.MODE_MESSENGERS));
+        assertTrue(CallDecisions.isMode(CallDecisions.MODE_MESSENGERS_ASK));
+        assertFalse(CallDecisions.isMode(5));
         assertFalse(CallDecisions.isMode(255));
     }
 
@@ -483,5 +486,38 @@ public class CallDecisionsTest {
         assertFalse(CallDecisions.offWaitsForMute(true, 10));
         assertFalse(CallDecisions.offWaitsForMute(true, 11));
         assertEquals(10, CallDecisions.OFF_MUTE_LOOKS);
+    }
+
+    // RecVoIP: messengers-only mode.
+    @Test
+    public void recvoipMessengersOnly() {
+        int m = CallDecisions.MODE_MESSENGERS;
+        assertFalse(CallDecisions.regularCallsAllowed(m));
+        assertFalse(CallDecisions.regularCallsAllowed(MODE_OFF));
+        assertTrue(CallDecisions.regularCallsAllowed(MODE_AUTOMATIC));
+        assertTrue(CallDecisions.regularCallsAllowed(MODE_ON_DEMAND));
+        assertEquals(MODE_AUTOMATIC, CallDecisions.effectiveMode(m, true));
+        // A messenger call follows Ask first, as in JemRec.
+        assertEquals(MODE_ON_DEMAND, CallDecisions.effectiveMode(MODE_ON_DEMAND, true));
+        assertEquals(MODE_ON_DEMAND, CallDecisions.effectiveMode(MODE_ON_DEMAND, false));
+        assertEquals(MODE_OFF, CallDecisions.effectiveMode(MODE_OFF, true));
+        assertEquals(CallDecisions.ByMode.RECORD, CallDecisions.byMode(CallDecisions.effectiveMode(m, true), false));
+        assertTrue(CallDecisions.endWakes(false, m, true));
+        assertFalse(CallDecisions.endWakes(false, m, false));
+        assertFalse(CallDecisions.endWakes(true, m, true));
+    }
+
+    // RecVoIP: messengers-only, asking first.
+    @Test
+    public void recvoipMessengersOnlyAskingFirst() {
+        int m = CallDecisions.MODE_MESSENGERS_ASK;
+        assertFalse(CallDecisions.regularCallsAllowed(m));
+        assertEquals(MODE_ON_DEMAND, CallDecisions.effectiveMode(m, true));
+        assertEquals(CallDecisions.ByMode.ASK, CallDecisions.byMode(CallDecisions.effectiveMode(m, true), false));
+        assertEquals(CallDecisions.ByMode.RECORDING_ALREADY,
+                CallDecisions.byMode(CallDecisions.effectiveMode(m, true), true));
+        assertTrue(CallDecisions.endWakes(false, m, true));
+        assertFalse(CallDecisions.endWakes(false, m, false));
+        assertTrue(CallDecisions.startOnDemand(true, m));
     }
 }

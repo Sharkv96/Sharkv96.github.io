@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.ui
 
 import androidx.compose.foundation.background
@@ -224,9 +225,9 @@ internal fun MultitrackMark(mark: HeaderMark, c: MultitrackColors) {
  *  the record red; RECORDINGS with the number of them after it. */
 @Composable
 private fun MultiTabs(state: UiState, c: MultitrackColors, modifier: Modifier = Modifier, onSelect: (HomeTab) -> Unit) {
-    val selected = state.homeTab
+    val selected = state.shownTab
     Row(modifier.fillMaxWidth().selectableGroup()) {
-        for (tab in HomeTab.entries) {
+        for (tab in state.homeTabs) {
             val on = tab == selected
             Box(
                 Modifier

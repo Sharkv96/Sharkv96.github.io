@@ -1,4 +1,5 @@
-package com.jemcik.jemrec.shell;
+// Modified for RecVoIP from JemRec 1.16.1.
+package com.recvoip.shell;
 
 import com.genymobile.scrcpy.AsyncProcessor;
 import com.genymobile.scrcpy.FakeContext;
@@ -196,7 +197,20 @@ final class Commands {
         if (command == Wire.COMMAND_SET_ENABLED) {
             int value = client.getInputStream().read();
             if (CallDecisions.isMode(value)) {
+                boolean policyChanged = CallDecisions.regularCallsAllowed(Calls.recordingMode)
+                        != CallDecisions.regularCallsAllowed(value);
                 Calls.recordingMode = value;
+                AnswerMachine machine = Answering.answerMachine;
+                if (policyChanged && machine != null) {
+                    // RecVoIP: the answering machine follows whether phone
+                    // calls may be recorded at all.
+                    Answering.onMain(() -> {
+                        AnswerSettings settings = Answering.answerSettings;
+                        machine.configure(settings.on && CallDecisions.regularCallsAllowed(Calls.recordingMode),
+                                settings.maxMessageSeconds * 1000L);
+                        return null;
+                    });
+                }
                 Ln.i("session: recording mode = " + Calls.recordingMode);
             } else {
                 // Not a mode. Keep the one in force rather than guess - and
@@ -429,7 +443,8 @@ final class Commands {
                 if (made != null && main != null) {
                     main.post(() -> {
                         AnswerSettings now = Answering.answerSettings;
-                        made.configure(now.on, now.maxMessageSeconds * 1000L);
+                        made.configure(now.on && CallDecisions.regularCallsAllowed(Calls.recordingMode),
+                                now.maxMessageSeconds * 1000L);
                     });
                 }
             } else {
@@ -438,7 +453,8 @@ final class Commands {
                 // "answer=", changed while the machine stayed as it was.
                 Answering.onMain(() -> {
                     Answering.answerSettings = settings;
-                    machine.configure(settings.on, settings.maxMessageSeconds * 1000L);
+                    machine.configure(settings.on && CallDecisions.regularCallsAllowed(Calls.recordingMode),
+                            settings.maxMessageSeconds * 1000L);
                     return null;
                 });
             }
@@ -455,7 +471,7 @@ final class Commands {
             // wall-clock step between the ring and now cannot move it.
             final long rang = in.readLong();
             AnswerMachine machine = Answering.answerMachine;
-            if (machine == null) {
+            if (machine == null || !CallDecisions.regularCallsAllowed(Calls.recordingMode)) {
                 reply(client, Wire.go(null));
                 return;
             }

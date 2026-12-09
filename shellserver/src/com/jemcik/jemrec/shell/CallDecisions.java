@@ -1,4 +1,5 @@
-package com.jemcik.jemrec.shell;
+// Modified for RecVoIP from JemRec 1.16.1.
+package com.recvoip.shell;
 
 /**
  * What the recorder decides about a call, in plain Java: whether a call
@@ -35,10 +36,30 @@ final class CallDecisions {
     static final int MODE_OFF = 0;
     static final int MODE_AUTOMATIC = 1;
     static final int MODE_ON_DEMAND = 2;
+    /** RecVoIP: messenger calls only; phone calls are not recorded at all,
+     *  and the answering machine stands down. */
+    static final int MODE_MESSENGERS = 3;
+    /** RecVoIP: messenger calls only, each one asked about first (Ask first);
+     *  phone calls are not recorded at all, as in MODE_MESSENGERS. */
+    static final int MODE_MESSENGERS_ASK = 4;
+
+    /** RecVoIP: whether phone (cellular) calls may be recorded or answered. */
+    static boolean regularCallsAllowed(int mode) {
+        return mode == MODE_AUTOMATIC || mode == MODE_ON_DEMAND;
+    }
+
+    /** RecVoIP: the mode a call is decided by. The messengers-only modes
+     *  record like automatic, or ask like on-demand; a messenger call follows
+     *  Ask first as in JemRec. */
+    static int effectiveMode(int mode, boolean messenger) {
+        if (mode == MODE_MESSENGERS) return MODE_AUTOMATIC;
+        if (mode == MODE_MESSENGERS_ASK) return MODE_ON_DEMAND;
+        return mode;
+    }
 
     /** A mode this recorder knows; anything else is not taken. */
     static boolean isMode(int value) {
-        return value >= MODE_OFF && value <= MODE_ON_DEMAND;
+        return value >= MODE_OFF && value <= MODE_MESSENGERS_ASK;
     }
 
     /** A skip is for the call starting now, not for one an hour later. */
@@ -460,8 +481,8 @@ final class CallDecisions {
 
     /** At a call's end with nothing recorded, the app is told - to take its
      *  prompt down - unless recording is switched off. */
-    static boolean endWakes(boolean recorded, int mode) {
-        return !recorded && mode != MODE_OFF;
+    static boolean endWakes(boolean recorded, int mode, boolean messenger) {
+        return !recorded && mode != MODE_OFF && (messenger || regularCallsAllowed(mode));
     }
 
     /**

@@ -125,9 +125,9 @@ class RecorderTile : TileService() {
             else -> "Off"
         }
         tile.contentDescription = when {
-            on -> "JemRec, recording calls"
-            debuggingOff -> "JemRec, off, with debugging off"
-            else -> "JemRec, off"
+            on -> "RecVoIP, recording calls"
+            debuggingOff -> "RecVoIP, off, with debugging off"
+            else -> "RecVoIP, off"
         }
         tile.updateTile()
     }

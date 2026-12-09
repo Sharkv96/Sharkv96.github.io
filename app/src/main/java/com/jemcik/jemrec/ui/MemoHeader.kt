@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.ui
 
 import androidx.compose.foundation.background
@@ -208,7 +209,7 @@ private fun MemoMarks(c: MemoColors, marks: Marks, modifier: Modifier = Modifier
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     MemoMark(mark, c)
-                    MemoSmall(if (marks.automatic) "Every call" else "Asks each call", c.idle)
+                    MemoSmall(modeWords(marks), c.idle)
                 }
                 mark.lit -> MemoMark(
                     mark,
@@ -303,8 +304,8 @@ private fun MemoTabs(state: UiState, c: MemoColors, onSelect: (HomeTab) -> Unit)
             .padding(4.dp)
             .selectableGroup(),
     ) {
-        for (tab in HomeTab.entries) {
-            val on = tab == state.homeTab
+        for (tab in state.homeTabs) {
+            val on = tab == state.shownTab
             Row(
                 Modifier
                     .weight(1f)
@@ -341,4 +342,13 @@ private fun MemoTabs(state: UiState, c: MemoColors, onSelect: (HomeTab) -> Unit)
             }
         }
     }
+}
+
+/** RecVoIP: the mode in a few words. With regular calls off it is about
+ *  messenger calls, and says so. */
+internal fun modeWords(marks: Marks): String = when {
+    !marks.regularCalls && marks.automatic -> "Messengers"
+    !marks.regularCalls -> "Messengers, ask first"
+    marks.automatic -> "Every call"
+    else -> "Asks each call"
 }

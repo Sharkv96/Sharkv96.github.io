@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.ui
 
 import android.app.Application
@@ -223,7 +224,7 @@ class MainViewModel @JvmOverloads constructor(
         val app = getApplication<Application>()
         actions.run(Action.COPY_REPORT) {
             val text = LastCallReport.text(app, appVersion(app), CaptureDaemon.callReport(app))
-            reportToClipboard(app, "JemRec call report", text)
+            reportToClipboard(app, "RecVoIP call report", text)
         }
     }
 
@@ -231,7 +232,7 @@ class MainViewModel @JvmOverloads constructor(
      *  from memory and the screen's state: nothing to wait for. */
     fun copySetupReport() {
         val app = getApplication<Application>()
-        reportToClipboard(app, "JemRec setup report", SetupReport.text(app, appVersion(app), _state.value))
+        reportToClipboard(app, "RecVoIP setup report", SetupReport.text(app, appVersion(app), _state.value))
     }
 
     /** Diagnostics scrolled to the self-test's result; not again on returning. */
@@ -525,6 +526,8 @@ class MainViewModel @JvmOverloads constructor(
 
     fun setAutomatic(automatic: Boolean) = settings.setAutomatic(automatic)
 
+    fun setRegularCalls(enabled: Boolean) = settings.setRegularCalls(enabled)
+
     fun setCallButton(on: Boolean) = settings.setCallButton(on)
 
     fun setAfterCallNotice(on: Boolean) = settings.setAfterCallNotice(on)
@@ -565,6 +568,8 @@ class MainViewModel @JvmOverloads constructor(
             ?: FileNames.honorFolderUri.takeIf { state.value.fileNames == FileNames.Format.HONOR }
 
     fun onFolderChosen(uri: Uri) = settings.onFolderChosen(uri)
+
+    fun onSetupFolderChosen(uri: Uri) = settings.onSetupFolderChosen(uri) { recorder.refreshSetup() }
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     fun onTileAddAnswer(result: Int) = settings.onTileAddAnswer(result)

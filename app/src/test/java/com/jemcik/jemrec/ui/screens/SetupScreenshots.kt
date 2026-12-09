@@ -49,7 +49,7 @@ class SetupScreenshots : ScreenTest() {
             backgroundInstruction = honor.instruction,
         )
         show(fontScale) { AppScaffold(state, viewModel(state)) }
-        compose.onNodeWithText("Let JemRec keep running").assertIsDisplayed()
+        compose.onNodeWithText("Let RecVoIP keep running").assertIsDisplayed()
         // At twice the text size the card runs past the screen's foot, so
         // the buttons are scrolled to - and the picture then shows them.
         compose.onNodeWithText("Not now").performScrollTo().assertIsDisplayed()
@@ -135,7 +135,7 @@ class SetupScreenshots : ScreenTest() {
 
     @Test fun debuggingChoiceStep() {
         step(Fixtures.ready().copy(step = SetupStep.NEEDS_DEBUGGING_CHOICE))
-        compose.onNodeWithText("Set up JemRec").assertIsDisplayed()
+        compose.onNodeWithText("Set up RecVoIP").assertIsDisplayed()
         compose.onNodeWithText("Hide it").performScrollTo().assertIsDisplayed()
         snap("setup-debugging-choice")
     }
@@ -233,7 +233,7 @@ class SetupScreenshots : ScreenTest() {
     /** adbd answered, and turned JemRec's key away: pair again. */
     @Test fun connectionStepWhereThePairingIsTurnedAway() {
         step(Fixtures.ready().copy(step = SetupStep.NEEDS_CONNECTION, connectOutcome = AdbTransport.ConnectOutcome.REFUSED))
-        compose.onNodeWithText("turns JemRec away", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("turns RecVoIP away", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Pair again").assertIsDisplayed()
         snap("setup-connection-refused")
     }

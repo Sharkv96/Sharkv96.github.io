@@ -91,7 +91,7 @@ object SelfTest {
      */
     internal const val HEARD_SLACK_MS = 2_000L
 
-    private const val RESTART = "Restart the phone, then open JemRec on Wi-Fi."
+    private const val RESTART = "Restart the phone, then open RecVoIP on Wi-Fi."
 
     data class Result(val passed: Boolean, val report: String)
 
@@ -277,7 +277,7 @@ object SelfTest {
             // rather than at the next keep-alive tick, up to fifteen minutes on.
             RecorderLifecycle.arm(context, Trigger.SELF_TEST)
             return "this recorder is an older build that can stop noticing calls. " +
-                "JemRec replaces it as soon as the phone is on Wi-Fi."
+                "RecVoIP replaces it as soon as the phone is on Wi-Fi."
         }
         lines += "watching:  since ${at(watch.since)}"
         if (!watch.watching) return "the recorder is not watching for calls. $RESTART"
@@ -304,7 +304,7 @@ object SelfTest {
         // the recorder as it is after, and do not put it right twice.
         val sync = keepSettings(context, watch, lines)
         notTaken(sync, SettingsSync.wanted(context).answeringOn).takeIf { it.isNotEmpty() }?.let { failed ->
-            return "the recorder would not take JemRec's ${failed.joinToString { it.word }}. $RESTART"
+            return "the recorder would not take RecVoIP's ${failed.joinToString { it.word }}. $RESTART"
         }
         val now = if (sync == null || sync.stale.isEmpty()) watch else CaptureDaemon.watch(context) ?: watch
 
@@ -411,7 +411,7 @@ object SelfTest {
         }
         if (VoipCallNotes.enabled(context)) {
             if (!DebugNotificationCleaner.accessGranted(context)) {
-                return "Show who called is on, but JemRec no longer has notification access, so " +
+                return "Show who called is on, but RecVoIP no longer has notification access, so " +
                     "messenger callers will not be named. Turn Show who called off and on again."
             }
             lines += "names:     from the apps' call notifications"
@@ -445,7 +445,7 @@ object SelfTest {
             ) == android.app.AppOpsManager.MODE_ALLOWED
         }.getOrDefault(false)
         if (!inForce) {
-            return "exact call tracking is on, but Android has not allowed it for JemRec. ${trackingFix()}"
+            return "exact call tracking is on, but Android has not allowed it for RecVoIP. ${trackingFix()}"
         }
         lines += "tracking:  on" + if (corrected) " (corrected)" else ""
         return null
@@ -503,6 +503,7 @@ object SelfTest {
     private fun verdict(mode: Int): String = when (mode) {
         CaptureDaemon.MODE_AUTOMATIC -> "a call would be recorded"
         DaemonClient.MODE_MESSENGERS -> "enabled messenger calls would be recorded"
+        DaemonClient.MODE_MESSENGERS_ASK -> "you would be asked to record an enabled messenger call"
         CaptureDaemon.MODE_ON_DEMAND -> "you would be asked to record a call"
         else -> "the recorder works; recording is off"
     }
@@ -511,6 +512,7 @@ object SelfTest {
     private fun modeName(mode: Int): String = when (mode) {
         CaptureDaemon.MODE_AUTOMATIC -> "every call"
         DaemonClient.MODE_MESSENGERS -> "messenger calls only"
+        DaemonClient.MODE_MESSENGERS_ASK -> "messenger calls only, asks first"
         CaptureDaemon.MODE_ON_DEMAND -> "asks first"
         else -> "off"
     }

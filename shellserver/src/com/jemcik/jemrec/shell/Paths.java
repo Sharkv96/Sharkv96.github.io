@@ -1,4 +1,5 @@
-package com.jemcik.jemrec.shell;
+// Modified for RecVoIP from JemRec 1.16.1.
+package com.recvoip.shell;
 
 import com.genymobile.scrcpy.util.Ln;
 
@@ -14,10 +15,10 @@ final class Paths {
     private Paths() {
     }
 
-    static final String JAR_PATH = "/data/local/tmp/jemrec-capture.jar";
-    static final String LOG_PATH = "/data/local/tmp/jemrec-capture.out";
+    static final String JAR_PATH = "/data/local/tmp/recvoip-capture.jar";
+    static final String LOG_PATH = "/data/local/tmp/recvoip-capture.out";
 
-    static final String REC_DIR = "/data/local/tmp";
+    static final String REC_DIR = "/data/local/tmp/recvoip-recordings";
 
     /**
      * A name given in REC_DIR put on the disk: the folder synced. A file's
@@ -60,17 +61,17 @@ final class Paths {
 
     /** Left while this process holds the microphone muted, so a restart in
      *  the middle of a message gives the microphone back. */
-    static final File MUTE_MARKER = new File("/data/local/tmp/jemrec-muted");
+    static final File MUTE_MARKER = new File("/data/local/tmp/recvoip-muted");
 
-    static final File REPORT_FILE = new File(REC_DIR, "jemrec-lastcall.txt");
+    static final File REPORT_FILE = new File(REC_DIR, "recvoip-lastcall.txt");
 
     /** The last call not taken (NotTaken): when, then what was seen. */
-    static final File NOT_TAKEN_FILE = new File(REC_DIR, "jemrec-nottaken.txt");
+    static final File NOT_TAKEN_FILE = new File(REC_DIR, "recvoip-nottaken.txt");
 
     /** Android's pairing timeout as it was before this process turned it
      *  off for the app's Keep JemRec paired (PairingTimeout): what is put
      *  back when the app asks, and when it is uninstalled. */
-    static final File PAIRING_TIMEOUT = new File(REC_DIR, "jemrec-pairing-timeout");
+    static final File PAIRING_TIMEOUT = new File(REC_DIR, "recvoip-pairing-timeout");
 
     /** A rec-file name the app sent is only ever one of ours in REC_DIR. */
     static @Nullable File recFileFor(String name) {

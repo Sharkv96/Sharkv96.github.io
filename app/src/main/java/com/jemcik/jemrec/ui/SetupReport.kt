@@ -46,7 +46,7 @@ internal object SetupReport {
         attempts: List<AdbTransport.Attempt>,
         nowMs: Long,
     ): String = buildString {
-        appendLine("JemRec $appVersion - setup report")
+        appendLine("RecVoIP $appVersion - setup report")
         appendLine(ThisPhone.line(phone, android))
         appendLine("Step: ${step.name}" + if (paired) ", paired" else ", not paired")
         appendLine(
