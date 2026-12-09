@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.ui.screens
 
 import androidx.compose.ui.test.assertIsDisplayed
@@ -143,7 +144,7 @@ class SettingsScreenshots : ScreenTest() {
      *  asks, its yes waiting its turn - stays live: Settings greyed some of
      *  these where home did not (reviews, 2026-11-18). */
     @Test fun whatIsTakenAtOnceStaysLiveWhileBusy() {
-        settings(Fixtures.ready().copy(canReadCallLog = false, canReadContacts = false, busy = true))
+        settings(Fixtures.ready().copy(canReadCallLog = false, regularCalls = true, canReadContacts = false, busy = true))
         compose.onNodeWithText("Allow").assertIsEnabled()
         compose.onNodeWithText("Start fresh").performScrollTo().assertIsEnabled()
     }
@@ -170,7 +171,7 @@ class SettingsScreenshots : ScreenTest() {
     }
 
     @Test fun overviewAsksForTheCallLog() {
-        settings(Fixtures.ready().copy(canReadCallLog = false, canReadContacts = false))
+        settings(Fixtures.ready().copy(canReadCallLog = false, regularCalls = true, canReadContacts = false))
         snap("settings-ask-call-log")
     }
 
@@ -389,7 +390,7 @@ class SettingsScreenshots : ScreenTest() {
             Fixtures.ready().copy(
                 screen = Screen.DIAGNOSTICS,
                 log = "[17:46:08] PASS - a call would be recorded\n\n" +
-                    "recorder:  answering on 127.0.0.1:28472\n" +
+                    "recorder:  answering on 127.0.0.1:28473\n" +
                     "codec:     opus\n" +
                     "mode:      every call\n" +
                     "tracking:  on",

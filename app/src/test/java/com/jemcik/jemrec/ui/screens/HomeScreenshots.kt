@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.ui.screens
 
 import androidx.compose.ui.test.assertIsDisplayed
@@ -226,34 +227,34 @@ class HomeScreenshots : ScreenTest() {
     }
 
     @Test fun calls() {
-        home(Fixtures.ready().copy(homeTab = HomeTab.CALLS))
+        home(Fixtures.ready().copy(homeTab = HomeTab.CALLS, regularCalls = true))
         snap("calls")
     }
 
     @Test fun deckCalls() {
-        home(Fixtures.ready().copy(homeTab = HomeTab.CALLS), look = deck)
+        home(Fixtures.ready().copy(homeTab = HomeTab.CALLS, regularCalls = true), look = deck)
         snap("deck-calls")
     }
 
     @Test fun multitrackCalls() {
-        home(Fixtures.ready().copy(homeTab = HomeTab.CALLS), look = multitrack)
+        home(Fixtures.ready().copy(homeTab = HomeTab.CALLS, regularCalls = true), look = multitrack)
         snap("multitrack-calls")
     }
 
     /** The Calls tab's own chip on: the calls that were not recorded. */
     @Test fun callsNotRecorded() {
-        home(Fixtures.ready().copy(homeTab = HomeTab.CALLS, callsNarrowing = CallsNarrowing(notRecorded = true)))
+        home(Fixtures.ready().copy(homeTab = HomeTab.CALLS, regularCalls = true, callsNarrowing = CallsNarrowing(notRecorded = true)))
         snap("calls-not-recorded")
     }
 
     @Test fun callsLargeText() {
-        home(Fixtures.ready().copy(homeTab = HomeTab.CALLS), fontScale = 2f)
+        home(Fixtures.ready().copy(homeTab = HomeTab.CALLS, regularCalls = true), fontScale = 2f)
         snap("calls-large-text")
     }
 
     @Config(qualifiers = "+night")
     @Test fun callsDark() {
-        home(Fixtures.ready().copy(homeTab = HomeTab.CALLS))
+        home(Fixtures.ready().copy(homeTab = HomeTab.CALLS, regularCalls = true))
         snap("calls-dark")
     }
 
@@ -381,7 +382,7 @@ class HomeScreenshots : ScreenTest() {
 
     /** The one-time offer over the list, before the call log is allowed. */
     @Test fun callLogOffer() {
-        home(Fixtures.ready().copy(offerCallLog = true, canReadCallLog = false, canReadContacts = false))
+        home(Fixtures.ready().copy(offerCallLog = true, regularCalls = true, canReadCallLog = false, canReadContacts = false))
         compose.onNodeWithText("Show who called").assertIsDisplayed()
         snap("home-call-log-offer")
     }
@@ -532,7 +533,7 @@ class HomeScreenshots : ScreenTest() {
     }
 
     @Test fun callsWithoutPermission() {
-        home(Fixtures.ready().copy(homeTab = HomeTab.CALLS, canReadCallLog = false, canReadContacts = false))
+        home(Fixtures.ready().copy(homeTab = HomeTab.CALLS, regularCalls = true, canReadCallLog = false, canReadContacts = false))
         compose.onNodeWithText("See every call here").assertIsDisplayed()
         snap("calls-no-permission")
     }

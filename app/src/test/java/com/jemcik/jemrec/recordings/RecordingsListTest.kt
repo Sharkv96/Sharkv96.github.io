@@ -21,7 +21,7 @@ import java.util.TimeZone
 
 /**
  * The recordings list as it reads its three places today - MediaStore's
- * Recordings/JemRec, a folder the user picked, app storage - before the 1.0
+ * Recordings/RecVoIP, a folder the user picked, app storage - before the 1.0
  * restructuring reads them through one library: which rows, in what order,
  * which copy when a name is in two places, and what a row says when its file
  * cannot be measured.
@@ -129,7 +129,7 @@ class RecordingsListTest {
     }
 
     @Test fun anEmptyRowInMediaStoreIsLeftOutAndAStaleOneIsNot() {
-        // With Recordings/JemRec itself chosen, a save through the folder is
+        // With Recordings/RecVoIP itself chosen, a save through the folder is
         // a row of MediaStore's too: no IS_PENDING to hide it.
         val dir = File(app.cacheDir, "media").apply { mkdirs() }
         FakeMediaStore.install(dir)
@@ -200,7 +200,7 @@ class RecordingsListTest {
         assertEquals(setOf("20261020_101010_in.ogg", "voice-note.ogg"), byName.keys)
         val query = FakeMediaStore.queries.single()
         assertEquals("${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", query.selection)
-        assertEquals(listOf("%Recordings/JemRec%"), query.args)
+        assertEquals(listOf("%Recordings/RecVoIP%"), query.args)
         // The trash too, in the same query, and left out by its IS_TRASHED.
         assertEquals(MediaStore.MATCH_INCLUDE, query.matchTrashed)
         assertEquals(3_000L, byName.getValue("20261020_101010_in.ogg").durationMillis)

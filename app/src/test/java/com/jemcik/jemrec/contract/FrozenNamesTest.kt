@@ -50,7 +50,7 @@ class FrozenNamesTest {
         assertTrue("package com.recvoip.shell;" in main)
         assertTrue("public final class Main " in main)
         assertTrue("const val MAIN_CLASS = \"com.recvoip.shell.Main\"" in Repo.app)
-        assertTrue("pkill -f '[c]om.jemcik.jemrec.shell.Main'" in Repo.app)
+        assertTrue("pkill -f '[c]om.recvoip.shell.Main'" in Repo.app)
     }
 
     @Test
@@ -60,7 +60,7 @@ class FrozenNamesTest {
                 .groupValues[1]
 
         assertEquals(APPLICATION_ID, constant("APP_PACKAGE"))
-        assertEquals("$APPLICATION_ID/.capture.CallMonitorService", constant("APP_SERVICE"))
+        assertEquals("$APPLICATION_ID/$NAMESPACE.capture.CallMonitorService", constant("APP_SERVICE"))
         assertTrue(".capture.CallMonitorService" in MAIN_COMPONENTS)
         assertTrue("applicationId = \"$APPLICATION_ID\"" in Repo.text("app/build.gradle.kts"))
 
@@ -86,7 +86,7 @@ class FrozenNamesTest {
             "APP_LISTENER is gone from the recorder"
         }.groupValues[1]
         assertEquals("$APPLICATION_ID/${DebugNotificationCleaner::class.java.name}", listener)
-        assertEquals("$APPLICATION_ID.capture.DebugNotificationCleaner", DebugNotificationCleaner::class.java.name)
+        assertEquals("$NAMESPACE.capture.DebugNotificationCleaner", DebugNotificationCleaner::class.java.name)
         assertTrue(".capture.DebugNotificationCleaner" in MAIN_COMPONENTS)
     }
 
@@ -130,11 +130,13 @@ class FrozenNamesTest {
             .toSet()
     }
 
-    private fun fullName(name: String) = if (name.startsWith(".")) APPLICATION_ID + name else name
+    private fun fullName(name: String) = if (name.startsWith(".")) NAMESPACE + name else name
 
     private companion object {
         const val ANDROID = "http://schemas.android.com/apk/res/android"
-        const val APPLICATION_ID = "com.jemcik.jemrec"
+        // RecVoIP: its own application id; the classes keep JemRec's namespace.
+        const val APPLICATION_ID = "com.recvoip.android"
+        const val NAMESPACE = "com.jemcik.jemrec"
 
         val MAIN_COMPONENTS = setOf(
             ".JemRecApp",

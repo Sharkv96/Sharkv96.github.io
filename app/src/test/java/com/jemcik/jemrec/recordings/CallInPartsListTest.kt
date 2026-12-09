@@ -25,7 +25,7 @@ class CallInPartsListTest {
     @Before fun setUp() {
         FakeStorage.forgetFileProviderFolders()
         FakeMediaStore.install(File(app.cacheDir, "media"))
-        FakeFolder.install(app, id = "primary:Recordings/JemRec")
+        FakeFolder.install(app, id = "primary:Recordings/RecVoIP")
         FakeFolder.file(first)
         FakeFolder.file(second)
     }

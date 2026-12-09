@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.capture
 
 import android.Manifest
@@ -204,6 +205,8 @@ class RecorderUpTest {
 
     @Test fun aModeSendWaitsForOneUnderWayAndSendsTheSwitchAsItIsThen() = runBlocking {
         up()
+        // RecVoIP: with regular calls recorded too, JemRec's modes and checks.
+        com.jemcik.jemrec.capture.RecordingMode.setRegularCalls(context, true)
         val sends = { recorder!!.heard.filter { it.key == "E" } }
         // The first send - a screen's check, say - is slow to be answered...
         val first = CountDownLatch(1)
@@ -264,6 +267,8 @@ class RecorderUpTest {
 
     @Test fun aKeepAliveRunWithTheRecorderUpCollectsThenLooksForMissedCalls() {
         up()
+        // RecVoIP: with regular calls recorded too, JemRec's modes and checks.
+        com.jemcik.jemrec.capture.RecordingMode.setRegularCalls(context, true)
         // The missed-call check reads the call log, and asks nothing without it.
         shadowOf(context).grantPermissions(Manifest.permission.READ_CALL_LOG)
         assertEquals(Result.success(), keepAlive())

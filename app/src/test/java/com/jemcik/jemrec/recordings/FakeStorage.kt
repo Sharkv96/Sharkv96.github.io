@@ -89,7 +89,7 @@ internal class FakeMediaStore : ContentProvider() {
         val sizeBytes: Long = 1000,
         val modifiedSeconds: Long = 0,
         val durationMillis: Long = 0,
-        val relativePath: String = "Recordings/JemRec/",
+        val relativePath: String = "Recordings/RecVoIP/",
         var trashed: Boolean = false,
         val expiresSeconds: Long = 0,
         var pending: Boolean = false,

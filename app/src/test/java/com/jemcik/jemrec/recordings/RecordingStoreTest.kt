@@ -21,7 +21,7 @@ import java.io.FileOutputStream
 
 /**
  * Where a recording goes as it is saved, in each of the three places:
- * a folder the user picked, then Recordings/JemRec through MediaStore, then
+ * a folder the user picked, then Recordings/RecVoIP through MediaStore, then
  * app storage, each falling back to the next; what finishing one does, and
  * what giving it up does. What Android itself makes of it is the emulator
  * checks': these hold what JemRec asks for.
@@ -48,7 +48,7 @@ class RecordingStoreTest {
         val asked = FakeMediaStore.inserted.single()
         assertEquals(name, asked[MediaStore.MediaColumns.DISPLAY_NAME])
         assertEquals("audio/ogg", asked[MediaStore.MediaColumns.MIME_TYPE])
-        assertEquals("Recordings/JemRec", asked[MediaStore.MediaColumns.RELATIVE_PATH])
+        assertEquals("Recordings/RecVoIP", asked[MediaStore.MediaColumns.RELATIVE_PATH])
         assertEquals(1, asked[MediaStore.MediaColumns.IS_PENDING])
         assertEquals(name, target.name)
         assertEquals(FakeMediaStore.uriOf(1), target.uri)
@@ -241,7 +241,7 @@ class RecordingStoreTest {
     }
 
     @Test fun whatTheUserIsToldOfTheFolder() {
-        assertEquals("Recordings/JemRec", RecordingStore.describe(app))
+        assertEquals("Recordings/RecVoIP", RecordingStore.describe(app))
         assertNull(RecordingStore.treeUri(app))
 
         FakeFolder.install(app)
@@ -264,7 +264,7 @@ class RecordingStoreTest {
 
         RecordingStore.clearTree(app)
         assertNull(RecordingStore.treeUri(app))
-        assertEquals("Recordings/JemRec", RecordingStore.describe(app))
+        assertEquals("Recordings/RecVoIP", RecordingStore.describe(app))
         assertFalse(Prefs.of(app).contains("recordings_tree_uri"))
     }
 

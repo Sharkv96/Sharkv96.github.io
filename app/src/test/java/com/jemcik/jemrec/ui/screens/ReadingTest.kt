@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.ui.screens
 
 import android.net.Uri
@@ -95,6 +96,12 @@ class ReadingTest : ScreenTest() {
 
     /** The list on screen is the one the refresh read - and with no
      *  recorder answering, the reading says so. */
+    // RecVoIP: the call log, the Calls tab and their offers serve regular calls;
+    // these are JemRec's tests of them, so regular calls are on.
+    @org.junit.Before fun regularCallsOn() {
+        com.jemcik.jemrec.capture.RecordingMode.setRegularCalls(org.robolectric.RuntimeEnvironment.getApplication(), true)
+    }
+
     @Test fun aRefreshFillsTheRecordings() {
         Recordings.override = { listOf(olivia, marcus) }
         val vm = viewModel(UiState(daemonRunning = true))
@@ -170,7 +177,7 @@ class ReadingTest : ScreenTest() {
         com.jemcik.jemrec.ui.RecorderTile.setAdded(app, true)
         com.jemcik.jemrec.ui.SelectHint.markSeen(app)
         com.jemcik.jemrec.calls.CallLogLookup.dismissBanner(app)
-        val stale = UiState(tileAdded = false, selectHintSeen = false, offerCallLog = true)
+        val stale = UiState(tileAdded = false, selectHintSeen = false, offerCallLog = true, regularCalls = true)
         val landed = com.jemcik.jemrec.ui.asSaved(app, stale)
         assertTrue(landed.tileAdded)
         assertTrue(landed.selectHintSeen)
@@ -211,7 +218,7 @@ class ReadingTest : ScreenTest() {
         val reads = AtomicInteger()
         Recordings.override = { listOf(olivia) }
         CallHistory.override = { reads.incrementAndGet(); after }
-        val vm = viewModel(UiState(homeTab = HomeTab.RECORDINGS, calls = before))
+        val vm = viewModel(UiState(homeTab = HomeTab.RECORDINGS, calls = before, regularCalls = true))
 
         refreshed(vm)
         assertEquals("not read on the Recordings tab", 0, reads.get())
@@ -506,7 +513,7 @@ class ReadingTest : ScreenTest() {
             shadow.grantPermissions(android.Manifest.permission.READ_CALL_LOG)
             emptyList()
         }
-        val vm = viewModel(UiState(homeTab = HomeTab.CALLS, callsUnread = true))
+        val vm = viewModel(UiState(homeTab = HomeTab.CALLS, regularCalls = true, callsUnread = true))
         refreshed(vm)
         assertEquals(true, vm.state.value.callsUnread)
     }
@@ -521,7 +528,7 @@ class ReadingTest : ScreenTest() {
         CallHistory.override = { emptyList() }
         val shadow = org.robolectric.Shadows.shadowOf(app)
         shadow.denyPermissions(android.Manifest.permission.READ_CALL_LOG)
-        val vm = viewModel(UiState(homeTab = HomeTab.CALLS, callsUnread = true))
+        val vm = viewModel(UiState(homeTab = HomeTab.CALLS, regularCalls = true, callsUnread = true))
         refreshed(vm)
         assertEquals("no call log, still unread", true, vm.state.value.callsUnread)
         shadow.grantPermissions(android.Manifest.permission.READ_CALL_LOG)

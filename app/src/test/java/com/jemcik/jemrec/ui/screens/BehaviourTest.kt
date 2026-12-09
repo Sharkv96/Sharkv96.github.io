@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.ui.screens
 
 import android.net.Uri
@@ -147,12 +148,14 @@ class BehaviourTest : ScreenTest() {
     }
 
     @Test fun backFromEachScreenOfSettingsReturnsToSettingsThenHome() {
-        val vm = viewModel(Fixtures.ready().copy(screen = Screen.SETTINGS))
+        // RecVoIP: the regular-call rows open only with regular calls recorded.
+        com.jemcik.jemrec.capture.RecordingMode.setRegularCalls(org.robolectric.RuntimeEnvironment.getApplication(), true)
+        val vm = viewModel(Fixtures.ready().copy(screen = Screen.SETTINGS, regularCalls = true))
         showApp(vm)
         // Each row, and the title its screen opens with. Recently deleted is
         // drawn by a different branch of the scaffold from the others.
         for ((row, title) in listOf(
-            "Whose calls to keep" to Screen.WHOSE_CALLS,
+            "Whose regular calls to keep" to Screen.WHOSE_CALLS,
             "Messenger calls" to Screen.MESSENGER_CALLS,
             "Recently deleted" to Screen.TRASH,
             "Diagnostics" to Screen.DIAGNOSTICS,
@@ -304,7 +307,7 @@ class BehaviourTest : ScreenTest() {
         val many = (0 until 40).map { i ->
             Fixtures.calls().first().copy(at = Fixtures.calls().first().at - i * 3_600_000L, label = "Caller $i", recording = null)
         }
-        showApp(viewModel(Fixtures.ready().copy(homeTab = HomeTab.CALLS, calls = many)))
+        showApp(viewModel(Fixtures.ready().copy(homeTab = HomeTab.CALLS, regularCalls = true, calls = many)))
         compose.onNode(hasScrollToIndexAction()).performScrollToIndex(14)
         compose.waitForIdle()
         compose.onAllNodesWithText("Caller 0").assertCountEquals(0)
@@ -374,8 +377,11 @@ class BehaviourTest : ScreenTest() {
      *  field holds its own text since 1.14 (ListSearchField's per-tab key). */
     @Config(qualifiers = "w800dp-h360dp-land-hdpi")
     @Test fun onAPhoneOnItsSideEachTabKeepsItsOwnSearch() {
+        // RecVoIP: the Calls tab is there with regular calls on.
+        com.jemcik.jemrec.capture.RecordingMode.setRegularCalls(org.robolectric.RuntimeEnvironment.getApplication(), true)
         val vm = viewModel(
             Fixtures.ready().copy(
+                regularCalls = true,
                 recordingsNarrowing = RecordingsNarrowing(query = "Oli", searchOpen = true),
                 callsNarrowing = CallsNarrowing(query = "Mar", searchOpen = true),
             ),
@@ -445,7 +451,7 @@ class BehaviourTest : ScreenTest() {
     }
 
     @Test fun aNarrowedCallsListSaysSoToo() {
-        val vm = viewModel(Fixtures.ready().copy(homeTab = HomeTab.CALLS, callsNarrowing = CallsNarrowing(favorites = true)))
+        val vm = viewModel(Fixtures.ready().copy(homeTab = HomeTab.CALLS, regularCalls = true, callsNarrowing = CallsNarrowing(favorites = true)))
         showApp(vm)
         val calls = Fixtures.calls()
         compose.onNodeWithText("Favourites · ${calls.count { it.favorite }} of ${calls.size}").assertIsDisplayed()
@@ -501,7 +507,7 @@ class BehaviourTest : ScreenTest() {
         // Until 0.19 another tab, Settings or Recently deleted paused it: the
         // row's player was its only control. Now the system's media controls
         // are there too (PlaybackService), so it plays on, its place kept.
-        val playing = Fixtures.playing(positionMs = 60_000, waveform = null).copy(homeTab = HomeTab.CALLS)
+        val playing = Fixtures.playing(positionMs = 60_000, waveform = null).copy(homeTab = HomeTab.CALLS, regularCalls = true)
         viewModel(playing).let { vm ->
             vm.showTab(HomeTab.RECORDINGS)
             assertTrue("another tab", vm.state.value.playing)
@@ -894,7 +900,7 @@ class BehaviourTest : ScreenTest() {
     @Test fun twoCallsSharingARecordingOpenOnePlayer() {
         val olivia = Fixtures.calls().first()
         val waiting = olivia.copy(at = olivia.at + 60_000, label = "Marcus Chen", favorite = false)
-        val state = Fixtures.playing().copy(homeTab = HomeTab.CALLS, calls = listOf(waiting, olivia))
+        val state = Fixtures.playing().copy(homeTab = HomeTab.CALLS, regularCalls = true, calls = listOf(waiting, olivia))
         show { AppScaffold(state, viewModel(state)) }
         compose.onAllNodesWithContentDescription("Collapse player").assertCountEquals(1)
         compose.onAllNodesWithText("Marcus Chen").assertCountEquals(1)
@@ -1004,7 +1010,9 @@ class BehaviourTest : ScreenTest() {
      * reader: the row's name says it in words.
      */
     @Test fun settingsCarriesTheHeadersMarks() {
-        val vm = viewModel(Fixtures.ready().copy(screen = Screen.SETTINGS), AnswerUi(enabled = true))
+        // RecVoIP: the regular-call rows open only with regular calls recorded.
+        com.jemcik.jemrec.capture.RecordingMode.setRegularCalls(org.robolectric.RuntimeEnvironment.getApplication(), true)
+        val vm = viewModel(Fixtures.ready().copy(screen = Screen.SETTINGS, regularCalls = true), AnswerUi(enabled = true))
         showApp(vm, look = LookChoice(Look.DECK))
         // What the header would show, from the same facts: here AUTO, ANS and
         // DEL 90D lit, MSG dark - no messenger is installed on the test phone.
@@ -1118,7 +1126,9 @@ class BehaviourTest : ScreenTest() {
     // tap turns recording off.
 
     private fun homeIn(look: Look): MainViewModel {
-        val vm = viewModel(Fixtures.ready())
+        // RecVoIP: JemRec's home, both tabs and its words, as with regular calls on.
+        com.jemcik.jemrec.capture.RecordingMode.setRegularCalls(org.robolectric.RuntimeEnvironment.getApplication(), true)
+        val vm = viewModel(Fixtures.ready().copy(regularCalls = true))
         showApp(vm, look = LookChoice(look))
         return vm
     }
@@ -1476,7 +1486,7 @@ class BehaviourTest : ScreenTest() {
      *  recorded - Hana Sato's (recording was off), not Olivia Bennett's
      *  (recorded) nor the missed one. */
     @Test fun theCallsTabsNotRecordedChipLeavesThoseCalls() {
-        val vm = viewModel(Fixtures.ready().copy(homeTab = HomeTab.CALLS))
+        val vm = viewModel(Fixtures.ready().copy(homeTab = HomeTab.CALLS, regularCalls = true))
         showApp(vm)
         compose.onNodeWithContentDescription("Only calls not recorded").performScrollTo().performClick()
         compose.waitForIdle()
@@ -1489,7 +1499,7 @@ class BehaviourTest : ScreenTest() {
      *  Share included - but there is no selection there, so a long press
      *  does not start one. */
     @Test fun aRecordedCallsRowHasKeepAndShareButStartsNoSelection() {
-        val vm = viewModel(Fixtures.ready().copy(homeTab = HomeTab.CALLS))
+        val vm = viewModel(Fixtures.ready().copy(homeTab = HomeTab.CALLS, regularCalls = true))
         showApp(vm)
         compose.onNodeWithContentDescription("Kept - tap to stop keeping").assertExists()
         compose.onNodeWithText("Olivia Bennett").performTouchInput { longClick() }
@@ -1502,14 +1512,14 @@ class BehaviourTest : ScreenTest() {
      *  takes no key twice. */
     @Test fun aCallTheLogRepeatsIsTwoRows() {
         val calls = Fixtures.calls().flatMap { if (it.label == "+44 20 7946 0321") listOf(it, it) else listOf(it) }
-        show { AppScaffold(Fixtures.ready().copy(homeTab = HomeTab.CALLS, calls = calls), viewModel()) }
+        show { AppScaffold(Fixtures.ready().copy(homeTab = HomeTab.CALLS, regularCalls = true, calls = calls), viewModel()) }
         compose.onAllNodesWithText("+44 20 7946 0321").assertCountEquals(2)
     }
 
     /** Share on the Calls tab asks how, as on Recordings: the sheet was the
      *  Recordings tab's alone, and a tap here showed nothing. */
     @Test fun shareAsksHowOnTheCallsTabToo() {
-        val vm = viewModel(Fixtures.ready().copy(homeTab = HomeTab.CALLS))
+        val vm = viewModel(Fixtures.ready().copy(homeTab = HomeTab.CALLS, regularCalls = true))
         showApp(vm)
         compose.onAllNodesWithContentDescription("Share")[0].performClick()
         compose.waitForIdle()
@@ -1581,7 +1591,7 @@ class BehaviourTest : ScreenTest() {
      *  Recordings tab does: it showed a blank list under the chips. */
     @Test fun theCallsTabSaysWhenNothingMatches() {
         val nobody = CallsNarrowing(query = "Nobody", searchOpen = true)
-        show { AppScaffold(Fixtures.ready().copy(homeTab = HomeTab.CALLS, callsNarrowing = nobody), viewModel()) }
+        show { AppScaffold(Fixtures.ready().copy(homeTab = HomeTab.CALLS, regularCalls = true, callsNarrowing = nobody), viewModel()) }
         compose.onNodeWithText("No matches").assertExists()
         compose.onNodeWithText("No calls match your search.").assertExists()
     }

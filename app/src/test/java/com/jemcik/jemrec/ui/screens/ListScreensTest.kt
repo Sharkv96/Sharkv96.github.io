@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.ui.screens
 
 import android.content.pm.PackageManager
@@ -111,17 +112,23 @@ class ListScreensTest : ScreenTest() {
     private fun answer(requestCode: Int, permissions: Array<String>, results: IntArray) =
         compose.activity.onRequestPermissionsResult(requestCode, permissions, results, android.content.Context.DEVICE_ID_DEFAULT)
 
+    // RecVoIP: the call log, the Calls tab and their offers serve regular calls;
+    // these are JemRec's tests of them, so regular calls are on.
+    @org.junit.Before fun regularCallsOn() {
+        com.jemcik.jemrec.capture.RecordingMode.setRegularCalls(org.robolectric.RuntimeEnvironment.getApplication(), true)
+    }
+
     @Test fun theRecordingsOfferAsksForTheCallLog() =
-        allowAsksForTheCallLog(Fixtures.ready().copy(offerCallLog = true, canReadCallLog = false))
+        allowAsksForTheCallLog(Fixtures.ready().copy(offerCallLog = true, regularCalls = true, canReadCallLog = false))
 
     @Test fun theCallsTabAsksForTheCallLog() =
-        allowAsksForTheCallLog(Fixtures.ready().copy(homeTab = HomeTab.CALLS, canReadCallLog = false))
+        allowAsksForTheCallLog(Fixtures.ready().copy(homeTab = HomeTab.CALLS, regularCalls = true, canReadCallLog = false))
 
     @Test fun settingsAsksForTheCallLog() =
-        allowAsksForTheCallLog(Fixtures.ready().copy(screen = Screen.SETTINGS, canReadCallLog = false))
+        allowAsksForTheCallLog(Fixtures.ready().copy(screen = Screen.SETTINGS, canReadCallLog = false, regularCalls = true))
 
     @Test fun whoseCallsAsksForTheCallLog() =
-        allowAsksForTheCallLog(Fixtures.ready().copy(screen = Screen.WHOSE_CALLS, canReadCallLog = false), scrollTo = true)
+        allowAsksForTheCallLog(Fixtures.ready().copy(screen = Screen.WHOSE_CALLS, canReadCallLog = false, regularCalls = true), scrollTo = true)
 
     /** With no recordings at all, a chip still on is not said: "No
      *  recordings yet" says it all, as the Calls tab's empty log does. It
@@ -137,7 +144,7 @@ class ListScreensTest : ScreenTest() {
 
     /** The Calls tab, its log empty, has no narrowing line either. */
     @Test fun overAnEmptyCallLogNoNarrowingIsSaid() {
-        val calls = Fixtures.ready().copy(homeTab = HomeTab.CALLS, canReadCallLog = true, calls = emptyList(), callsNarrowing = CallsNarrowing(kept = true))
+        val calls = Fixtures.ready().copy(homeTab = HomeTab.CALLS, regularCalls = true, canReadCallLog = true, calls = emptyList(), callsNarrowing = CallsNarrowing(kept = true))
         show { AppScaffold(calls, viewModel(calls)) }
         compose.onNodeWithText("No calls in the call log yet.").assertExists()
         compose.onNodeWithText("Show all").assertDoesNotExist()
@@ -468,7 +475,7 @@ class ListScreensTest : ScreenTest() {
         Recordings.override = { many }
         com.jemcik.jemrec.recordings.Waveforms.override = { name -> Fixtures.waveform(name.hashCode().toLong()) }
         try {
-            val vm = viewModel(Fixtures.ready().copy(recordings = many, offerCallLog = true, selectHintSeen = false))
+            val vm = viewModel(Fixtures.ready().copy(recordings = many, offerCallLog = true, regularCalls = true, selectHintSeen = false))
             showApp(vm)
             compose.onNode(hasScrollToIndexAction()).performScrollToIndex(15)
             compose.waitForIdle()
@@ -625,7 +632,7 @@ class ListScreensTest : ScreenTest() {
 
     /** On the Calls tab too, the search takes the focus as it opens. */
     @Test fun theCallsSearchIsFocusedAsItOpens() {
-        val vm = viewModel(Fixtures.ready().copy(homeTab = HomeTab.CALLS, calls = Fixtures.calls()))
+        val vm = viewModel(Fixtures.ready().copy(homeTab = HomeTab.CALLS, regularCalls = true, calls = Fixtures.calls()))
         showApp(vm)
         compose.onNodeWithContentDescription("Search calls").performClick()
         compose.waitForIdle()
@@ -749,15 +756,15 @@ class ListScreensTest : ScreenTest() {
         compose.onAllNodesWithText("Nothing here", substring = true).assertCountEquals(0)
         // The calls not read: nothing of them. Whether the log may be read
         // is known from the view model's making: its card, where it may not.
-        state = unread.copy(screen = Screen.HOME, homeTab = HomeTab.CALLS, canReadCallLog = true)
+        state = unread.copy(screen = Screen.HOME, homeTab = HomeTab.CALLS, regularCalls = true, canReadCallLog = true)
         compose.waitForIdle()
         compose.onAllNodesWithText("See every call here").assertCountEquals(0)
         compose.onAllNodesWithText("No calls in the call log yet.").assertCountEquals(0)
-        state = unread.copy(screen = Screen.HOME, homeTab = HomeTab.CALLS, canReadCallLog = false)
+        state = unread.copy(screen = Screen.HOME, homeTab = HomeTab.CALLS, regularCalls = true, canReadCallLog = false)
         compose.waitForIdle()
         compose.onNodeWithText("See every call here").assertExists()
         // Read, but not the call log yet: no word of it being empty.
-        state = unread.copy(screen = Screen.HOME, homeTab = HomeTab.CALLS, canReadCallLog = true, listUnread = false, callsUnread = true, calls = emptyList())
+        state = unread.copy(screen = Screen.HOME, homeTab = HomeTab.CALLS, regularCalls = true, canReadCallLog = true, listUnread = false, callsUnread = true, calls = emptyList())
         compose.waitForIdle()
         compose.onAllNodesWithText("No calls in the call log yet.").assertCountEquals(0)
         state = state.copy(callsUnread = false)
@@ -855,7 +862,7 @@ class ListScreensTest : ScreenTest() {
      *  stays. Taken for one, it went for good, the user never asked. */
     @Test fun aCallLogQuestionClosedUnderTheUserIsNoAnswer() {
         Recordings.override = { emptyList() }
-        val state = Fixtures.ready().copy(offerCallLog = true)
+        val state = Fixtures.ready().copy(offerCallLog = true, regularCalls = true)
         val vm = viewModel(state)
         show { AppScaffold(state, vm) }
         compose.onNodeWithText("Allow").performClick()
@@ -873,7 +880,7 @@ class ListScreensTest : ScreenTest() {
      *  made anew as the offer went, and the keyboard came back. */
     @Test fun answeringTheOfferLeavesTheSearchAlone() {
         Recordings.override = { Fixtures.recordings() }
-        val vm = viewModel(Fixtures.ready().copy(offerCallLog = true))
+        val vm = viewModel(Fixtures.ready().copy(offerCallLog = true, regularCalls = true))
         lateinit var focus: androidx.compose.ui.focus.FocusManager
         show {
             focus = androidx.compose.ui.platform.LocalFocusManager.current

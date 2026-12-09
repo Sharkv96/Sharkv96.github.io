@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.capture
 
 import android.content.Context
@@ -16,7 +17,7 @@ import javax.crypto.spec.SecretKeySpec
 import kotlin.concurrent.thread
 
 /**
- * A recorder answering on 127.0.0.1:28472, for the lifecycle tests: it proves
+ * A recorder answering on 127.0.0.1:28473, for the lifecycle tests: it proves
  * itself with this install's token (CaptureDaemon.token) as the recorder's
  * Commands.run does, reads each command and its payload, and answers with the
  * line the test gives it. What the app can tell of a recorder - a ping, a
@@ -125,7 +126,13 @@ internal class FakeRecorder(
         val payload = payload(command, input)
         val name = if (command == 'G' || command == 'X') "$command${payload.firstOrNull()?.toInt()?.toChar() ?: ""}" else "$command"
         heard += Heard(name, payload)
-        val line = if (command == 'P') pong() else replies[name]
+        // RecVoIP: the recorder answers a mode with the mode now in force,
+        // and the app checks it is the one it sent.
+        val line = when {
+            command == 'P' -> pong()
+            command == 'E' && replies[name] == "1" -> payload[0].toInt().toString()
+            else -> replies[name]
+        }
         stall(name)
         val fetched = take
         if (name == "GT" && fetched != null) {
@@ -170,7 +177,7 @@ internal class FakeRecorder(
     }
 
     companion object {
-        const val PORT = 28472
+        const val PORT = 28473
         private const val LOOPBACK = "127.0.0.1"
         private const val NONCE = 16
         private const val MAC_BYTES = 32

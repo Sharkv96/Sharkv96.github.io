@@ -40,11 +40,11 @@ class LoopbackSocketTest {
 
     /** What Android 12's IoBridge threw (probe-eof-logcat.txt, 13:07:47.072). */
     private fun eagain() = ConnectException(
-        "failed to connect to /127.0.0.1 (port 28472) from /127.0.0.1 (port 47410) after 3000ms: connect failed: EAGAIN (Try again)",
+        "failed to connect to /127.0.0.1 (port 28473) from /127.0.0.1 (port 47410) after 3000ms: connect failed: EAGAIN (Try again)",
     ).apply { initCause(ErrnoException("connect", OsConstants.EAGAIN)) }
 
     private fun refused() = ConnectException(
-        "failed to connect to /127.0.0.1 (port 28472) after 3000ms: isConnected failed: ECONNREFUSED (Connection refused)",
+        "failed to connect to /127.0.0.1 (port 28473) after 3000ms: isConnected failed: ECONNREFUSED (Connection refused)",
     ).apply { initCause(ErrnoException("isConnected", OsConstants.ECONNREFUSED)) }
 
     private fun retries() = ShadowLog.getLogsForTag("JemRec").filter { it.type == Log.INFO && "said EAGAIN" in it.msg }

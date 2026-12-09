@@ -748,7 +748,7 @@ def start_recorder():
     # places call this, and 21 more through start_recorder_after).
     sh(f"am start -W -n {PKG}/{NAMESPACE}.MainActivity")
     connect_app()
-    sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+    sh("pkill -f '[c]om.recvoip.shell.Main'")
     wait_for(lambda: not daemon_pid(), 10, "the recorder before to end")
     diag("bootstrap")
     wait_for(daemon_pid, 20, "the daemon to start")
@@ -1887,7 +1887,7 @@ def _message_recorder_lost():
     wait_log(r"answer: greeting played", 30, "the greeting to play")
     time.sleep(2)
     assert mute_left(), "no mute marker while the machine takes the message"
-    sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+    sh("pkill -f '[c]om.recvoip.shell.Main'")
     wait_log(r"monitor: the recorder was lost while taking a message; hanging up its call", 45,
              "the message's call to be hung up")
     wait_for(phone_idle, 15, "the message's call to end")
@@ -2665,7 +2665,7 @@ def messenger_recorder_lost():
         time.sleep(4)
         seen, saves, told = count(found), count(r"save: wrote \d+ packets"), count(r"aftercall: posted for")
         told_any = calls_told()
-        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        sh("pkill -f '[c]om.recvoip.shell.Main'")
         killed = time.monotonic()
         wait_for(lambda: "Trying again - this part of the call is not recorded" in notes(), 30,
                  "the call's notification to say the recorder is gone")
@@ -2697,7 +2697,7 @@ def messenger_recorder_lost():
             wait_log(found, 20, "the stand-in's second call taken for a messenger call")
             wait_for(lambda: "Recording call" in notes(), 20, "the second call's notification to say it records")
             time.sleep(3)
-            sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+            sh("pkill -f '[c]om.recvoip.shell.Main'")
             wait_for(lambda: "Trying again - this part of the call is not recorded" in notes(), 30,
                      "the second call's notification to say the recorder is gone")
             sh(f"am force-stop {STANDIN}")
@@ -4688,7 +4688,7 @@ def reinstall():
         sh(f"am force-stop {PKG}")
     after = wait_for(lambda: media_row(name), 10, "the message in Android's media index")
     # The recorder first: a running one, its app gone, turns debugging off.
-    sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+    sh("pkill -f '[c]om.recvoip.shell.Main'")
     adb("uninstall", PKG, check=True)
     set_up(reinstall.apk)
     assert not marks("message_recordings") and not marks("kept_recordings"), "the reinstall kept the old marks"
@@ -4811,7 +4811,7 @@ def cable_held_back():
         mark = revive_log()
         sh("dumpsys usb disconnect-port cable")
         wait_log(r"cable: unplugged; watching the recorder", 10, "the app woken by the unplug")
-        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        sh("pkill -f '[c]om.recvoip.shell.Main'")
         wait_log(r"cable: the recorder went", 10, "the app to see the recorder go")
         wait_log(r"switching Wireless debugging off and on", 15, "the restart under way")
         stopped = sh(f"pidof {PKG}").strip()
@@ -5597,7 +5597,7 @@ def listener_grant():
         # No recorder: started by the grant, and asked.
         sh(f"cmd notification disallow_listener {component}")
         wait_for(lambda: not listed(), 5, "the access taken away again")
-        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        sh("pkill -f '[c]om.recvoip.shell.Main'")
         wait_for(lambda: daemon_pid() is None, 10, "the recorder gone")
         said = diag("grantlistener", wait=120)
         assert "granted" in said and "not granted" not in said, said
@@ -6459,7 +6459,7 @@ def mdns_silent():
         sh("settings put global adb_wifi_enabled 0")
         wait_for(lambda: global_setting("adb_wifi_enabled") == "0", 10, "Wireless debugging off")
         log_before = revive_log()
-        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        sh("pkill -f '[c]om.recvoip.shell.Main'")
         wait_for(lambda: daemon_pid() is None, 10, "the recorder gone")
         diag("check", wait=120)
         text = revive_since(log_before)
@@ -6501,7 +6501,7 @@ def wireless_between_starts():
         if sdk <= 33:
             time.sleep(15)  # past NsdService's CLEANUP_DELAY_MS, nobody browsing
         log_before = revive_log()
-        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        sh("pkill -f '[c]om.recvoip.shell.Main'")
         wait_for(lambda: daemon_pid() is None, 10, "the recorder gone")
         diag("check", wait=120)
         text = revive_since(log_before)
@@ -6522,7 +6522,7 @@ def wireless_between_starts():
         wait_for(lambda: global_setting("adb_wifi_enabled") == "1", 10, "Wireless debugging on")
         _answer_questions(allow=True)
         log_user = revive_log()
-        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        sh("pkill -f '[c]om.recvoip.shell.Main'")
         wait_for(lambda: daemon_pid() is None, 10, "the recorder gone")
         diag("check", wait=120)
         text = revive_since(log_user)
@@ -7569,7 +7569,7 @@ def stopped_early():
                 bound = tracker_bound()
                 assert bound == (how != "mode"), \
                     f"Telecom {'bound' if bound else 'did not bind'} JemRec's call service in the {how} pass"
-                sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+                sh("pkill -f '[c]om.recvoip.shell.Main'")
                 normals = count(r"monitor: audio mode 0")
                 # The call screen's key, as round 25's pass: the far side's
                 # cancel does not end this outgoing call on the AVDs (round 26).
@@ -7707,7 +7707,7 @@ def stopped_early():
             try:
                 wifi_on(False)
                 wait_wifi_off()
-                sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+                sh("pkill -f '[c]om.recvoip.shell.Main'")
                 # The template's number is not matched: LogLinesTest reads
                 # the line as written ("in ${retryMs / 1000} s").
                 wait_log(r"monitor: the recorder would not start; trying again in", 30,
@@ -7771,7 +7771,7 @@ def stopped_early():
         sh("logcat -c")
         call_with_recorder_killed()
         saves = count(r"save: wrote \d+ packets")
-        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        sh("pkill -f '[c]om.recvoip.shell.Main'")
         killed = time.monotonic()
         wait_for(lambda: "Trying again - this part of the call is not recorded" in notes(), 30,
                  "the call's notification to say the recorder is gone")
@@ -7811,7 +7811,7 @@ def stopped_early():
         answer_ring(f"the call from {STRANGER_IN}")
         wait_more(r"off-hook \(", before, 15, "the incoming call answered")
         time.sleep(3)
-        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        sh("pkill -f '[c]om.recvoip.shell.Main'")
         wait_log(r"callwatch: off-hook \(joined mid-call\)", 90, "the brought-back recorder to join the call")
         time.sleep(4)
         adb("emu", "gsm", "cancel", STRANGER_IN)
@@ -7875,7 +7875,7 @@ def stopped_early():
         call_with_recorder_killed()
         wifi_on(False)
         wait_wifi_off()
-        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        sh("pkill -f '[c]om.recvoip.shell.Main'")
         wait_for(lambda: "Trying again - this part of the call is not recorded" in notes(), 30,
                  "the call's notification to say the recorder is gone")
         time.sleep(4)
@@ -8180,7 +8180,7 @@ def doze():
         sh("dumpsys deviceidle force-idle")
         state = sh("dumpsys deviceidle get deep").strip()
         assert state == "IDLE", f"Doze says {state} before the kick"
-        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        sh("pkill -f '[c]om.recvoip.shell.Main'")
         wait_for(lambda: not recorder_answers(), 10, "the recorder gone")
         diag("monitor")
         began = time.monotonic()
@@ -8733,7 +8733,7 @@ def battery_restricted():
         sh(bucket)
         assert held(bucket), "the restricted bucket did not take"
         to_background("the restricted standby bucket, a kick")
-        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        sh("pkill -f '[c]om.recvoip.shell.Main'")
         wait_for(lambda: not recorder_answers(), 10, "the recorder gone")
         diag("monitor")
         began = time.monotonic()
@@ -9421,7 +9421,7 @@ def port_other_used():
         wifi_on(False)
         wait_wifi_off()
         log_off = revive_log()
-        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        sh("pkill -f '[c]om.recvoip.shell.Main'")
         wait_for(lambda: not recorder_answers(), 15, "the recorder gone")
         diag("check", wait=120)
         wait_for(recorder_answers, 60, "the recorder back over the port, no Wi-Fi")
@@ -9512,7 +9512,7 @@ def session_proof():
         # revive goes on using it: dropped, so that the next one is new (the
         # Android 16 AVD, 2026-11-27, restarted the recorder over the old one).
         diag("disconnect")
-        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        sh("pkill -f '[c]om.recvoip.shell.Main'")
         wait_for(lambda: not recorder_answers(), 15, "the recorder gone")
         diag("check", wait=120)
         time.sleep(3)

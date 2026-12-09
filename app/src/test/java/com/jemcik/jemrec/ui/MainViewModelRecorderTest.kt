@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.ui
 
 import android.app.NotificationManager
@@ -139,7 +140,7 @@ class MainViewModelRecorderTest {
     @Test fun startRecorderWithARecorderUpSaysSo() {
         recorder = FakeRecorder(context)
         ran { vm.bootstrapDaemon() }
-        assertTrue(state.log, "recorder running on 127.0.0.1:28472" in state.log)
+        assertTrue(state.log, "recorder running on 127.0.0.1:28473" in state.log)
     }
 
     @Test fun startRecorderWithTheRecorderDownRevivesItAndSaysWhyNot() {
@@ -338,6 +339,10 @@ class MainViewModelRecorderTest {
      */
     @Test fun thePairingStepPostsTheCodeFieldAndTheNextTakesItAway() {
         pastTheQuestions()
+        // RecVoIP: setup asks for a folder first; one is chosen here.
+        com.jemcik.jemrec.Prefs.of(context).edit()
+            .putString("recordings_tree_uri", "content://com.android.externalstorage.documents/tree/primary%3ARecVoIP")
+            .commit()
         Setup.forgetPairing(context)
         TestPhone.put(context, TestPhone.WIFI, 0)
         over(UiState(step = SetupStep.NEEDS_DEVELOPER_OPTIONS, backgroundLabel = "Autostart", backgroundInstruction = "Turn it on"))
