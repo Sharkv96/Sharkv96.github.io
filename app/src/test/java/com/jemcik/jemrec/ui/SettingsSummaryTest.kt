@@ -48,7 +48,7 @@ class SettingsSummaryTest {
                 val case = "$contacts, others $others, $n chosen, access $access"
                 assertEquals(case, "Not used for recording while Automatic recording is off", rulesSummary(state).text)
                 assertFalse(case, rulesSummary(state).nothing)
-                val sentence = "JemRec asks about each call, so for now this decides only whom the answering " +
+                val sentence = "RecVoIP asks about each call, so for now this decides only whom the answering " +
                     "machine answers, if it is on."
                 assertEquals(case, sentence, rulesSentence(state).text)
                 assertFalse(case, rulesSentence(state).nothing)
