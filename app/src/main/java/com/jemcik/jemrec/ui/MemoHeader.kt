@@ -349,6 +349,6 @@ private fun MemoTabs(state: UiState, c: MemoColors, onSelect: (HomeTab) -> Unit)
 internal fun modeWords(marks: Marks): String = when {
     !marks.regularCalls && marks.automatic -> "Messengers"
     !marks.regularCalls -> "Messengers, ask first"
-    marks.automatic -> "Every call"
+    marks.automatic -> "Automatic"
     else -> "Asks each call"
 }

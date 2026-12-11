@@ -250,7 +250,7 @@ internal fun headerSpeech(state: UiState, marks: Marks): String {
         RecorderStatus.READY -> when {
             !marks.regularCalls && marks.automatic -> "Ready to record. Records messenger calls."
             !marks.regularCalls -> "Ready to record. Asks before each messenger call."
-            marks.automatic -> "Ready to record. Records every call."
+            marks.automatic -> "Ready to record. Records automatically."
             else -> "Ready to record. Asks before each call."
         }
         RecorderStatus.CANNOT -> when (instruction(state)) {

@@ -14,7 +14,7 @@ import org.robolectric.annotation.ConscryptMode
 
 /**
  * The mode RecVoIP sends its recorder, for each of its three switches: the
- * recorder's own switch, Record regular calls, and Record every call (off is
+ * recorder's own switch, Record regular calls, and Automatic recording (off is
  * Ask first). Ask first covers messenger calls too, as in JemRec; with
  * regular calls off, phone calls are left alone either way.
  */

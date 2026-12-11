@@ -1,6 +1,6 @@
 # RecVoIP
 
-RecVoIP is a modified build of JemRec 1.16.1. The original notices and Apache 2.0 license are in NOTICE.md and LICENSE.
+RecVoIP is a modified build of JemRec 1.17.1. The original notices and Apache 2.0 license are in NOTICE.md and LICENSE.
 
 ## Build
 
@@ -19,13 +19,17 @@ Both automatic deletion rules for live recordings default to off. Items you manu
 
 The modified sources add a messenger-only recorder mode and separate Android application identity, shell process, loopback port and storage names. They also add the first-run folder picker, enable the four requested messengers by default, and use the supplied RecVoIP launcher artwork. The original app's language remains English.
 
+## 1.17.1 (2026-12-11)
+
+JemRec 1.17.1 merged: Jitsi Meet and Microsoft Teams in Messenger calls (off by default), the answering machine's fix after an Android restart, and the new names - Automatic recording, Whose calls to record. RecVoIP's own follow them: Whose regular calls to record; the header says Automatic with regular calls on. Signed with the 2026-12 key: an update over 1.16.1-recvoip.
+
 ## Rebuilt on JemRec 1.16.1 (2026-12-09)
 
 The working copy and the signing key of 0.29-1.15 were lost with a cloud session's disk. RecVoIP was rebuilt from the 0.29 source on JemRec 1.16.1 with every change since, and is signed with a new key: install it once in place of the old RecVoIP (uninstall first); recordings in the chosen folder stay.
 
 What RecVoIP changes, in one place:
 - Identity: package com.recvoip.android, recorder package com.recvoip.shell, port 28473, files under /data/local/tmp/recvoip-*, its own notification listener and call service, "RecVoIP" in every text and as the Wireless debugging pairing name.
-- Recording: Record regular calls, off by default (recorder modes 3 = messengers at once, 4 = messengers asking first); with it off phone calls are left alone and the answering machine stands down. Record every call (Ask first) covers messenger calls as in JemRec.
+- Recording: Record regular calls, off by default (recorder modes 3 = messengers at once, 4 = messengers asking first); with it off phone calls are left alone and the answering machine stands down. Automatic recording (off: Ask first) covers messenger calls as in JemRec.
 - Messengers: WhatsApp, Telegram (all builds), Telegram+ (org.telegram.plus), Signal and Viber on by default.
 - Screen: with regular calls off no Calls tab, no call-log offers, Phone calls in mono greyed, and the header says Messengers / Messengers, ask first.
 - Setup asks for a recordings folder first.

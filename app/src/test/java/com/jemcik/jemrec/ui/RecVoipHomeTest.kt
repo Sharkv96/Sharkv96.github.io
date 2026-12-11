@@ -29,7 +29,7 @@ class RecVoipHomeTest {
             modeWords(Marks(automatic = automatic, answering = false, messengers = true, autoDeleteDays = 0, regularCalls = regular))
         assertEquals("Messengers", words(regular = false, automatic = true))
         assertEquals("Messengers, ask first", words(regular = false, automatic = false))
-        assertEquals("Every call", words(regular = true, automatic = true))
+        assertEquals("Automatic", words(regular = true, automatic = true))
         assertEquals("Asks each call", words(regular = true, automatic = false))
     }
 }

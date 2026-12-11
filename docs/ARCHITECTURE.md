@@ -30,7 +30,7 @@ this one is - or to check that it does what it says.
   [the button over calls](#the-button-over-calls) ·
   [quality and size](#quality-and-size) ·
   [exact call tracking](#exact-call-tracking) ·
-  [whose calls to keep](#whose-calls-to-keep) · [file names](#file-names) ·
+  [whose calls to record](#whose-calls-to-record) · [file names](#file-names) ·
   [messenger calls](#messenger-calls) ·
   [messenger apps read from their code](#messenger-apps-read-from-their-code) ·
   [phone calls through the mixer](#phone-calls-that-play-through-the-mixer) ·
@@ -1256,8 +1256,40 @@ fresh one mutes the microphone at its start, before Telecom has the call,
 and settles the message by the call states it is told. Off-hook - the call
 up as it began to watch - it mutes again and hangs the call up through
 Telecom, asked again every half second while Telecom adopts the call: for
-10 s, and until past 15 s from its start (`CallDecisions.hangUpTries`). Idle
-settles nothing: Android's telephony registry tells a new listener the
+10 s, and until past 15 s from its start (`CallDecisions.hangUpTries`).
+
+A call of your own is never hung up for it (1.17). `TelecomManager.endCall`
+names no call: it ends the one in front, one connecting ahead of one that is
+up, one dialing with the other on hold (`TelecomServiceImpl.endCallInternal`,
+`CallAudioManager.updateForegroundCall`; AOSP
+android12- and android16-release), and to the call states the two are both
+off-hook. So before every ask the recorder reads Telecom's own list of calls
+(`dumpsys telecom`, its `mCalls:`; `Checks.usersCall`), off the main thread.
+A call there being placed - connecting, choosing a SIM, dialing or being
+pulled over - or an app's call in front is yours: nothing is hung up, the
+asks end, and your microphone comes back at once - also where the 15 s end
+with your call still connecting, its off-hook not told yet: the list is read
+then too. The message's own call is
+never in those states: Telecom takes it up active on the 12 emulator (three
+runs) and new on the 16 (two; `onSuccessfulUnknownCall` in their logs,
+2026-12-09). Where the list cannot be read, nothing is asked that time, and
+where it never can be, nothing at all: the microphone stays muted until the
+call ends. The list and not the precise call state, CallVault's way (1561721,
+`AnswerWait.kt`: dialing or alerting in `dumpsys telephony.registry`): a
+call you place is in Telecom's list as connecting before the phone process
+is told to dial - 0.7 s before on the Android 12 emulator, 5.8 s on the 16
+(2026-12-10) - and the hang-up would end it there. ShizuCallRecorder (0205f73)
+and BCR hang no calls up.
+Left: a call placed between the read and the ask that follows it, and one
+answered at the far end before the first read. Where the message's caller is
+still on, their call is in front, and hears your microphone, until yours is
+dialed and puts it on hold - the seconds above that yours reads connecting
+(by the code, not measured) - and for good where yours comes to nothing:
+theirs is yours to end then. And a call placed within about two seconds of
+the hang-up, or once the asks have run out, is muted until it ends: by the
+code, the two are one call to the call states.
+
+Idle settles nothing: Android's telephony registry tells a new listener the
 state it holds at once, where the phone's id is valid - idle until the
 phone process, started afresh, has told it (`TelephonyRegistry.listen`,
 AOSP android12-release) - so idle may be that and not the call's end, and
@@ -1265,7 +1297,8 @@ the mute is kept for the state after.
 Never seen: the first state was off-hook in every run, 0.002 to 5.1 s
 after the watch registered on the 12 and 17 AVDs (2026-12-07), 6.8 s on the
 16 (2026-12-08). Ringing, or no off-hook or ring within 15 s,
-it gives the mute back as at any start, kept while a call's audio is up. A
+it gives the mute back as at any start, kept while a call's audio is up
+unless Telecom's list has a call of your own. A
 ring is never hung up: Telecom's `endCall` ends its foreground call, and
 with only a ringing call up that is a new caller's, rejected. An
 emergency call up, at the start or at any state or ask, is never muted or
@@ -1443,17 +1476,13 @@ on:
   off-hook would have (`CallDecisions.hangUpTries`). A told off-hook early
   asks as long: it may come seconds before Telecom has the call (4.3 s on
   the 17). 10 s of asks otherwise, as before, so the slowest settle and the
-  latest ask, 24.5 s from the start, stay as they were. The asks go on only
-  while Telecom holds no call - the first one ends a call it holds - and
-  an ask ends whatever call Telecom holds: a call the user places while they
-  go on is hung up (until 15 to 15.5 s from the start for an off-hook told
-  early, 15 to 21.5 s for one found; one told later is Telecom's own, ended by
-  its first ask). So is a call the user places while the message still waits
-  for its call state (nothing told yet, or idle), within 15 s: its off-hook is
-  taken for the message's call. Android is back by then - the home screen was
-  up 0.45 s after the fresh recorder started (the 12, run 20261208-215814) -
-  so this can happen: a known limit, by the user's decision (2026-12-09); a
-  call placed then was not measured. How others fare: BCR and
+  latest ask, 24.5 s from the start, stay as they were, but for the read of
+  Telecom's list before each. The asks go on only
+  while Telecom holds no call - the first one ends a call it holds - or its
+  list is not read, and stop
+  at a call the user places (above), which Android is ready for by then: the
+  home screen was up 0.45 s after the fresh recorder started (the 12, run
+  20261208-215814). How others fare: BCR and
   ShizuCallRecorder's in-call mode record through Telecom's `InCallService`,
   which never hears of such a call; CallVault watches the default SIM's
   `TelephonyCallback`, as this recorder did; ShizuCallRecorder's
@@ -2355,7 +2384,8 @@ of their own.
 
 ## Recording, and being asked
 
-Automatic mode records every call from the moment it goes off-hook. Ask-first
+Automatic mode records every call from the moment it goes off-hook, but for
+any that [*Whose calls to record*](#whose-calls-to-record) leaves out. Ask-first
 mode records **nothing** until you tap Record on the start-of-call notification,
 so a declined call is never written to disk — the setting means what it says,
 and the cost is the few seconds before the tap. Until the call ends, the call's
@@ -2457,7 +2487,7 @@ other apps", at its lowest importance while it is up.
   it back; with no recorder to, it stays allowed and unused, and JemRec says so.
   Taken back on Android's page, it is never allowed again but by the switch,
   which stays on and says the button is not shown, until it is switched off -
-  and which stays in Settings while it is on in Record every call too, its
+  and which stays in Settings while it is on in automatic mode too, its
   permission still held. Start fresh has the recorder take it back, if one is up.
 - **What it says.** *Record* and a cross, which is *Not now*; *Starting* from a
   Record until the recorder answers, *Recording* for three seconds from then,
@@ -2636,7 +2666,7 @@ way each phone call went, when it was answered, and when it ended. With that:
   a call nobody answered is not saved at all.
 - **Call waiting gives one recording per call**, each from where it was
   answered; while one is on hold, its stretch goes to the other.
-- **Whose calls to keep decides before recording** - see below.
+- **Whose calls to record decides before recording** - see below.
 - **The end of a call reaches the app directly**, a second way to collect the
   recording beside the daemon's own.
 - **Apps' own calls are told to the recorder** (1.13.5), which then needs no
@@ -2704,11 +2734,22 @@ counted that much too long - 0.08 to 0.18 seconds on the Android 13 emulator,
 where `ringing_gap` failed for it (2026-11-29). The messenger copy, whose
 chunks are counted rather than read off a clock, keeps the encoder's time.
 
-## Whose calls to keep
+## Whose calls to record
 
-Settings can narrow down which calls are kept: your contacts - all, all but
-some, only some, or none - and, separately, other numbers: ones not in your
-contacts, and hidden ones. Nothing is narrowed until you choose.
+Settings can narrow down which calls are recorded: your contacts - all, all
+but some, only some, or none - and, separately, other numbers: ones not in
+your contacts, and hidden ones. Nothing is narrowed until you choose.
+
+It was *Whose calls to keep* until 1.17.1, a name from 0.12, when every call
+was recorded and one left out was deleted as it ended. But *keep* is also the
+bookmark's word, for a recording auto-delete never takes, and the row above
+said *Record every call*: a user took it for a way past auto-delete, and the
+calls it left out were never recorded
+([#186](https://github.com/jemcik/JemRec/issues/186)). CallVault renamed its
+own for not saying what it does (47bc2db7, 2026-11-03); ShizuCallRecorder,
+BCR and Samsung's Phone all say *record* (read 2026-12-11). The switch above
+it is *Automatic recording* since, and Memo's header says *Automatic*, where
+both said *every call*.
 
 With exact call tracking, JemRec knows who a call is with while it still rings
 or is being dialled, and a call your choice leaves out is not recorded at all.
@@ -2722,11 +2763,16 @@ the calls your choice keeps are saved.
 Without it, who a call is with is known only once it has ended: the call-state
 callback carries no number, by design. So every call is recorded, and as it
 ends JemRec reads the call log: a call your choice leaves out is deleted from
-the recorder there and then, before it is ever saved. Either way, if JemRec
-cannot tell who it was, the recording is kept - it can be deleted later, and a
-lost one cannot be made again. In ask-first mode a call
-you tap Record on is always kept. This needs the call-log and contacts
+the recorder there and then, before it is ever saved. Either way, if the
+lookup fails, or the log has no entry for the call, the recording is kept - it
+can be deleted later, and a lost one cannot be made again. A hidden number is
+no failure: it is a number not in your contacts. This needs the call-log and contacts
 permissions, to tell who a call was with.
+
+Ask-first mode asks about every call, whoever it is with, and a call you tap
+Record on is always kept: your choice decides there only whom the answering
+machine answers, and both the row and its screen say so (1.17.1 - until then
+the row could warn in red that no call would be kept, with each asked about).
 
 One recording can hold two calls - call waiting - and the rules may leave
 out one and keep the other. The call left out is noted in the ledger (the
@@ -2816,8 +2862,8 @@ database of its own, and nothing in it is open to another app.
 
 ## Messenger calls
 
-WhatsApp, Telegram, Signal, Viber, imo, Messenger, Google Voice, Zoom and
-WeChat calls can be recorded too, both sides,
+WhatsApp, Telegram, Signal, Viber, imo, Messenger, Google Voice, Zoom,
+WeChat, Jitsi Meet and Microsoft Teams calls can be recorded too, both sides,
 each app switched on separately in Settings - and Google Meet's calls and
 meetings, though Meet reaches the recorder another way (below). Nothing is
 recorded from any of them until you do.
@@ -2876,7 +2922,7 @@ the other.
 - **Not phone calls.** Android's call log has no messenger calls - Google
   Meet's are in it, and JemRec leaves them out (below) - so their recordings
   are in Recordings, marked with the app's icon, and not in the Calls tab.
-  *Whose calls to keep* does not apply to them: the app's switch is the rule.
+  *Whose calls to record* does not apply to them: the app's switch is the rule.
 - **Who called.** Only the app's own call notification says. *Show who
   called* reads it, with notification access, which Android grants to all
   notifications. JemRec keeps the caller's name, the time and whether the call
@@ -2892,8 +2938,8 @@ Tested on an Honor (MagicOS 11, Android 17) with Viber, Telegram and WhatsApp,
 both directions: both sides recorded, the caller named, and the other person
 heard the call throughout; and with Google Meet, calls both ways and a meeting
 (below). Signal takes the same path and has not been tested yet; nor have imo,
-Messenger, Zoom and WeChat, read from their code (below). Google Voice was
-tested by a user on a Pixel (#95).
+Messenger, Zoom, WeChat, Jitsi Meet and Microsoft Teams, read from their code
+(below). Google Voice was tested by a user on a Pixel (#95).
 
 ## Messenger apps read from their code
 
@@ -2948,6 +2994,41 @@ recorder's rule needs - communication mode, the app playing
   restarts. Only Tencent's streaming SDK starts it, from native code: which
   feature does was not read. Its call notification titles the contact, and a
   group call "Voice Call", which the name rule keeps as the caller.
+
+Jitsi Meet ([#172](https://github.com/jemcik/JemRec/discussions/172)) and Microsoft
+Teams ([#163](https://github.com/jemcik/JemRec/discussions/163)) came in 1.17, read
+the same way on 2026-12-10 and not installed here either: Jitsi from its source
+(jitsi-meet 7cf47c2), Teams from its APK (APKMirror's, its SHA-256 and
+Microsoft's signature checked; llvm-objdump for the native engine).
+
+- **Jitsi Meet** (`org.jitsi.meet`): a self-managed `ConnectionService`, on by
+  default, in voice mode (`setAudioModeIsVoip`); where it is off, its own
+  handler sets communication mode; WebRTC's own player at voice-communication
+  usage; no capture policy set anywhere. Joined muted it may not open the
+  microphone, and the recorder's rule, playing and capturing, then waits for
+  the unmute. Its notification is a call's, titled "Ongoing meeting" or
+  "Joining meeting" in English or Russian, which would be kept as the
+  caller: no name is taken from it (`VoipApps.CallerIn.NOWHERE`).
+- **Microsoft Teams** 1416/1.0.0.2026223202 (`com.microsoft.teams`): a
+  self-managed `ConnectionService` in voice mode, and communication mode set
+  by itself; its native engine plays a call on OpenSL ES's voice stream, or,
+  where Microsoft's server says (`ECS_AudioDL_EnableAAudio`), on AAudio at
+  voice-communication usage, shared. Nothing in it sets a capture policy but
+  its media player. That server can also ask AAudio for low latency; the
+  output that cannot be copied (MMAP), Android refuses while JemRec's copy is
+  set up, and gives an ordinary one (AOSP `AudioPolicyMix`, "Rejecting
+  MMAP_NOIRQ request", android14- to android16-release; read 2026-12-10).
+  A call's notification is
+  titled with the person or the meeting, over "Tap to return to the call":
+  the title is the name, also where it has Teams in it ("Microsoft Teams
+  Meeting"), but not "Teams" alone; the text is not (`CallerIn.TITLE`). Teams is often in a
+  work profile alone; Android shows JemRec its own profile's apps, and Settings
+  then lists none.
+
+ShizuCallRecorder (0205f73) records any app's call Telecom knows - Teams'
+came with no number and crashed it at every call until fixed (#95 there) -
+and CallVault (1561721) every app's unless switched off; BCR records phone
+calls only.
 
 Settings says, under an app's switch, where its code shows a way a recording
 can fail (`VoipApps.App.note`): imo's and imo HD's Bluetooth route, imo Lite's
@@ -3493,7 +3574,7 @@ are not in Telecom, where the recorder answers from. Whether they could be is
 [a spike of its own](VOIP-ANSWER-SPIKE.md).
 
 **The app decides who; the recorder decides when.** While a call rings, JemRec's
-call tracker knows who it is and applies *Whose calls to keep*. Anything it
+call tracker knows who it is and applies *Whose calls to record*. Anything it
 cannot be sure of means no answer: a caller it cannot identify, another call
 already up, roaming, recording switched off. So does a messenger or meeting
 call in progress, which the tracker does not judge - since 1.13.5 Telecom
@@ -3720,8 +3801,8 @@ stayed normal through such a call on the Android 12 AVD (2026-12-08). Debugging 
 it before adbd goes, as nothing gives the mute back after it until the next
 start; a quit and debugging off also wait out a message handed over and
 still settling, whose caller may still be on (Start fresh does not wait:
-[Coming back without you](#coming-back-without-you)) - 25 s at most and Telecom's
-answers, inside the 30 s the app gives a BUSY with no call's audio mode
+[Coming back without you](#coming-back-without-you)) - 25 s at most, Telecom's
+answers and the last read of its list, inside the 30 s the app gives a BUSY with no call's audio mode
 before it stops a recorder as wedged. Settled is not idle: a call Telecom has
 not adopted by the hang-up's last try stays up by the call states until the
 SIMs say it is over ([After Android's framework restarts](#after-androids-framework-restarts)), the
@@ -4070,8 +4151,8 @@ recording says why, where JemRec knows:
 
 - **In Recently deleted**, or **Recording deleted** - recorded, then deleted.
   The second is known for a week.
-- **Left out by your rules** - a call *Whose calls to keep* left out. Also
-  known for a week.
+- **Left out by your settings** - a call *Whose calls to record* left out.
+  Also known for a week.
 - **Too short** - under five seconds.
 - **Recorded, not saved yet** - on the recorder: being written, or waiting
   for the app's save. Every call reads so from its hang-up until its save
@@ -4188,7 +4269,7 @@ The same holds for the calls that share a file or have none to keep:
   says nothing - 0, or before the row's own logged end, as after the clock
   stepped back - the log's span decides, as before. Either way it is a
   guess, and anything the ledger noted of the call - **Hung up during the
-  greeting**, **Left out by your rules** - wins over it
+  greeting**, **Left out by your settings** - wins over it
   (`CallHistory.classify`).
 - **The answering machine's test call.** Its recording is not the user's.
   The recorder used to delete it as the call ended and then wake the app to
@@ -5588,8 +5669,11 @@ start.
 So the recorder keeps an account of the last call it recorded, and
 *Settings → Diagnostics → Copy a report* puts it on the clipboard, after this
 phone's make, model and Android build and the settings that decide how a call
-is recorded (messenger calls, exact call tracking, the answering machine,
-phone calls in mono, on or off):
+is recorded (automatic recording, messenger calls, exact call tracking, the
+answering machine, phone calls in mono, on or off) and whether *Whose calls to
+record* leaves any out - not whose, nor how many are in its list (1.17.1: in
+[#186](https://github.com/jemcik/JemRec/issues/186) finding that out took a
+question and four days):
 
 - which way the call was recorded - the call capture (in stereo or in mono),
   the mixer, or a messenger's - from when, and how loud each channel came out
@@ -5693,7 +5777,7 @@ permission a call recorder does not explain is one its user has to guess at:
 | `RECEIVE_BOOT_COMPLETED` | A reboot kills the recorder; this is what arms the job that rebuilds it. |
 | `READ_MEDIA_AUDIO` | To list recordings made before a reinstall. Refusing it only hides those. |
 | `READ_EXTERNAL_STORAGE` | Android 12 only, which has no `READ_MEDIA_AUDIO`: the same, to list recordings made before a reinstall. It covers photos and videos too; JemRec reads only its own folder. Refusing it only hides those. |
-| `READ_CALL_LOG`, `READ_CONTACTS` | Optional. The only way to know who a call was with: to label a recording, to name a file after the caller or their number, to keep or leave out a call by who it was with, and, for the call log, to notice a call that went unrecorded. |
+| `READ_CALL_LOG`, `READ_CONTACTS` | Optional. The only way to know who a call was with: to label a recording, to name a file after the caller or their number, to record or leave out a call by who it was with, and, for the call log, to notice a call that went unrecorded. |
 | `MANAGE_ONGOING_CALLS` | For exact call tracking. Not one an app can ask for: the daemon allows it, as the shell, while the switch is on. Android then tells JemRec when each call is answered and ends. Tracking acts on a call in one case only: it hangs up the answering machine's call if the recorder is lost mid-message. The machine's answering is the recorder's, as the shell. Android also shows it other apps' calls that go through its call service, as WhatsApp's and Meet's do; from Android 14 it counts them for the recorder, to know whether one holds the phone's audio, and keeps nothing of them. |
 | `USE_FULL_SCREEN_INTENT` | Keeps Ask first's question on screen during a call until you answer it, on phones that show pop-ups as Android does; without it, a minute. Given at install; if you turn it off in Android's settings, the question still waits in the shade, and in Ask first home says what it costs. Not used while the button over calls asks. |
 | `SYSTEM_ALERT_WINDOW` | For Ask first's *Record button over calls*, and nothing else is drawn with it. Not held until you switch the button on: the recorder then allows it, as the shell, or Android's own page does (*Display over other apps*); switched off, the recorder takes it back, and where none is running JemRec says it is still allowed. |
