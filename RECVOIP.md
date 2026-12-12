@@ -21,7 +21,7 @@ The modified sources add a messenger-only recorder mode and separate Android app
 
 ## 1.17.3 (2026-12-12)
 
-JemRec 1.17.2 and 1.17.3 merged: no crash when started just after an Android restart, and the stopped-in-the-background warning more reliable on Android 15 and newer. With it, RecVoIP's checks:
+JemRec 1.17.2 and 1.17.3 merged: no crash when started just after an Android restart, and the stopped-in-the-background warning more reliable on Android 15 and newer. RecVoIP adds its checks.
 
 Checks, in Diagnostics: recording, battery (Unrestricted), notifications, display over other apps (with the button over calls), the recordings folder, music and audio, who called (notification access and its listener bound - a tap rebinds it), messengers on and installed, the pairing (kept, or the days left; counted from pairings made since 1.17.3), and the call log and contacts with regular calls on. Green, amber or red; a tap goes where it is put right. A red check puts a card on home until put away, and again when another goes red.
 
