@@ -32,7 +32,7 @@ internal object RecVoipChecks {
         Prefs.of(context).edit { putLong(KEY_PAIRED_AT, System.currentTimeMillis()) }
     }
 
-    /** When this app was last paired, as it saw it; 0 if not since 1.17.2. */
+    /** When this app was last paired, as it saw it; 0 if not since 1.17.3. */
     fun pairedAt(context: Context): Long = Prefs.of(context).getLong(KEY_PAIRED_AT, 0L)
 
     /** Battery set to Unrestricted: Android's battery optimisation skips it. */

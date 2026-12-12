@@ -550,8 +550,8 @@ whatever the notes say; any other is someone else's, left as it is - a 5555
 that 1.10 opened this boot excepted, still JemRec's to close until the
 restart clears it. With the switch on, a port someone else set is used, not
 moved: `adbd` listens on one TCP port at a time, so opening JemRec's would close
-theirs (before 1.11 the switch's revive asked for 5555 and moved such a port
-- read from the code, not measured). A note is still written, before the ask, for a property that cannot
+theirs (before 1.11 the switch's revive asked for 5555 and moved such a port -
+read from the code, not measured). A note is still written, before the ask, for a property that cannot
 be read, and dropped again with an ask the property never answered: the
 property reads empty after every restart until the first open, and a note left
 behind counted as an open port there (review round 1 of 1.11). Since 1.14
@@ -566,8 +566,8 @@ someone else had set; and an empty property after the app was killed
 mid-ask let the ask's note stand for an open port for the rest of the boot.
 Now a value read decides whose port it is: a property that does not answer
 in getprop's 2 s leaves the port as it is, neither opened nor closed, and
-only there do this boot's notes stand in for it; a note a value read denies
-- no port set, closed, or someone else's - is forgotten by the next revive,
+only there do this boot's notes stand in for it; a note a value read denies -
+no port set, closed, or someone else's - is forgotten by the next revive,
 under its lock. After an open, a property that does not answer, or is still
 empty, leaves a connection taken on JemRec's own number to say it opened: CallVault takes the property as a positive signal only, having read
 it still unset 2 s after an arm that had landed, on a booting OnePlus 12
@@ -923,8 +923,8 @@ recorder*. Three broadcasts would have queued three watches; they are queued
 by the keep-alive's own rule instead (`RecorderKeepAlive.queuePolicy`): one
 waiting takes the next, one running gets one behind it. Three seconds, as
 where a change kills the kill comes with the broadcast or before it - the
-emulators' second, their old configuration set again, 1.1 s after the first
-- and each run is an expedited job, whose time comes out of the expedited
+emulators' second, their old configuration set again, 1.1 s after the first -
+and each run is an expedited job, whose time comes out of the expedited
 quota JemRec's kicks share: five minutes a day in the restricted standby
 bucket (developer.android.com, "Power management resource limits"). Two runs
 to a change, six seconds where nothing died; out of quota, a run waits as a
@@ -1505,6 +1505,52 @@ on:
   call up 0.6 to 1.2 s after it; a fourth saved its parts as those three did,
   its logs not kept. In the other eight Telecom held the call from the fresh
   recorder's first state.
+
+**JemRec may be started before the phone is unlocked again.** Android
+unlocks the user afresh as its framework comes back - by itself, PIN or not:
+the storage key has not left the kernel (`CE storage for users [0] is
+already unlocked`, the 16 emulator, 2026-12-11) - and goes from
+RUNNING_UNLOCKING to RUNNING_UNLOCKED, 62 to 1,079 ms apart in some 70
+unlocks in the logs kept from runs on all six Android versions. It starts an
+app that is not `directBootAware` from the first of the two on, its storage
+open by then (`ComputerEngine.updateFlags`, `isUserUnlockingOrUnlocked`),
+and three things start JemRec right there: the recorder's wake, Telecom's
+bind for a call the radio kept, and SystemUI's of the Quick Settings tile.
+WorkManager, since 2.12.0 (JemRec's since 0.25.3), works only from the
+second: its first step in a process throws before that (`ForceStopRunnable`:
+"WorkManager can't be accessed from direct boot"; 2.11.2 has no such look),
+where nothing catches it. WorkManager started itself in every process of
+JemRec's, so until 1.17.2 each of the three crashed it - measured on the 16
+emulator with the moment held long (below), the tile twice in five seconds
+and with Android's crash dialog - and the full run of 2026-12-11 met it by
+chance, in `framework_restart_reads`.
+
+Now JemRec starts WorkManager (`JemRecApp`; its own start is out of the
+manifest, the way Android's guide has it, "Custom WorkManager
+configuration"), and where the user is not unlocked yet gives it an executor
+that keeps what it is given until `ACTION_USER_UNLOCKED` (`WorkAfterUnlock`,
+`HeldTasks`). All WorkManager does of its own goes through that executor, in
+order: so the first step still comes first, with it the jobs JobScheduler
+lost with the framework, and what JemRec asked for meanwhile after it. At
+any other start its configuration is the one it makes itself. Nothing is
+caught: an exception handler that only logs (AMARadio 9df5953, its issue
+177) or an executor that catches whatever is thrown (ShizukuPlus 48c1001,
+issue 176) would hide a job database that is really broken too, and after
+the handler WorkManager leaves the rest of that step undone, so the jobs
+would stay gone until JemRec's next start (read in 2.12.0's sources). Nor
+does the recorder wait for the unlock before it wakes JemRec: the tile and
+Telecom would not. ShizuCallRecorder (0205f73) and BCR (8c80dc6) have no
+WorkManager, and CallVault (a19f55b) has 2.10.0, from before the look.
+
+`unlocking_start` holds the moment by pausing `storaged`, which Android's
+unlock waits for. On the shrunk 1.17.1 the 16 emulator's JemRec crashed in
+it; with this, on all six emulators (2026-12-11), it stays up, its jobs -
+none left in JobScheduler meanwhile - back after the unlock. A call that
+ends in the moment is saved there and then, but on the 13: no MediaStore
+volume yet there ("Volume external_primary not found"), nor JemRec's own
+folder, so the recorder keeps its copy and JemRec's first look after the
+unlock saves it. Google's own Phone app crashed there on the 17 image, on
+the same words of WorkManager's.
 
 ## Coming back without you
 
@@ -2120,6 +2166,33 @@ each only on a phone that has such a screen (none on a Pixel):
   Android 15 there is no such record, so an idle JemRec stopped while the
   recorder was down is not told. The two share one "last warned" time, so a
   stop is reported once.
+
+  Since 1.17.3 each of the app's two reads, when it throws, is tried again 200
+  ms later, three reads at most
+  ([`BackgroundKill.readRetried`](../app/src/main/java/com/jemcik/jemrec/recorder/BackgroundKill.kt)).
+  Android 15 and later hand out their live start records, not copies, and
+  write the reply after letting go of their lock, while the newest - this
+  start's own - is still being stamped (`AppStartInfoTracker.getStartInfo`;
+  `ApplicationStartInfo.writeToParcel` writes the stamps' count, then loops
+  over them; android15-release to main, read 2026-12-12). A stamp landing
+  after the count is written and before the loop ends writes one pair more
+  than the count says, and with more than one record kept the reader, lost,
+  throws. On the Android 16 emulator one read in a day of checks threw so
+  (2026-12-11): a `NullPointerException` in `BaseParceledListSlice`, just
+  after a Force stop - the start this read is for - so that start's "started
+  stopped" went unread. Android's own reader, given JemRec's real records
+  written that way on that emulator, threw just that in all ten cases tried;
+  the race itself did not come up in 497,787 reads through 28 cold starts
+  (2026-12-12). Its window is one record's write, so a read 200 ms later is
+  very likely whole. Each failed read is logged, put right or not. The exit
+  records are handed out live too, but of what Android changes in them later
+  (`AppExitInfoTracker`, and `NativeTombstoneManager.collectTombstones`, which
+  only ever sets a tombstone binder), each number and the description is
+  written from a single read, and only clearing the trace binder mid-write
+  (`AppExitInfoTracker`'s `destroyLocked`) can make a read throw:
+  `ApplicationExitInfo.writeToParcel` checks it, then reads it again.
+  CallVault reads its own start records the same way, with no second read
+  (madkongo/CallVault `AppStopHistory.kt`, 2026-12-12).
 - **Warns when it is held back.** More often the phone does not kill JemRec
   but freezes it, which leaves no exit record. Tried twice on the same Honor
   (2026-10-25), it froze JemRec both times and killed it in neither; after an
@@ -2605,8 +2678,8 @@ the rate once, as a call's recording starts. Asked for in discussion #84.
   AVFoundation, ffmpeg, Chromium and
   Android, all that had been tried, played it. And Android heard it wrong:
   its extractor stamped each page a packet early, and its decode **cut 312
-  samples a channel, 6.5 ms, at the start of the second packet, 13.5 ms in**
-  - through MediaExtractor and MediaCodec on the Android 17 emulator, a 34 s
+  samples a channel, 6.5 ms, at the start of the second packet, 13.5 ms in** -
+  through MediaExtractor and MediaCodec on the Android 17 emulator, a 34 s
   test call's sound jumped from 15456 to -334 there; with the positions
   written so, it decoded without the cut, 1701 × 960 - 312 samples a channel
   as RFC 7845 counts them, its start as libopus (ffmpeg) decoded it, and
@@ -4494,8 +4567,8 @@ voice notes with (`VoiceNoteProximityWakeLockManager` and
   raised and lowered on the Honor it moved as before (2026-11-16). Not
   changed on the player as it plays, which ExoPlayer allows: its audio sink
   lets its AudioTrack go with them, with what the track held and had not
-  played - up to its 500 ms buffer (Media3 1.11.1's `DefaultAudioSink.flush`)
-  - and a seek back is done for nothing when it is to the player's own
+  played - up to its 500 ms buffer (Media3 1.11.1's `DefaultAudioSink.flush`) -
+  and a seek back is done for nothing when it is to the player's own
   position, to the millisecond (`ExoPlayerImplInternal.seekToInternal`): on
   the Android 17 emulator (2026-11-18) a raise so skipped 390 ms with no seek,
   400 to 460 ms with that seek. Stopping the player and preparing it again
@@ -5038,8 +5111,8 @@ recording now carries its own marks.
   week of failures and the recorder giving it up. Work files a save killed
   half way left behind, a day old or more, are deleted once in a process,
   before its first save. Until 1.14 every new work file swept them by the
-  wall clock, and a clock set forward over a day between a save's two parts
-  - a phone booted with a wrong date, then set by the network - deleted the
+  wall clock, and a clock set forward over a day between a save's two parts -
+  a phone booted with a wrong date, then set by the network - deleted the
   first part's file mid-save (read from the code and the tests run a day
   ahead, not seen on a phone). OkHttp's and Glide's disk caches delete
   half-written entries the same way, once, as they open.
@@ -5273,8 +5346,8 @@ on its home screen, where a notification cannot.
   off-hook is the joined call's, unless an idle or the mode leaving the call
   says it ended first; only a ring that sounds, or, with a Bluetooth
   headset connected, one Do Not Disturb lets through, changes the mode - or
-  another app's call ringing through Telecom (a self-managed call: Meet's)
-  - Telecom plays no ring for it but takes the ring's mode, unless the work
+  another app's call ringing through Telecom (a self-managed call: Meet's) -
+  Telecom plays no ring for it but takes the ring's mode, unless the work
   profile is quiet - AOSP's Ringer.startRinging), or,
   the call
   on the SIM that is not the default, an idle with Telecom holding a phone
@@ -5362,8 +5435,8 @@ on its home screen, where a notification cannot.
   call can be split in two there (rounds 25, 26). A waiting call that rings
   silently sets no mode at all: only a ring that sounds, or, with a
   Bluetooth headset connected, one Do Not Disturb lets through, does - or
-  another app's call ringing through Telecom (a self-managed call: Meet's)
-  - Telecom plays no ring for it but takes the ring's mode, unless the work
+  another app's call ringing through Telecom (a self-managed call: Meet's) -
+  Telecom plays no ring for it but takes the ring's mode, unless the work
   profile is quiet (AOSP Ringer.startRinging, shouldAcquireAudioFocus;
   RingingFocusState) - so its answer is not seen and it is taken with the
   call before, as the recorder's own call waiting is (Calls.onCallStart,
@@ -6069,8 +6142,8 @@ while it waited writes nothing. Until 0.28 a revive asked before the lock and no
 queued as Off came had USB debugging back on - reproduced in the unit tests,
 two revives queued and an Off between them. While JemRec is off with
 Developer options hidden, a revive (after a reboot, or a cable from a computer)
-turns Wireless debugging on to start the recorder and off again once it is up
-- since 1.5 by the recorder, as after any start, and no longer written down:
+turns Wireless debugging on to start the recorder and off again once it is up -
+since 1.5 by the recorder, as after any start, and no longer written down:
 until then On switched it on again for nothing. One found on that JemRec did
 not switch on goes off and is written down, as before.
 A recorder that dies while it waits out a call - a computer's cable pulled -

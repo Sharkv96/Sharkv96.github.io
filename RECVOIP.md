@@ -1,6 +1,6 @@
 # RecVoIP
 
-RecVoIP is a modified build of JemRec 1.17.1 (RecVoIP 1.17.2). The original notices and Apache 2.0 license are in NOTICE.md and LICENSE.
+RecVoIP is a modified build of JemRec 1.17.3. The original notices and Apache 2.0 license are in NOTICE.md and LICENSE.
 
 ## Build
 
@@ -19,9 +19,11 @@ Both automatic deletion rules for live recordings default to off. Items you manu
 
 The modified sources add a messenger-only recorder mode and separate Android application identity, shell process, loopback port and storage names. They also add the first-run folder picker, enable the four requested messengers by default, and use the supplied RecVoIP launcher artwork. The original app's language remains English.
 
-## 1.17.2 (2026-12-12)
+## 1.17.3 (2026-12-12)
 
-Checks, in Diagnostics: recording, battery (Unrestricted), notifications, display over other apps (with the button over calls), the recordings folder, music and audio, who called (notification access and its listener bound - a tap rebinds it), messengers on and installed, the pairing (kept, or the days left; counted from pairings made since 1.17.2), and the call log and contacts with regular calls on. Green, amber or red; a tap goes where it is put right. A red check puts a card on home until put away, and again when another goes red.
+JemRec 1.17.2 and 1.17.3 merged: no crash when started just after an Android restart, and the stopped-in-the-background warning more reliable on Android 15 and newer. With it, RecVoIP's checks:
+
+Checks, in Diagnostics: recording, battery (Unrestricted), notifications, display over other apps (with the button over calls), the recordings folder, music and audio, who called (notification access and its listener bound - a tap rebinds it), messengers on and installed, the pairing (kept, or the days left; counted from pairings made since 1.17.3), and the call log and contacts with regular calls on. Green, amber or red; a tap goes where it is put right. A red check puts a card on home until put away, and again when another goes red.
 
 ## 1.17.1 (2026-12-11)
 

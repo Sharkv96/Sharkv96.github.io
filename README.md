@@ -18,7 +18,7 @@ the phone sets itself up.
 [![Android](https://img.shields.io/badge/Android-12%2B%20(API%2031)-3DDC84)](#phones-and-android-versions)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7F52FF)](https://kotlinlang.org)
 [![Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4)](https://developer.android.com/jetpack/compose)
-[![Tests](https://img.shields.io/badge/tests-3607-success)](docs/DEVELOPMENT.md#tests)
+[![Tests](https://img.shields.io/badge/tests-3626-success)](docs/DEVELOPMENT.md#tests)
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/memo/home-dark.png"><img src="docs/screenshots/memo/home.png" width="26%" alt="Memo: the recordings list"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/deck/home-dark.png"><img src="docs/screenshots/deck/home.png" width="26%" alt="Deck: the recordings list"></picture>
@@ -424,6 +424,22 @@ why - paste it into an issue on GitHub.
 </details>
 
 <details>
+<summary><b>Does it record Molly, Forkgram or another fork of a messenger?</b></summary>
+
+<br>
+
+No. *Messenger calls* has only each app's own builds, from the people who make
+it, and no forks or other unofficial builds. Telegram alone has many forks,
+and each would need an entry of its own in JemRec. A fork can also change, in
+any release, what JemRec relies on: the call notification it reads the
+caller's name from, and whether the app lets its call audio be recorded. The
+apps' own builds are recognised outside the Play Store too: Signal's APK from
+signal.org, Telegram's from telegram.org. More in
+[discussion #96](https://github.com/jemcik/JemRec/discussions/96).
+
+</details>
+
+<details>
 <summary><b>Will callers hear my greeting?</b></summary>
 
 <br>
@@ -639,8 +655,8 @@ More in [How JemRec works](docs/ARCHITECTURE.md#a-phone-that-dies-mid-call).
 
 <br>
 
-JemRec is paired, and now has to find the port Wireless debugging listens on
-- a new one each time it is switched on. Android announces it over mDNS, and
+JemRec is paired, and now has to find the port Wireless debugging listens on -
+a new one each time it is switched on. Android announces it over mDNS, and
 sometimes gives the port from before Wireless debugging was last switched off
 and on, or none at all. Since 1.9 JemRec then looks for it among the phone's
 own local ports, which takes a second or a few, and sends each one it finds
@@ -760,7 +776,7 @@ Build with **JDK 21** (exactly - the daemon's bytes depend on it) and an Android
 SDK with platforms 37.1 and 36 and build-tools 36.0.0:
 
     ./gradlew assembleDebug     # build
-    ./gradlew test              # 3607 tests, screenshots of the screens included
+    ./gradlew test              # 3626 tests, screenshots of the screens included
 
 | | |
 | --- | --- |

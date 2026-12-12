@@ -112,7 +112,7 @@ both.
 
 ## Tests
 
-3607 JVM tests, no device needed - 2890 for the app, 705 for the daemon and
+3626 JVM tests, no device needed - 2909 for the app, 705 for the daemon and
 12 for the ADB client:
 
     ./gradlew test
@@ -284,8 +284,18 @@ its checks are done. Which checks, and on which AVDs, follows what changed:
     python3 tools/emulator_checks.py --changed
 
 That is the ten core checks (`CORE`) and every check tagged for a file the
-branch changed against main (`TAGS`, by `FILE_TAGS`). It prints each file,
-its tags, and what each AVD runs.
+branch changed against main (`TAGS`, by `FILE_TAGS`) - or nothing, where no
+file reaches the APK or a check. It prints each file, its tags, and what
+each AVD runs.
+
+- **Nothing:** for a file that reaches neither the APK nor a check - the
+  docs and the site, README and the other notes, the store's texts, GitHub's
+  forms and workflows, the tools no check reads, the unit tests and their
+  lint rules. A branch of only those runs nothing: `--changed` says so and
+  stops before it builds. On 2026-12-12 an Ideas form and an FAQ entry
+  booted the Android 12 AVD for four core checks of an APK they had not
+  changed. The licence texts in the app's assets are in the APK, and take
+  the core.
 
 - **A change with no platform tag** (save, screens): its checks on the
   Android 12 and 17 AVDs, the oldest and the newest.
@@ -313,7 +323,8 @@ its tags, and what each AVD runs.
   its retry, the runner and its tries, the boot and its flags, the faults'
   readers and repairs, the log keeper, the verdict) and every top-level
   line no name holds, so a change to either takes every check. A change to
-  `main`, the tags, the quarantine or the summary takes none (`NOT_ENV`
+  `main`, the tags, the quarantine or the summary takes none, and not the
+  core either (`NOT_ENV`
   says why for each name; the tests hold every name `main` and the runners
   use to one side or the other). Until 2026-12-09 an attribute counted as
   a use: `adb`'s `subprocess.run` reached the runner's `run`, every one of
@@ -446,8 +457,9 @@ The script's own decisions are tested off any emulator, in CI too:
 
     python3 -m unittest discover -s tools/tests
 
-Those 293 tests cover the picks it would have made for releases on main (1.10
-on two AVDs, 1.13.1 in depth and breadth, 1.3 and 1.12 everything), 1.16.1's
+Those 299 tests cover the picks it would have made for releases on main (1.10
+on two AVDs, 1.13.1 in depth and breadth, 1.3 and 1.12 everything), nothing
+for a change that reaches neither the APK nor a check, 1.16.1's
 change to the runner taking every check, each check's code key moved by its
 own helpers, a top-level line or the stand-ins' files it reaches and by no
 other change, the APK's key by its entries and how they are packed alone,
@@ -487,7 +499,9 @@ the checks said once, whichever path finds it (1.14); a tap that landed
 looked after again until its screen comes, also past the tap's own wait or
 through a look that failed after it, its tap made first even where that
 screen is there already, and Android's folder picker or permission question
-a failure left open closed wherever it is (1.14).
+a failure left open closed wherever it is (1.14); and nothing imported once
+the script runs, its own or what Python's modules import at first use: a
+Homebrew upgrade of Python in the middle of a run failed it there (1.17.2).
 
 The same command runs `test_store_text.py`: the store's texts within
 F-Droid's limits - the title 50 characters, the short description 80, the
@@ -531,9 +545,9 @@ and the check passed. `start_without_wifi` takes one back the same way on
 Android 12, and since 1.14 a step after a take-back that fails restarts
 Android once more to give it back; `framework_restart_reads`,
 `framework_restart_message` and `framework_restart_own_call` stop it for 25 s
-under a recorded call and a message (1.16.1, 1.17): any of these may leave
-that FATAL. After
-each restart that answers, the checks wait for shared storage and Wi-Fi
+under a recorded call and a message (1.16.1, 1.17), and `unlocking_start`
+for a few seconds under a call (1.17.2): any of these may leave that FATAL.
+After each restart that answers, the checks wait for shared storage and Wi-Fi
 too: JemRec proves a session through its external files folder, and on the
 Android 15 AVD (2026-12-04) the volume's first mount after it failed and
 `allow_this_wifi`'s connect, made then, could not be proved. And on Android
@@ -854,8 +868,8 @@ voice-call audio with the screen's lock held and the audio mode left normal,
 back on the loudspeaker and playing on when lowered, moved to the earpiece
 while a call holds it back with JemRec off the screen and the phone raised,
 and playing on there after the call, the player's earpiece
-button moving it too, and with Earpiece in Settings a recording opening there
-- and each move opening the recording again where the sound was, raised,
+button moving it too, and with Earpiece in Settings a recording opening there -
+and each move opening the recording again where the sound was, raised,
 lowered, or paused, moved and played on: where it aimed, from its own log
 line, within 50 ms of the session's place at that moment, and its place
 across the move, against the device's clock, no more than 100 ms ahead - a
@@ -936,7 +950,13 @@ same with the caller gone while the framework is down and a call placed as
 Android comes back, before the fresh recorder's 15 s for the message's call
 are up: the recorder leaves it alone, its microphone on, and it stays up
 until the check hangs it up - as it does where the call goes off-hook only
-after those 15 s, and is never taken for the message's (`framework_restart_own_call`, 1.17). A mute
+after those 15 s, and is never taken for the message's
+(`framework_restart_own_call`, 1.17). And JemRec started in the moment
+Android is still unlocking as its framework comes back, which is held by
+pausing `storaged`, a service the unlock waits for: started there by the
+recorder, Telecom or its Quick Settings tile, whichever is first, JemRec
+stays up, through a call that ends then, and has its jobs back after
+(`unlocking_start`, 1.17.2; until then it crashed). A mute
 kept through another app's call is given back as that call ends, with no
 phone call to end (`mute_after_app_call`). Then When JemRec is
 off: set to Hide Developer options, off
