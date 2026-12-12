@@ -177,6 +177,14 @@ data class UiState(
     val automatic: Boolean = true,
     /** RecVoIP: whether regular (cellular) calls are recorded too. */
     val regularCalls: Boolean = false,
+    /** RecVoIP's checks (RecVoipChecks): the Battery setting Unrestricted,
+     *  Show who called's listener bound (null with it off), when this app
+     *  was paired (0 unknown), and the red checks home's card was put away
+     *  over. */
+    val batteryUnrestricted: Boolean? = null,
+    val namesListening: Boolean? = null,
+    val pairedAt: Long = 0L,
+    val checksSeenBad: Set<String> = emptySet(),
     /** Ask first's button over calls, switched on (CallButton.enabled). */
     val callButton: Boolean = false,
     /** Android lets JemRec display over other apps, as the last reading found

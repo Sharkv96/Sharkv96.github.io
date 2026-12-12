@@ -189,7 +189,13 @@ fun HomeScreen(
     // your calls" - or, in Ask first, that no call is recorded, not to be put
     // away (review, 2026-11-18).
     val notificationsOff = state.notificationsOff.takeIf { state.enabled }
-    val cards = listOf(notificationsOff != null, battery, usbDefault != null, state.folderLost, offer).count { it }
+    // RecVoIP: red checks not put away (RecVoipChecks), once a reading has
+    // landed - before it the recorder reads as down.
+    val badChecks = if (checksRead(state)) recvoipChecks(state).filter { it.level == CheckLevel.BAD } else null
+    val badKeys = badChecks?.map { it.key }?.toSet()
+    LaunchedEffect(badKeys) { if (badKeys != null) vm.pruneSeenChecks(badKeys) }
+    val failedChecks = badChecks?.filter { it.key !in state.checksSeenBad }.orEmpty()
+    val cards = listOf(failedChecks.isNotEmpty(), notificationsOff != null, battery, usbDefault != null, state.folderLost, offer).count { it }
     val placeOf by rememberUpdatedState { name: String -> placeInList(name, cards, tip, days) }
     val reveal = state.reveal
     LaunchedEffect(reveal) {
@@ -245,6 +251,15 @@ fun HomeScreen(
         // list (not pinned), as none is part of its chrome. What
         // notifications are off, and what that costs: above everything, as
         // it can mean calls going unrecorded (NotificationHealth).
+        if (failedChecks.isNotEmpty()) {
+            item {
+                FailedChecksCard(
+                    failedChecks,
+                    onOpen = { vm.showScreen(Screen.DIAGNOSTICS) },
+                    onNotNow = vm::dismissFailedChecks,
+                )
+            }
+        }
         val off = notificationsOff
         if (off != null) {
             item {

@@ -522,6 +522,47 @@ class MainViewModel @JvmOverloads constructor(
     fun openNotificationSettings(off: com.jemcik.jemrec.calls.NotificationHealth.Off) =
         com.jemcik.jemrec.calls.NotificationHealth.openSettings(getApplication(), off)
 
+    /** RecVoIP: a check's row tapped - where it is put right (RecVoipChecks). */
+    internal fun fixCheck(fix: CheckFix) {
+        val app = getApplication<Application>()
+        when (fix) {
+            CheckFix.START_RECORDER -> bootstrapDaemon()
+            CheckFix.APP_INFO -> com.jemcik.jemrec.system.BatteryHealth.openSettings(app)
+            CheckFix.NOTIFICATIONS -> com.jemcik.jemrec.calls.NotificationHealth.openSettings(
+                app, com.jemcik.jemrec.calls.NotificationHealth.Off.ALL,
+            )
+            CheckFix.OVERLAY -> com.jemcik.jemrec.calls.CallButton.openSettings(app)
+            CheckFix.SETTINGS -> showSettings()
+            CheckFix.MESSENGER_CALLS -> showScreen(Screen.MESSENGER_CALLS)
+            CheckFix.WHOSE_CALLS -> showScreen(Screen.WHOSE_CALLS)
+            CheckFix.RECONNECT_NAMES -> {
+                com.jemcik.jemrec.capture.DebugNotificationCleaner.apply(app)
+                viewModelScope.launch {
+                    kotlinx.coroutines.delay(1_500)
+                    refresh()
+                }
+            }
+        }
+    }
+
+    /** RecVoIP: home's card put away, over the checks red now. */
+    fun dismissFailedChecks() {
+        val app = getApplication<Application>()
+        val bad = recvoipChecks(state.value).filter { it.level == CheckLevel.BAD }.map { it.key }.toSet()
+        RecVoipChecks.setSeenBad(app, bad)
+        _state.update { it.copy(checksSeenBad = bad) }
+    }
+
+    /** RecVoIP: a check put away that is no longer red is forgotten, so it
+     *  brings the card back if it goes red again. */
+    fun pruneSeenChecks(bad: Set<String>) {
+        val seen = state.value.checksSeenBad
+        val kept = seen intersect bad
+        if (kept == seen) return
+        RecVoipChecks.setSeenBad(getApplication(), kept)
+        _state.update { it.copy(checksSeenBad = kept) }
+    }
+
     fun onAudioAccessResult() = settings.onAudioAccessResult()
 
     fun onCallLogResult() = settings.onCallLogResult()

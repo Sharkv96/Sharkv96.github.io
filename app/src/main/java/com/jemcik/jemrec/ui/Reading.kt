@@ -212,6 +212,11 @@ private val SETTINGS: List<Read> = listOf(
     read(FileNames::honorDialer) { copy(honorDialer = it) },
     read(FileNames::inHonorFolder) { copy(inHonorFolder = it) },
     read(::appVersion) { copy(appVersion = it) },
+    // RecVoIP's checks.
+    read(RecVoipChecks::batteryUnrestricted) { copy(batteryUnrestricted = it) },
+    read(RecVoipChecks::namesListening) { copy(namesListening = it) },
+    read(RecVoipChecks::pairedAt) { copy(pairedAt = it) },
+    read(RecVoipChecks::seenBad) { copy(checksSeenBad = it) },
 )
 
 /**

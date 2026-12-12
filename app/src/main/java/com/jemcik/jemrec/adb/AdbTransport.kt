@@ -235,6 +235,7 @@ object AdbTransport {
                 val ok = manager(context).pair(host, port, code)
                 check(ok) { "adbd rejected the pairing code" }
                 Log.i(TAG, "pair: accepted")
+                com.jemcik.jemrec.ui.RecVoipChecks.markPaired(context)
                 Unit // Log.i returns an Int; without this the block is Result<Int>
             }
         }

@@ -152,6 +152,9 @@ class DebugNotificationCleaner : NotificationListenerService() {
         @Volatile
         private var connected: DebugNotificationCleaner? = null
 
+        /** RecVoIP: whether Android has the listener bound now. */
+        fun listening(): Boolean = connected != null
+
         /**
          * Whether a notification is one of the system's debugging banners.
          *

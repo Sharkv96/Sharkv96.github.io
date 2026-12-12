@@ -513,6 +513,11 @@ class ListScreensTest : ScreenTest() {
         Recordings.override = { many }
         com.jemcik.jemrec.recordings.Waveforms.override = { name -> Fixtures.waveform(name.hashCode().toLong()) }
         com.jemcik.jemrec.calls.CallLogLookup.dismissBanner(app)
+        // RecVoIP: the checks' card put away - here, with no recorder, it
+        // would come in over the list as the reading lands, and move it.
+        com.jemcik.jemrec.ui.RecVoipChecks.setSeenBad(
+            app, setOf("recorder", "battery", "notifications", "overlay", "folder", "audio", "names", "messengers", "pairing", "calllog"),
+        )
         // A session that plays what it is given, a minute long.
         val session = org.mockito.Mockito.mock(androidx.media3.session.MediaController::class.java)
         val given = java.util.concurrent.atomic.AtomicReference<androidx.media3.common.MediaItem?>()

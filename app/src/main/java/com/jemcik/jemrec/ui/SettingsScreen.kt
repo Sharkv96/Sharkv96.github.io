@@ -1390,6 +1390,9 @@ fun DiagnosticsScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Mo
             }
         }
 
+        // RecVoIP: what Android allows RecVoIP, each green, amber or red.
+        RecVoipChecksGroup(state, vm)
+
         // Two related actions, one language: tonal buttons sharing the row at
         // equal width, not a loud one beside a faint one.
         ButtonPair(listOf("Self-test", "Start recorder")) { i, modifier ->
