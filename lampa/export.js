@@ -11,7 +11,8 @@
     if (window.plugin_export_ready) return;
     window.plugin_export_ready = true;
 
-    var SECRET_RE = /token|pass|auth|secret|email|mail|uid|cookie|account|login|profile|device|session|phone|key$|_key|apikey/i;
+    var SECRET_RE = /token|pass|auth|secret|email|mail|uid|guid|unic|_id$|_did$|cookie|account|login|profile|device|session|phone|key$|_key|apikey|credential|ticket|payload|peregon|_nws|nws_|telemetry/i;
+    var EMAIL_RE = /[\w.+-]+@[\w-]+\.[\w.]+/g;
     var LOGO_RE = /logo|лого/i;
     var MAX_VALUE = 200;
 
@@ -34,11 +35,17 @@
         return list;
     }
 
+    /* Lampa добавляет к адресам плагинов ?email=...&uid=..., поэтому параметры отрезаем. */
+    function cleanUrl(u) {
+        return u ? String(u).split('?')[0].split('#')[0] : '';
+    }
+
     function getLoadedScripts() {
         var res = [];
         var scripts = document.getElementsByTagName('script');
         for (var i = 0; i < scripts.length; i++) {
-            if (scripts[i].src) res.push(scripts[i].src);
+            var src = cleanUrl(scripts[i].src);
+            if (src && res.indexOf(src) < 0) res.push(src);
         }
         return res;
     }
@@ -57,7 +64,7 @@
             var shown;
             if (SECRET_RE.test(k)) shown = '*** (скрыто)';
             else if (v.length > MAX_VALUE) shown = '(длинное значение, ' + v.length + ' символов)';
-            else shown = v;
+            else shown = v.replace(EMAIL_RE, '***@***');
             rows.push({ key: k, value: shown, logo: LOGO_RE.test(k) });
         });
         return rows;
@@ -68,7 +75,10 @@
             var xhr = new XMLHttpRequest();
             xhr.open('GET', url, true);
             xhr.timeout = 15000;
-            xhr.onload = function () { cb(xhr.status >= 200 && xhr.status < 300 ? xhr.responseText : null, 'HTTP ' + xhr.status); };
+            xhr.onload = function () {
+                var ok = xhr.status >= 200 && xhr.status < 300 && xhr.responseText;
+                cb(ok ? xhr.responseText : null, xhr.responseText ? 'HTTP ' + xhr.status : 'пустой ответ, HTTP ' + xhr.status);
+            };
             xhr.onerror = function () { cb(null, 'ошибка сети/CORS'); };
             xhr.ontimeout = function () { cb(null, 'таймаут'); };
             xhr.send();
@@ -109,7 +119,7 @@
         var settings = getSettings();
 
         var urls = [];
-        plugins.forEach(function (p) { if (urls.indexOf(absUrl(p.url)) < 0) urls.push(absUrl(p.url)); });
+        plugins.forEach(function (p) { var u = cleanUrl(absUrl(p.url)); if (urls.indexOf(u) < 0) urls.push(u); });
         scripts.forEach(function (s) { if (urls.indexOf(s) < 0 && !/\/(app|vender|vendor)[^/]*\.js/i.test(s)) urls.push(s); });
 
         var scans = {};
@@ -164,7 +174,7 @@
             out.push('');
             settings.forEach(function (r) { out.push('- ' + r.key + ' = ' + r.value); });
 
-            done(out.join('\n'));
+            done(out.join('\n').replace(EMAIL_RE, '***@***'));
         }
 
         if (!left) return finish();
