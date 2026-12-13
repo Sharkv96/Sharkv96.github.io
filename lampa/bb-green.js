@@ -53,10 +53,14 @@
       '@media(max-width:860px){.bb5-cards{grid-template-columns:1fr!important}}' +
       '.bb5-card{display:flex!important;align-items:center;min-height:4.4em}' +
       '.bb5-card.focus,.bb5-card:hover{transform:scale(1.015)!important}' +
-      '.bb5-card__poster{flex:0 0 6.2em;width:6.2em!important;padding-top:0!important;height:auto!important;align-self:stretch;' +
-        'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;background:rgba(255,255,255,.04)!important}' +
-      '.bb5-card__img,.bb5-card__shade,.bb5-card__play,.bb5-card__srcbadge{display:none!important}' +
-      '.bb5-card__qbadge,.bb5-card__epnum{position:static!important;font-size:.95em!important}' +
+      // a picture on the left, like in WTCH: episode still for series, backdrop for films; quality on top of it
+      '.bb5-card__poster{flex:0 0 9.6em;width:9.6em!important;padding-top:0!important;height:5.4em!important;align-self:center;' +
+        'background:rgba(255,255,255,.06)!important;border-radius:.6em}' +
+      '.bb5-card__img{opacity:1!important}' +
+      '.bb5-card__shade{background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.55) 100%)!important}' +
+      '.bb5-card__play,.bb5-card__srcbadge{display:none!important}' +
+      '.bb5-card__qbadge{top:auto!important;bottom:.35em!important;right:.35em!important;font-size:.85em!important}' +
+      '.bb5-card__epnum{top:.35em!important;left:.35em!important;font-size:.8em!important}' +
       '.bb5-card__body{flex:1 1 auto;min-width:0;padding:.55em .9em!important}' +
       '.bb5-card__title{font-size:.95em!important;opacity:.75}' +
       '.bb5-card__sub{font-size:1.02em!important;opacity:1!important;font-weight:600;margin-top:.15em!important}' +
@@ -68,6 +72,72 @@
     s.type = 'text/css';
     s.appendChild(document.createTextNode(css));
     (document.head || document.documentElement).appendChild(s);
+  }
+
+  // ---------------------------------------------------------------- картинки серий
+  // Series rows get the still of their own episode from TMDB (the original shows one backdrop everywhere)
+  var stillCache = {}; // 'tvId:season' -> {wait:[callbacks]} while loading, then {eps:{n:path}}
+
+  function activeMovie() {
+    try {
+      var a = L().Activity.active();
+      return a && a.movie ? a.movie : null;
+    } catch (e) { return null; }
+  }
+
+  function loadSeason(tvId, season, done) {
+    var key = tvId + ':' + season;
+    var c = stillCache[key];
+    if (c) { if (c.eps) done(c.eps); else c.wait.push(done); return; }
+    c = stillCache[key] = { wait: [done] };
+    var q = ['language=ru-RU'];
+    try { var k = L().TMDB.key ? L().TMDB.key() : ''; if (k) q.push('api_key=' + encodeURIComponent(k)); } catch (e) {}
+    var url;
+    try { url = L().TMDB.api('tv/' + tvId + '/season/' + season + '?' + q.join('&')); } catch (e2) { return; }
+    var fail = function () { delete stillCache[key]; };
+    try {
+      var net = new (L().Reguest)();
+      net.timeout(12000);
+      net.silent(url, function (json) {
+        var eps = {};
+        var list = (json && json.episodes) || [];
+        for (var i = 0; i < list.length; i++) if (list[i].still_path) eps[list[i].episode_number] = list[i].still_path;
+        stillCache[key] = { eps: eps };
+        for (var j = 0; j < c.wait.length; j++) { try { c.wait[j](eps); } catch (e4) {} }
+      }, fail);
+    } catch (e3) { fail(); }
+  }
+
+  function stillUrl(path) {
+    try { return L().TMDB.image('t/p/w300' + path); } catch (e) {}
+    return 'https://image.tmdb.org/t/p/w300' + path;
+  }
+
+  function episodeStills() {
+    var nodes = document.querySelectorAll('.bb5-card__epnum');
+    if (!nodes.length) return;
+    var movie = activeMovie();
+    if (!movie || !movie.id || (movie.source && movie.source !== 'tmdb' && movie.source !== 'cub')) return;
+    for (var i = 0; i < nodes.length; i++) {
+      var num = nodes[i];
+      if (num.getAttribute('data-bbx-still')) continue;
+      var m = /S(\d+)E(\d+)/i.exec(num.textContent || '');
+      if (!m) continue;
+      num.setAttribute('data-bbx-still', '1');
+      (function (poster, season, ep) {
+        loadSeason(movie.id, season, function (eps) {
+          if (!eps[ep] || !poster) return;
+          var img = poster.querySelector('.bb5-card__img');
+          if (!img) {
+            img = document.createElement('img');
+            img.className = 'bb5-card__img';
+            img.setAttribute('alt', '');
+            poster.insertBefore(img, poster.firstChild);
+          }
+          img.setAttribute('src', stillUrl(eps[ep]));
+        });
+      })(num.parentNode, parseInt(m[1], 10), parseInt(m[2], 10));
+    }
   }
 
   // ---------------------------------------------------------------- 1. кнопка GB
@@ -290,6 +360,7 @@
     var listObs = null, watched = null;
     new MutationObserver(function () {
       try { gbIcon(); } catch (eg) {}
+      try { episodeStills(); } catch (est) {}
       try { updateQualityChip(); } catch (eq) {}
       try { removeSupport(); } catch (es) {}
       try { rewritePartialNote(); } catch (en) {}
@@ -403,6 +474,8 @@
     if (!el || el.getAttribute('data-bbx-green') === '1') return;
     var css = el.textContent || '';
     for (var i = 0; i < RECOLOR.length; i++) css = css.replace(RECOLOR[i][0], RECOLOR[i][1]);
+    // the card button keeps Lampa's usual background and focus, without any colour of its own
+    css = css.replace(/\.button--bb3(?:\.focus\s*,\s*\.button--bb3:hover)?\s*\{[^}]*\}/g, '');
     el.setAttribute('data-bbx-green', '1');
     el.textContent = css;
   }
