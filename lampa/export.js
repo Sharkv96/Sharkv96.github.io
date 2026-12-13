@@ -8,6 +8,7 @@
  * Перенос на другое устройство без CUB:
  *   - "Сохранить бэкап": плагины и настройки (по желанию закладки, история, тайм-коды, пароли и токены) в файл .json;
  *   - "Загрузить бэкап": из файла, из буфера обмена, вставкой текста или по ссылке.
+ * На Android файлы сохраняет и открывает браузер: страница backup.html из той же папки, что и плагин.
  * Идентификаторы устройства, аккаунт CUB и кеши не сохраняются и не загружаются.
  * Плагин ничего никуда не отправляет.
  */
@@ -17,8 +18,12 @@
     if (window.plugin_export_ready) return;
     window.plugin_export_ready = true;
 
-    var VERSION = '2.1.0';
-    var PAGE = 'https://sharkv96.github.io/lampa/backup.html';
+    var VERSION = '2.2.0';
+
+    /* Адрес самого плагина: страница сохранения backup.html лежит в той же папке.
+       Кто выложит плагин у себя, выкладывает рядом и страницу, и пользуется своей копией. */
+    var SCRIPT_URL = '';
+    try { if (document.currentScript && document.currentScript.src) SCRIPT_URL = document.currentScript.src; } catch (e) {}
     var FORMAT = 'lampa-plugin-export';
 
     try {
@@ -105,6 +110,29 @@
         return typeof window.AndroidJS !== 'undefined' && typeof window.AndroidJS.openBrowser === 'function';
     }
 
+    function pageUrl() {
+        var src = cleanUrl(SCRIPT_URL);
+        if (!/^https?:\/\//i.test(src)) return '';
+        return src.replace(/[^\/]*$/, '') + 'backup.html';
+    }
+
+    /* Браузер можно открыть, если это приложение на Android и известен адрес страницы */
+    function canUseBrowser() {
+        return isAndroidApp() && !!pageUrl();
+    }
+
+    /* Проверяем, что страница лежит рядом с плагином. Если сервер не дал ответа (сеть, CORS) – всё равно пробуем */
+    function withPage(cb) {
+        var url = pageUrl();
+        fetchText(url, function (text, err) {
+            if (!text && /HTTP 4\d\d/.test(err || '')) {
+                Lampa.Noty.show('Рядом с плагином нет страницы backup.html (' + err + '). Используйте копирование');
+                return;
+            }
+            cb(url);
+        });
+    }
+
     function openBrowser(url) {
         try { if (Lampa.Android && Lampa.Android.openBrowser) return Lampa.Android.openBrowser(url); } catch (e) {}
         window.AndroidJS.openBrowser(url);
@@ -116,10 +144,10 @@
 
     /* Текст уходит в часть ссылки после "#": браузер не отправляет её на сервер */
     function saveViaBrowser(text, name, mime, title) {
-        var url = PAGE + '#' + b64url(JSON.stringify({ name: name, mime: mime, title: title || '', text: text }));
-        if (url.length > 1500000) { Lampa.Noty.show('Слишком большой для браузера, используйте копирование'); return; }
+        var data = '#' + b64url(JSON.stringify({ name: name, mime: mime, title: title || '', text: text }));
+        if (data.length > 1500000) { Lampa.Noty.show('Слишком большой для браузера, используйте копирование'); return; }
         Lampa.Noty.show('Открываю браузер…');
-        openBrowser(url);
+        withPage(function (url) { openBrowser(url + data); });
     }
 
     function plural(n, one, few, many) {
@@ -586,11 +614,11 @@
             title: 'Отчёт готов (' + text.length + ' символов)',
             items: [
                 { title: 'Скопировать в буфер обмена', action: 'copy' },
-                isAndroidApp()
+                canUseBrowser()
                     ? { title: 'Сохранить файл через браузер', subtitle: 'Откроется браузер с кнопкой "Сохранить файл"', action: 'browser' }
-                    : { title: 'Сохранить файл .md', action: 'file' },
+                    : isAndroidApp() ? null : { title: 'Сохранить файл .md', action: 'file' },
                 { title: 'Показать на экране', action: 'show' }
-            ],
+            ].filter(Boolean),
             onSelect: function (item) {
                 if (item.action === 'show') return show(text);
                 back();
@@ -609,11 +637,11 @@
         Lampa.Select.show({
             title: 'Бэкап готов: ' + count + ' ' + plural(count, 'значение', 'значения', 'значений'),
             items: [
-                isAndroidApp()
+                canUseBrowser()
                     ? { title: 'Сохранить файл через браузер', subtitle: Math.max(1, Math.round(text.length / 1024)) + ' КБ. Откроется браузер с кнопкой "Сохранить файл"', action: 'browser' }
-                    : { title: 'Сохранить файл .json', subtitle: Math.max(1, Math.round(text.length / 1024)) + ' КБ', action: 'file' },
+                    : isAndroidApp() ? null : { title: 'Сохранить файл .json', subtitle: Math.max(1, Math.round(text.length / 1024)) + ' КБ', action: 'file' },
                 { title: 'Скопировать в буфер обмена', subtitle: 'На другом устройстве: "Загрузить бэкап" – "Вставить скопированный бэкап"', action: 'copy' }
-            ],
+            ].filter(Boolean),
             onSelect: function (item) {
                 back();
                 var name = fileBase + '-' + today() + '.json';
@@ -753,10 +781,12 @@
     function runRestore() {
         Lampa.Select.show({
             title: 'Загрузить бэкап',
-            items: isAndroidApp() ? [
+            items: isAndroidApp() ? (canUseBrowser() ? [
                 { title: 'Вставить скопированный бэкап', action: 'clip' },
                 { title: 'Открыть файл через браузер', subtitle: 'Браузер скопирует текст файла, потом вернитесь и вставьте', action: 'browser' }
             ] : [
+                { title: 'Вставить скопированный бэкап', action: 'clip' }
+            ]) : [
                 { title: 'Выбрать файл', action: 'file' },
                 { title: 'Вставить скопированный бэкап', action: 'clip' },
                 { title: 'По ссылке', action: 'url' }
@@ -765,7 +795,7 @@
                 back();
                 if (item.action === 'file') pickFile();
                 else if (item.action === 'clip') fromClipboard();
-                else if (item.action === 'browser') openBrowser(PAGE);
+                else if (item.action === 'browser') withPage(openBrowser);
                 else fromUrl();
             },
             onBack: back
