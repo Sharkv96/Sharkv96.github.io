@@ -23,6 +23,8 @@
  *      в настройках можно указать своё зеркало;
  *  13. у недоступного источника видно, какой адрес не ответил и почему;
  *  14. отдельный "Размер окон настроек" 75–200 %.
+ *  Везде на экране вместо "BLUE-BUTTON NEXT 2.8.6" – "GREEN-BUTTON 1.6.0" (и в списке видеоплагинов Lampa);
+ *  версия оригинала указана только в пункте "Личная доработка".
  * Если оригинал не найден за 60 с, дополнение ничего не делает.
  * Strict ES5 (старые телевизоры).
  */
@@ -291,7 +293,35 @@
   var NAME_RE = /BLUE-BUTTON(?: NEXT)?/g;
   // the author line and the link to the original keep the original name
   function keepName(t) { return /ANDRPROD|Оригинал|Оригінал|fikus-sup4ik/.test(t); }
-  function renameText(t) { return keepName(t) ? t : t.replace(NAME_RE, 'GREEN-BUTTON'); }
+  // "BLUE-BUTTON NEXT 2.8.6" / "BLUE-BUTTON NEXT v2.8.6" -> "GREEN-BUTTON 1.6.0": the version of the original
+  // is replaced by the version of this add-on; the original version stays only in the "Личная доработка" note
+  var versionRe = null;
+  function nameVersionRe() {
+    if (versionRe) return versionRe;
+    var v = window.BB8 && window.BB8.VERSION;
+    if (!v) return null;
+    versionRe = new RegExp('BLUE-BUTTON(?: NEXT)?( v| )' + String(v).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![0-9])', 'g');
+    return versionRe;
+  }
+  function renameText(t) {
+    if (keepName(t)) return t;
+    var re = nameVersionRe();
+    if (re) t = t.replace(re, function (m, sep) { return 'GREEN-BUTTON' + sep + ADDON_VERSION; });
+    return t.replace(NAME_RE, 'GREEN-BUTTON');
+  }
+
+  // Lampa's list of video plugins: the original registers itself there as "BLUE-BUTTON NEXT 2.8.6"
+  function renameManifest(BB) {
+    var list = L().Manifest && L().Manifest.plugins;
+    if (!list || !list.length) return;
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      if (!p || p.component !== BB.COMPONENT_ID) continue;
+      p.name = 'GREEN-BUTTON';
+      p.version = ADDON_VERSION;
+      p.description = 'GREEN-BUTTON ' + ADDON_VERSION + ' – личная доработка BLUE-BUTTON NEXT ' + BB.VERSION + ' (автор ANDRPROD)';
+    }
+  }
 
   function renameNode(node) {
     if (!node) return;
@@ -688,7 +718,7 @@
       field: {
         name: 'Личная доработка ' + ADDON_VERSION,
         description: 'Это не официальная версия. GREEN-BUTTON – зелёная кнопка, фильтр качества и другие изменения поверх плагина ' +
-          'BLUE-BUTTON NEXT (автор ANDRPROD). Оригинал: ' + ORIGINAL_URL
+          'BLUE-BUTTON NEXT ' + (BB.VERSION || '') + ' (автор ANDRPROD). Оригинал: ' + ORIGINAL_URL
       },
       onChange: function () {
         try { L().Noty.show('Оригинал плагина: ' + ORIGINAL_URL); } catch (e) {}
@@ -714,6 +744,7 @@
     try { wrapHttp(BB); } catch (e10) {}
     try { renameDict(BB); } catch (e11) {}
     try { recolorCss(); watchNames(); } catch (e12) {}
+    try { renameManifest(BB); } catch (e13) {}
     try {
       if (window.Lampa.Storage.listener && typeof window.Lampa.Storage.listener.follow === 'function') {
         window.Lampa.Storage.listener.follow('change', function (e) {
