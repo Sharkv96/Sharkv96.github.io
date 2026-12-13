@@ -17,7 +17,8 @@
     if (window.plugin_export_ready) return;
     window.plugin_export_ready = true;
 
-    var VERSION = '2.0.0';
+    var VERSION = '2.1.0';
+    var PAGE = 'https://sharkv96.github.io/lampa/backup.html';
     var FORMAT = 'lampa-plugin-export';
 
     try {
@@ -98,6 +99,28 @@
     }
 
     function today() { return new Date().toISOString().slice(0, 10); }
+
+    /* Приложение Lampa на Android не умеет сохранять и открывать файлы: это делает браузер */
+    function isAndroidApp() {
+        return typeof window.AndroidJS !== 'undefined' && typeof window.AndroidJS.openBrowser === 'function';
+    }
+
+    function openBrowser(url) {
+        try { if (Lampa.Android && Lampa.Android.openBrowser) return Lampa.Android.openBrowser(url); } catch (e) {}
+        window.AndroidJS.openBrowser(url);
+    }
+
+    function b64url(text) {
+        return btoa(unescape(encodeURIComponent(text))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    /* Текст уходит в часть ссылки после "#": браузер не отправляет её на сервер */
+    function saveViaBrowser(text, name, mime, title) {
+        var url = PAGE + '#' + b64url(JSON.stringify({ name: name, mime: mime, title: title || '', text: text }));
+        if (url.length > 1500000) { Lampa.Noty.show('Слишком большой для браузера, используйте копирование'); return; }
+        Lampa.Noty.show('Открываю браузер…');
+        openBrowser(url);
+    }
 
     function plural(n, one, few, many) {
         var m10 = n % 10, m100 = n % 100;
@@ -540,7 +563,7 @@
             document.body.appendChild(a);
             a.click();
             setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 1000);
-            Lampa.Noty.show('Файл ' + name + ' сохранён (если устройство поддерживает загрузку)');
+            Lampa.Noty.show('Файл ' + name + ' отправлен на загрузку. Если его нет в папке "Загрузки", используйте копирование');
         } catch (e) { Lampa.Noty.show('Сохранение файла не поддерживается: ' + e.message); }
     }
 
@@ -563,14 +586,18 @@
             title: 'Отчёт готов (' + text.length + ' символов)',
             items: [
                 { title: 'Скопировать в буфер обмена', action: 'copy' },
-                { title: 'Сохранить файл .md', action: 'file' },
+                isAndroidApp()
+                    ? { title: 'Сохранить файл через браузер', subtitle: 'Откроется браузер с кнопкой "Сохранить файл"', action: 'browser' }
+                    : { title: 'Сохранить файл .md', action: 'file' },
                 { title: 'Показать на экране', action: 'show' }
             ],
             onSelect: function (item) {
                 if (item.action === 'show') return show(text);
                 back();
+                var name = fileBase + '-' + today() + '.md';
                 if (item.action === 'copy') copy(text, 'Отчёт скопирован в буфер обмена');
-                else download(text, fileBase + '-' + today() + '.md', 'text/markdown');
+                else if (item.action === 'browser') saveViaBrowser(text, name, 'text/markdown', 'отчёт');
+                else download(text, name, 'text/markdown');
             },
             onBack: back
         });
@@ -582,13 +609,17 @@
         Lampa.Select.show({
             title: 'Бэкап готов: ' + count + ' ' + plural(count, 'значение', 'значения', 'значений'),
             items: [
-                { title: 'Сохранить файл .json', subtitle: Math.max(1, Math.round(text.length / 1024)) + ' КБ', action: 'file' },
-                { title: 'Скопировать в буфер обмена', subtitle: 'Если файл не сохраняется: на другом устройстве "Загрузить бэкап" – "Вставить текст"', action: 'copy' }
+                isAndroidApp()
+                    ? { title: 'Сохранить файл через браузер', subtitle: Math.max(1, Math.round(text.length / 1024)) + ' КБ. Откроется браузер с кнопкой "Сохранить файл"', action: 'browser' }
+                    : { title: 'Сохранить файл .json', subtitle: Math.max(1, Math.round(text.length / 1024)) + ' КБ', action: 'file' },
+                { title: 'Скопировать в буфер обмена', subtitle: 'На другом устройстве: "Загрузить бэкап" – "Вставить скопированный бэкап"', action: 'copy' }
             ],
             onSelect: function (item) {
                 back();
+                var name = fileBase + '-' + today() + '.json';
                 if (item.action === 'copy') copy(text, 'Бэкап скопирован в буфер обмена');
-                else download(text, fileBase + '-' + today() + '.json', 'application/json');
+                else if (item.action === 'browser') saveViaBrowser(text, name, 'application/json', obj.title);
+                else download(text, name, 'application/json');
             },
             onBack: back
         });
@@ -700,10 +731,9 @@
         var nav = window.navigator;
         if (nav && nav.clipboard && nav.clipboard.readText) {
             nav.clipboard.readText().then(function (t) {
-                if (t) confirmImport(t);
+                if (parseBackup(t)) confirmImport(t);
                 else pasteText();
             }, function () {
-                Lampa.Noty.show('Нет доступа к буферу обмена, вставьте текст вручную');
                 pasteText();
             });
         } else pasteText();
@@ -723,17 +753,19 @@
     function runRestore() {
         Lampa.Select.show({
             title: 'Загрузить бэкап',
-            items: [
-                { title: 'Выбрать файл', subtitle: 'Если устройство умеет открывать файлы', action: 'file' },
-                { title: 'Из буфера обмена', action: 'clip' },
-                { title: 'Вставить текст', action: 'paste' },
+            items: isAndroidApp() ? [
+                { title: 'Вставить скопированный бэкап', action: 'clip' },
+                { title: 'Открыть файл через браузер', subtitle: 'Браузер скопирует текст файла, потом вернитесь и вставьте', action: 'browser' }
+            ] : [
+                { title: 'Выбрать файл', action: 'file' },
+                { title: 'Вставить скопированный бэкап', action: 'clip' },
                 { title: 'По ссылке', action: 'url' }
             ],
             onSelect: function (item) {
                 back();
                 if (item.action === 'file') pickFile();
                 else if (item.action === 'clip') fromClipboard();
-                else if (item.action === 'paste') pasteText();
+                else if (item.action === 'browser') openBrowser(PAGE);
                 else fromUrl();
             },
             onBack: back
@@ -761,7 +793,7 @@
         button('plugin_export_one', 'Настройки одного плагина', 'Показать или сохранить для переноса', runPlugin);
         title('plugin_export_t2', 'Перенос на другое устройство');
         button('plugin_export_backup', 'Сохранить бэкап', 'Плагины и настройки в файл, без аккаунта CUB', runBackup);
-        button('plugin_export_restore', 'Загрузить бэкап', 'Из файла, буфера обмена, текста или по ссылке', runRestore);
+        button('plugin_export_restore', 'Загрузить бэкап', 'Из скопированного текста или из файла', runRestore);
     }
 
     if (window.appready) init();

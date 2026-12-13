@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Экспорт плагинов Lampa</title>
+<style>
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #1d1f23; color: #eee; }
+  main { max-width: 34em; margin: 0 auto; padding: 1.5em 1.2em 3em; }
+  h1 { font-size: 1.35em; margin: 0 0 .4em; }
+  p { line-height: 1.45; color: #c8c8c8; }
+  .info { background: #2a2d33; border-radius: .8em; padding: .9em 1em; margin: 1em 0; }
+  .info b { color: #fff; }
+  button { display: block; width: 100%; margin: .7em 0; padding: 1em; font-size: 1.05em; border: 0; border-radius: .8em; background: #3a3e46; color: #fff; }
+  button.main { background: #fff; color: #111; font-weight: 600; }
+  button:disabled { opacity: .4; }
+  .msg { min-height: 1.4em; color: #8fe3a8; text-align: center; }
+  .warn { color: #f0c27b; }
+  input[type=file] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <section id="save" hidden>
+    <h1>Сохранить из Lampa</h1>
+    <div class="info" id="saveInfo"></div>
+    <button class="main" id="btnSave">Сохранить файл</button>
+    <button id="btnShare" hidden>Отправить в приложение</button>
+    <button id="btnCopy">Скопировать текст</button>
+    <p class="msg" id="saveMsg"></p>
+    <p>Файл сохраняется в папку "Загрузки" (Download). На другом устройстве: Lampa → Настройки → "Экспорт плагинов" → "Загрузить бэкап".</p>
+  </section>
+
+  <section id="open" hidden>
+    <h1>Загрузить бэкап в Lampa</h1>
+    <p>Выберите файл бэкапа. Его текст скопируется в буфер обмена. Потом вернитесь в Lampa и нажмите "Загрузить бэкап" → "Вставить скопированный бэкап".</p>
+    <button class="main" id="btnPick">Выбрать файл</button>
+    <input type="file" id="file" accept=".json,application/json,text/plain">
+    <button id="btnCopy2" hidden>Скопировать ещё раз</button>
+    <p class="msg" id="openMsg"></p>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  /* Данные приходят в части ссылки после "#": она не отправляется на сервер. Сразу убираем её из адреса и истории. */
+  var hash = location.hash.slice(1);
+  if (hash) try { history.replaceState(null, '', location.pathname); } catch (e) {}
+
+  function decode(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    return decodeURIComponent(escape(atob(s)));
+  }
+
+  function copyText(text, done) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    else fallback();
+  }
+
+  function kb(text) { return Math.max(1, Math.round(new Blob([text]).size / 1024)) + ' КБ'; }
+
+  var payload = null;
+  if (hash) {
+    try { payload = JSON.parse(decode(hash)); } catch (e) { payload = null; }
+  }
+
+  if (payload && typeof payload.text === 'string') {
+    var name = String(payload.name || 'lampa.json').replace(/[\\\/:*?"<>|]/g, '_');
+    var mime = payload.mime || 'application/json';
+    var text = payload.text;
+    document.getElementById('save').hidden = false;
+    var info = document.getElementById('saveInfo');
+    info.innerHTML = '';
+    var b = document.createElement('b');
+    b.textContent = name;
+    info.appendChild(b);
+    info.appendChild(document.createTextNode(' – ' + kb(text) + (payload.title ? ', ' + payload.title : '')));
+    var msg = document.getElementById('saveMsg');
+
+    document.getElementById('btnSave').onclick = function () {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: mime + ';charset=utf-8' }));
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 2000);
+      msg.textContent = 'Браузер сохраняет файл в "Загрузки"';
+    };
+
+    var file = null;
+    try { file = new File([text], name, { type: mime }); } catch (e) {}
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      var sh = document.getElementById('btnShare');
+      sh.hidden = false;
+      sh.onclick = function () {
+        navigator.share({ files: [file], title: name }).then(function () { msg.textContent = 'Отправлено'; }, function () {});
+      };
+    }
+
+    document.getElementById('btnCopy').onclick = function () {
+      copyText(text, function (ok) { msg.textContent = ok ? 'Скопировано' : 'Не удалось скопировать'; });
+    };
+  } else {
+    document.getElementById('open').hidden = false;
+    var input = document.getElementById('file');
+    var omsg = document.getElementById('openMsg');
+    var last = '';
+    if (hash) { omsg.className = 'msg warn'; omsg.textContent = 'Ссылка повреждена: данные не прочитались. Вернитесь в Lampa и попробуйте ещё раз.'; }
+    document.getElementById('btnPick').onclick = function () { input.click(); };
+    input.onchange = function () {
+      var f = input.files && input.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        last = String(r.result || '');
+        var ok = false;
+        try { ok = JSON.parse(last).format === 'lampa-plugin-export'; } catch (e) {}
+        if (!ok) { omsg.className = 'msg warn'; omsg.textContent = 'Это не бэкап "Экспорт плагинов"'; return; }
+        copyText(last, function (done) {
+          omsg.className = done ? 'msg' : 'msg warn';
+          omsg.textContent = done ? 'Скопировано. Вернитесь в Lampa и вставьте.' : 'Не удалось скопировать, нажмите "Скопировать ещё раз"';
+          document.getElementById('btnCopy2').hidden = false;
+        });
+      };
+      r.readAsText(f);
+    };
+    document.getElementById('btnCopy2').onclick = function () {
+      copyText(last, function (done) { omsg.textContent = done ? 'Скопировано' : 'Не удалось скопировать'; });
+    };
+  }
+})();
+</script>
+</body>
+</html>
