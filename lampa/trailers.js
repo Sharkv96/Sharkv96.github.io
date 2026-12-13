@@ -12,7 +12,7 @@
     window.trailers_plugin_ready = true;
 
     try {
-        Lampa.Manifest.plugins = { type: 'other', version: '1.1.0', name: 'Трейлеры', description: 'Кнопка "Трейлеры" на карточке: все трейлеры и тизеры из TMDB', component: 'trailers_plugin' };
+        Lampa.Manifest.plugins = { type: 'other', version: '1.2.0', name: 'Трейлеры', description: 'Кнопка "Трейлеры" на карточке: все трейлеры и тизеры из TMDB', component: 'trailers_plugin' };
     } catch (e) {}
 
     var LANG_ORDER = ['ru', 'uk', 'en'];
@@ -197,7 +197,12 @@
             try {
                 var render = e.object && e.object.activity && e.object.activity.render();
                 var movie = (e.data && e.data.movie) || (e.object && e.object.card);
-                if (render && render.find && movie) addButton(render, movie);
+                if (render && render.find && movie) {
+                    addButton(render, movie);
+                    /* Стандартный пункт "Трейлеры" Lampa (меню "Источник") дублирует наш.
+                       Lampa собирает меню из кнопок карточки в момент нажатия, поэтому кнопку достаточно убрать. */
+                    render.find('.view--trailer').remove();
+                }
             } catch (err) {}
         });
     }
