@@ -10,6 +10,10 @@
     if (window.flixio_no_dup_ratings) return;
     window.flixio_no_dup_ratings = true;
 
+    try {
+        Lampa.Manifest.plugins = { type: 'other', version: '1.0.0', name: 'Flixio: без дубля рейтингов', description: 'Прячет вторую строку рейтингов Flixio на обычной карточке', component: 'flixio_no_dup_ratings' };
+    } catch (e) {}
+
     var style = document.createElement('style');
     style.textContent = '.full-start-new:not(.applecation) .applecation__ratings{display:none!important}';
     document.head.appendChild(style);

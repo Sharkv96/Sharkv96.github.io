@@ -11,6 +11,10 @@
     if (window.plugin_export_ready) return;
     window.plugin_export_ready = true;
 
+    try {
+        Lampa.Manifest.plugins = { type: 'other', version: '1.1.0', name: 'Экспорт плагинов', description: 'Отчёт: список плагинов, настройки и всё про логотипы', component: 'plugin_export' };
+    } catch (e) {}
+
     var SECRET_RE = /token|pass|auth|secret|email|mail|uid|guid|unic|_id$|_did$|cookie|account|login|profile|device|session|phone|key$|_key|apikey|credential|ticket|payload|peregon|_nws|nws_|telemetry/i;
     var EMAIL_RE = /[\w.+-]+@[\w-]+\.[\w.]+/g;
     var LOGO_RE = /logo|лого/i;

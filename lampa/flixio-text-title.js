@@ -8,6 +8,10 @@
     if (window.flixio_text_title) return;
     window.flixio_text_title = true;
 
+    try {
+        Lampa.Manifest.plugins = { type: 'other', version: '1.0.0', name: 'Flixio: название вместо логотипа', description: 'Текстовое название фильма вместо логотипа на карточке в стиле Apple TV', component: 'flixio_text_title' };
+    } catch (e) {}
+
     var css = [
         '.applecation .applecation__logo{display:none!important}',
         '.applecation .full-start-new__title{display:block!important}',
