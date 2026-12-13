@@ -5,7 +5,7 @@
  * Оригинал: https://fikus-sup4ik.github.io/sinia_knopka.io/blue_button
  *
  * Ставится в Lampa отдельной ссылкой ПОСЛЕ оригинала. Файл оригинала не меняет:
- *   1. кнопка на карточке – тёмно-зелёная (#16a34a);
+ *   1. кнопка на карточке – белые буквы GB на обычном фоне, как у соседних кнопок;
  *   2. логотип на экране поиска убран, в настройках плагина – строка о доработке и ссылка на оригинал;
  *   3. в настройках – "Качество": показываются только варианты выбранного качества,
  *      а если их нет – ближайшее качество выше и ближайшее ниже;
@@ -35,8 +35,6 @@
 
   var ADDON_VERSION = '1.6.0';
   var ORIGINAL_URL = 'https://fikus-sup4ik.github.io/sinia_knopka.io/blue_button';
-  var GREEN = '#16a34a';
-  var GREEN_SOFT = 'rgba(22,163,74,.3)';
   var QUALITY_KEY = 'bbx_quality';
   var QUALITY_VALUES = { all: 'Любое', '2160': '4K (2160p)', '1440': '2K (1440p)', '1080': '1080p', '720': '720p', '480': '480p' };
 
@@ -48,9 +46,8 @@
   function injectCss() {
     if (document.getElementById('bbx-green-css')) return;
     var css =
-      '.full-start__button.button--bb3{background:' + GREEN_SOFT + '!important}' +
-      '.full-start__button.button--bb3.focus,.full-start__button.button--bb3:hover{background:' + GREEN + '!important;color:#fff!important}' +
-      '.full-start__button.button--bb3 svg circle{fill:' + GREEN + '!important}' +
+      // the card button: white letters GB on the usual background, like the other buttons of the row
+      '.full-start__button.button--bb3 svg.bbx-gb path{fill:none!important;stroke:currentColor!important}' +
       // compact result rows: quality on the left, voice and source on the right
       '.bb5-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.6em!important}' +
       '@media(max-width:860px){.bb5-cards{grid-template-columns:1fr!important}}' +
@@ -71,6 +68,24 @@
     s.type = 'text/css';
     s.appendChild(document.createTextNode(css));
     (document.head || document.documentElement).appendChild(s);
+  }
+
+  // ---------------------------------------------------------------- 1. кнопка GB
+  // Letters drawn with lines, so they look the same on every TV whatever fonts it has
+  var GB_ICON = '<svg class="bbx-gb" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<path d="M14.14 11.53A5.4 5.4 0 1 0 15.4 15.2H11.4M18.6 9.6V20.4M18.6 9.6H22.4A2.7 2.7 0 0 1 22.4 15H18.6' +
+    'M18.6 15H22.8A2.7 2.7 0 0 1 22.8 20.4H18.6" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+
+  function gbIcon() {
+    var list = document.querySelectorAll('.full-start__button.button--bb3');
+    for (var i = 0; i < list.length; i++) {
+      var svg = list[i].querySelector('svg');
+      if (svg && /\bbbx-gb\b/.test(svg.getAttribute('class') || '')) continue;
+      var tmp = document.createElement('div');
+      tmp.innerHTML = GB_ICON;
+      if (svg) svg.parentNode.replaceChild(tmp.firstChild, svg);
+      else list[i].insertBefore(tmp.firstChild, list[i].firstChild);
+    }
   }
 
   // ---------------------------------------------------------------- 3. качество
@@ -274,6 +289,7 @@
     if (typeof MutationObserver === 'undefined' || !document.body) return;
     var listObs = null, watched = null;
     new MutationObserver(function () {
+      try { gbIcon(); } catch (eg) {}
       try { updateQualityChip(); } catch (eq) {}
       try { removeSupport(); } catch (es) {}
       try { rewritePartialNote(); } catch (en) {}
