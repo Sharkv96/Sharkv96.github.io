@@ -12,7 +12,7 @@
     window.trailers_plugin_ready = true;
 
     try {
-        Lampa.Manifest.plugins = { type: 'other', version: '1.0.0', name: 'Трейлеры', description: 'Кнопка "Трейлеры" на карточке: все трейлеры и тизеры из TMDB', component: 'trailers_plugin' };
+        Lampa.Manifest.plugins = { type: 'other', version: '1.1.0', name: 'Трейлеры', description: 'Кнопка "Трейлеры" на карточке: все трейлеры и тизеры из TMDB', component: 'trailers_plugin' };
     } catch (e) {}
 
     var LANG_ORDER = ['ru', 'uk', 'en'];
@@ -28,9 +28,25 @@
         'Bloopers': 'Неудачные дубли'
     };
 
-    var ICON = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-        '<rect x="2.5" y="4.5" width="19" height="15" rx="3" stroke="currentColor" stroke-width="2"/>' +
-        '<path d="M10 9v6l5-3-5-3z" fill="currentColor"/></svg>';
+    /* Вариант 4b: красная плашка, треугольник и буквы YT. Буквы нарисованы линиями,
+       чтобы не зависеть от шрифтов устройства. */
+    var ICON = '<svg class="trailers-x-icon" viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect class="tx-bg" x="0.5" y="6" width="29" height="18" rx="5"/>' +
+        '<path class="tx-play" d="M4.8 10.4v9.2l6.4-4.6z"/>' +
+        '<path class="tx-yt" d="M13.6 11.2l3 4.1 3-4.1M16.6 15.3v4.3M20.4 12.2h6M23.4 12.2v7.4"/></svg>';
+
+    /* Темы Lampa перекрашивают иконки кнопок в currentColor, поэтому цвета закреплены. */
+    var CSS = '.button--trailers-x .trailers-x-icon .tx-bg{fill:#e53935!important;stroke:none!important}' +
+        '.button--trailers-x .trailers-x-icon .tx-play{fill:#fff!important;stroke:none!important}' +
+        '.button--trailers-x .trailers-x-icon .tx-yt{fill:none!important;stroke:#fff!important;stroke-width:2.1!important}';
+
+    function addStyle() {
+        if (document.getElementById('trailers-x-style')) return;
+        var style = document.createElement('style');
+        style.id = 'trailers-x-style';
+        style.textContent = CSS;
+        document.head.appendChild(style);
+    }
 
     function mediaType(movie) {
         if (movie.method === 'tv' || movie.media_type === 'tv') return 'tv';
@@ -175,6 +191,7 @@
     }
 
     function init() {
+        addStyle();
         Lampa.Listener.follow('full', function (e) {
             if (!e || (e.type !== 'complite' && e.type !== 'complete')) return;
             try {
