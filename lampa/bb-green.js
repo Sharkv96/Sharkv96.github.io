@@ -65,6 +65,9 @@
       '.bb5-card__title{font-size:.95em!important;opacity:.75}' +
       '.bb5-card__sub{font-size:1.02em!important;opacity:1!important;font-weight:600;margin-top:.15em!important}' +
       '.bb5-card__src{font-size:.82em!important}' +
+      '.bbx-tl .time-line{margin-top:.45em}' +
+      '.bbx-tl .time-line-details{display:block;margin-top:.3em;font-size:.8em;opacity:.8}' +
+      '.bbx-tl .time-line.hide ~ .time-line-details{display:none}' +
       '.bb5-chip--support{display:none!important}' +
       TV_CSS + BADGE_CSS;
     var s = document.createElement('style');
@@ -137,6 +140,98 @@
           img.setAttribute('src', stillUrl(eps[ep]));
         });
       })(num.parentNode, parseInt(m[1], 10), parseInt(m[2], 10));
+    }
+  }
+
+  // ---------------------------------------------------------------- тайм-коды
+  // The original saves progress under its own key ("id_season_episode") and draws no progress bar.
+  // Here the player gets Lampa's usual key (the one Lampa itself uses for series and films),
+  // and every result row shows the bar and the time, like WTCH.
+  function tlInfo(card, season, episode) {
+    var Lm = L();
+    if (!card || !Lm.Utils || !Lm.Utils.hash || !Lm.Timeline) return null;
+    var tv = !!card.original_name && season !== null && season !== undefined && episode !== null && episode !== undefined;
+    var hash;
+    if (tv) {
+      season = parseInt(season, 10); episode = parseInt(episode, 10);
+      if (isNaN(season) || isNaN(episode)) return null;
+      hash = Lm.Utils.hash([season, season > 10 ? ':' : '', episode, card.original_name].join(''));
+    } else {
+      var t = card.original_title || card.original_name || card.title || card.name;
+      if (!t) return null;
+      hash = Lm.Utils.hash(t);
+    }
+    var meta = null;
+    try { if (Lm.Timeline.link) meta = tv ? Lm.Timeline.link(card, season, episode) : Lm.Timeline.link(card); } catch (e) {}
+    return Lm.Timeline.view(hash, meta || undefined);
+  }
+
+  var playCtx = null;
+
+  function fixTimeline(data) {
+    if (!data || !playCtx || Date.now() > playCtx.until) return;
+    var items = playCtx.items, it = null;
+    for (var i = 0; i < items.length; i++) if (items[i] && items[i].url && items[i].url === data.url) { it = items[i]; break; }
+    if (!it) return;
+    var tl = tlInfo(playCtx.card, it.mediaType === 'tv' ? it.season : null, it.mediaType === 'tv' ? it.episode : null);
+    if (tl) data.timeline = tl;
+  }
+
+  function wrapPlayer(BB) {
+    var PM = BB.PlayerManager, P = L().Player;
+    if (!PM || typeof PM.play !== 'function' || !P || typeof P.play !== 'function' || PM.__bbxTl) return;
+    PM.__bbxTl = true;
+    var origPM = PM.play;
+    PM.play = function (item, all, query) {
+      // rows of other plugins are started by those plugins with their own time codes
+      playCtx = item && !(item.resolveType === 'plugin_harvest' && !item.url)
+        ? { items: [item].concat(all || []), card: (query && query.rawCard) || activeMovie(), until: Date.now() + 120000 }
+        : null;
+      return origPM.apply(this, arguments);
+    };
+    var origPlay = P.play;
+    P.play = function (data) {
+      try { fixTimeline(data); } catch (e) {}
+      if (playCtx) setTimeout(function () { playCtx = null; }, 0); // the playlist follows right away
+      return origPlay.apply(this, arguments);
+    };
+    if (typeof P.playlist === 'function') {
+      var origList = P.playlist;
+      P.playlist = function (list) {
+        try { if (list && list.length) for (var i = 0; i < list.length; i++) fixTimeline(list[i]); } catch (e) {}
+        return origList.apply(this, arguments);
+      };
+    }
+  }
+
+  function rowTimelines() {
+    var cards = document.querySelectorAll('.bb5-card');
+    if (!cards.length) return;
+    var movie = activeMovie();
+    if (!movie) return;
+    var T = L().Timeline;
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      if (c.getAttribute('data-bbx-tl')) continue;
+      c.setAttribute('data-bbx-tl', '1');
+      var body = c.querySelector('.bb5-card__body');
+      if (!body) continue;
+      var num = c.querySelector('.bb5-card__epnum');
+      var tl;
+      if (num) {
+        var m = /S(\d+)E(\d+)/i.exec(num.textContent || '');
+        if (!m) continue;
+        tl = tlInfo(movie, m[1], m[2]);
+      } else {
+        if (movie.original_name) continue; // a series row without an episode number
+        tl = tlInfo(movie, null, null);
+      }
+      if (!tl) continue;
+      try {
+        var box = window.$('<div class="bbx-tl"></div>');
+        box.append(T.render(tl)).append(T.details(tl));
+        window.$(body).append(box);
+      } catch (e) {}
     }
   }
 
@@ -361,6 +456,7 @@
     new MutationObserver(function () {
       try { gbIcon(); } catch (eg) {}
       try { episodeStills(); } catch (est) {}
+      try { rowTimelines(); } catch (etl) {}
       try { updateQualityChip(); } catch (eq) {}
       try { removeSupport(); } catch (es) {}
       try { rewritePartialNote(); } catch (en) {}
@@ -842,6 +938,7 @@
     try { renameDict(BB); } catch (e11) {}
     try { recolorCss(); watchNames(); } catch (e12) {}
     try { renameManifest(BB); } catch (e13) {}
+    try { wrapPlayer(BB); } catch (e14) {}
     try {
       if (window.Lampa.Storage.listener && typeof window.Lampa.Storage.listener.follow === 'function') {
         window.Lampa.Storage.listener.follow('change', function (e) {
