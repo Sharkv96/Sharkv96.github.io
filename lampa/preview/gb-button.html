@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Кнопка GREEN-BUTTON: варианты GB</title>
+<style>
+body{margin:0;background:linear-gradient(180deg,#2a1c1e,#3a2326);font-family:Roboto,Segoe UI,Arial,sans-serif;color:#fff;padding:28px 30px}
+h1{font-size:22px;font-weight:500;margin:0 0 18px;opacity:.9}
+.v{display:flex;align-items:center;margin:0 0 20px}
+.num{width:34px;font-size:22px;font-weight:700;opacity:.85}
+.row{display:flex;gap:12px;align-items:center}
+.b{width:54px;height:43px;border-radius:12px;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff}
+.b svg{width:24px;height:24px}.b svg.gb{width:30px;height:30px}.b svg.yt{width:30px;height:30px}
+.t{outline:2px dashed rgba(255,255,255,.35);outline-offset:3px}
+.f{background:#fff;color:#000}
+.desc{margin-left:18px;font-size:14px;opacity:.75;max-width:330px;line-height:1.35}
+.sep{width:1px;height:30px;background:rgba(255,255,255,.15);margin:0 4px}
+.lbl{font-size:12px;opacity:.55;margin:0 0 6px 34px}
+text{font-family:Arial Black,Arial,Helvetica,sans-serif;font-weight:900}
+</style></head><body>
+<h1>Кнопка GREEN-BUTTON: буквы GB, без цвета</h1>
+<div class="lbl">обычное состояние &nbsp;&nbsp;·&nbsp;&nbsp; кнопка в фокусе</div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="cplay" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="19" cy="12" r="2.2" fill="currentColor"/></symbol>
+<symbol id="yt" viewBox="0 0 30 30"><rect x="0.5" y="6" width="29" height="18" rx="5" fill="#e53935"/><path d="M4.8 10.4v9.2l6.4-4.6z" fill="#fff"/><path d="M13.6 11.2l3 4.1 3-4.1M16.6 15.3v4.3M20.4 12.2h6M23.4 12.2v7.4" fill="none" stroke="#fff" stroke-width="2.1"/></symbol>
+<symbol id="g1" viewBox="0 0 30 30"><text x="15" y="20.5" text-anchor="middle" font-size="15" fill="currentColor" letter-spacing=".5">GB</text></symbol>
+<symbol id="g2" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12.5" fill="none" stroke="currentColor" stroke-width="2"/><text x="15" y="19.3" text-anchor="middle" font-size="11" fill="currentColor">GB</text></symbol>
+<symbol id="g3" viewBox="0 0 30 30"><rect x="2" y="5.5" width="26" height="19" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><text x="15" y="19.4" text-anchor="middle" font-size="11.5" fill="currentColor">GB</text></symbol>
+<symbol id="g4" viewBox="0 0 30 30"><rect x="0.8" y="6" width="28.4" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 10.6v8.8l6-4.4z" fill="currentColor"/><text x="20.3" y="19.1" text-anchor="middle" font-size="9.5" fill="currentColor">GB</text></symbol>
+<symbol id="g5" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="currentColor"/><text x="15" y="19.3" text-anchor="middle" font-size="11" fill="#2a1c1e">GB</text></symbol>
+<symbol id="g6" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9.5v11l9-5.5z" fill="currentColor"/><text x="24.5" y="28.5" text-anchor="middle" font-size="7.5" fill="currentColor">GB</text></symbol>
+</defs></svg>
+<script>
+var v=[['g1','Только буквы GB, жирные.'],['g2','GB в круге – как соседняя кнопка воспроизведения, но с буквами.'],['g3','GB в рамке с закруглёнными углами.'],['g4','Треугольник и GB в рамке – тот же рисунок, что у кнопки YT, но белый.'],['g5','Белый круг с тёмными буквами. В фокусе круг становится чёрным.']];
+var h='';
+v.forEach(function(x,i){
+ function btn(f){var inner='<svg class="gb"><use href="#'+x[0]+'"/></svg>';if(x[0]=='g5'&&f)inner=inner.replace('#g5','#g5f');return '<div class="b '+(f?'f':'t')+'">'+inner+'</div>';}
+ h+='<div class="v"><div class="num">'+(i+1)+'</div><div class="row">'+btn(false)+
+ '<div class="b"><svg><use href="#cplay"/></svg></div><div class="b"><svg><use href="#book"/></svg></div><div class="b"><svg class="yt"><use href="#yt"/></svg></div><div class="b"><svg><use href="#dots"/></svg></div><div class="sep"></div>'+btn(true)+'</div><div class="desc">'+x[1]+'</div></div>';
+});
+document.write(h);
+</script>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="g5f" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="#000"/><text x="15" y="19.3" text-anchor="middle" font-size="11" fill="#fff">GB</text></symbol></defs></svg>
+<div style="font-size:13px;opacity:.55;margin-top:6px">Кнопка GREEN-BUTTON – первая в ряду, обведена пунктиром (в Lampa пунктира не будет). Фон кнопки обычный, как у соседних.</div>
+</body></html>
