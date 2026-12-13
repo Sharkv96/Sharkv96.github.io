@@ -1,10 +1,10 @@
 /*
  * Lampa plugin: "Трейлеры"
- * Добавляет на карточку фильма или сериала кнопку "Трейлеры".
- * Список берётся из TMDB (YouTube): сначала русские, потом украинские и английские,
+ * Кнопка YT на карточке фильма или сериала, пункт "Трейлеры" в меню "Источник"
+ * и значок YT на постерах, если у фильма есть трейлер.
+ * Список берётся из TMDB (YouTube). Языки и первый язык выбираются в настройках,
  * в каждом языке – официальные трейлеры, тизеры, затем остальные ролики.
  * Видео открывается встроенным плеером Lampa, в плейлисте весь список.
- * На постерах в каталоге – значок YT, если у фильма есть трейлер.
  */
 (function () {
     'use strict';
@@ -13,11 +13,47 @@
     window.trailers_plugin_ready = true;
 
     try {
-        Lampa.Manifest.plugins = { type: 'other', version: '1.3.0', name: 'Трейлеры', description: 'Кнопка "Трейлеры" на карточке и значок YT на постерах фильмов с трейлером', component: 'trailers_plugin' };
+        Lampa.Manifest.plugins = { type: 'other', version: '1.4.0', name: 'Трейлеры', description: 'Трейлеры из TMDB: кнопка на карточке, пункт в "Источнике", значок YT на постерах', component: 'trailers_x' };
     } catch (e) {}
 
-    var LANG_ORDER = ['ru', 'uk', 'en'];
+    /* ---------------------------------------------------------------- настройки */
+
+    var S = {
+        button: 'trx_button',        // 1. кнопка YT на карточке
+        source: 'trx_source',        // 2. пункт в меню "Источник"
+        badge: 'trx_badge',          // 3. значок YT на постерах
+        hideNative: 'trx_hide_native', // 4. убирать стандартный пункт трейлеров Lampa
+        langRu: 'trx_lang_ru',       // 6.1 языки
+        langUk: 'trx_lang_uk',
+        langEn: 'trx_lang_en',
+        langFirst: 'trx_lang_first'  // 6.2 первый язык
+    };
+
+    function on(name) {
+        var v = Lampa.Storage.get(name, true);
+        return v !== false && v !== 'false';
+    }
+
+    var ALL_LANGS = ['ru', 'uk', 'en'];
     var LANG_NAME = { ru: 'RU', uk: 'UA', en: 'EN' };
+
+    /* Выбранные языки в нужном порядке: первый язык, затем остальные как RU, UA, EN */
+    function langOrder() {
+        var enabled = { ru: on(S.langRu), uk: on(S.langUk), en: on(S.langEn) };
+        var first = Lampa.Storage.get(S.langFirst, 'ru');
+        var order = [];
+        if (enabled[first]) order.push(first);
+        ALL_LANGS.forEach(function (l) { if (enabled[l] && order.indexOf(l) < 0) order.push(l); });
+        return order;
+    }
+
+    /* Ролики без языка (часто тизеры без речи) показываются при любых настройках */
+    function noLang(code) { return !code || code === 'xx' || code === 'null'; }
+
+    function langAllowed(code, order) { return noLang(code) || order.indexOf(code) >= 0; }
+
+    /* ---------------------------------------------------------------- оформление */
+
     var TYPE_ORDER = ['Trailer', 'Teaser', 'Clip', 'Featurette', 'Behind the Scenes', 'Opening Credits', 'Bloopers'];
     var TYPE_NAME = {
         'Trailer': 'Трейлер',
@@ -36,7 +72,10 @@
         '<path class="tx-play" d="M4.8 10.4v9.2l6.4-4.6z"/>' +
         '<path class="tx-yt" d="M13.6 11.2l3 4.1 3-4.1M16.6 15.3v4.3M20.4 12.2h6M23.4 12.2v7.4"/></svg>';
 
-    /* Темы Lampa перекрашивают иконки кнопок в currentColor, поэтому цвета закреплены. */
+    /* Та же иконка, обрезанная по плашке, – для значка на постере */
+    var MARK_ICON = ICON.replace('viewBox="0 0 30 30"', 'viewBox="0 5.5 30 19"');
+
+    /* Темы Lampa перекрашивают иконки в currentColor, поэтому цвета закреплены. */
     var CSS = '.trailers-x-icon .tx-bg{fill:#e53935!important;stroke:none!important}' +
         '.trailers-x-icon .tx-play{fill:#fff!important;stroke:none!important}' +
         '.trailers-x-icon .tx-yt{fill:none!important;stroke:#fff!important;stroke-width:2.1!important}' +
@@ -53,8 +92,7 @@
         document.head.appendChild(style);
     }
 
-    /* Та же иконка, обрезанная по плашке, – для значка на постере */
-    var MARK_ICON = ICON.replace('viewBox="0 0 30 30"', 'viewBox="0 5.5 30 19"');
+    /* ---------------------------------------------------------------- TMDB */
 
     function mediaType(movie) {
         if (movie.method === 'tv' || movie.media_type === 'tv') return 'tv';
@@ -78,19 +116,23 @@
         } catch (e) { fail(e); }
     }
 
+    /* Запрашиваем все три языка сразу: от настроек зависит только показ, а кеш общий */
+    var VIDEO_PARAMS = { language: 'ru-RU', include_video_language: 'ru,uk,en,null' };
+
     function rank(list, value) {
         var i = list.indexOf(value);
         return i < 0 ? list.length : i;
     }
 
-    function sortVideos(videos) {
+    function sortVideos(videos, order) {
         var seen = {};
+        var langRank = function (code) { return noLang(code) ? order.length : rank(order, code) + (order.indexOf(code) < 0 ? 1 : 0); };
         return videos.filter(function (v) {
             if (!v || v.site !== 'YouTube' || !v.key || seen[v.key]) return false;
             seen[v.key] = true;
             return true;
         }).sort(function (a, b) {
-            return (rank(LANG_ORDER, a.iso_639_1) - rank(LANG_ORDER, b.iso_639_1)) ||
+            return (langRank(a.iso_639_1) - langRank(b.iso_639_1)) ||
                 (rank(TYPE_ORDER, a.type) - rank(TYPE_ORDER, b.type)) ||
                 ((b.official ? 1 : 0) - (a.official ? 1 : 0)) ||
                 String(b.published_at || '').localeCompare(String(a.published_at || ''));
@@ -99,20 +141,19 @@
 
     function loadVideos(movie, done) {
         var path = mediaType(movie) + '/' + movie.id + '/videos';
-        var all = [];
-        // Один запрос на все нужные языки; второй – запасной, без фильтра языка.
-        httpGet(tmdbUrl(path, { language: 'ru-RU', include_video_language: 'ru,uk,en,null' }), function (json) {
-            all = (json && json.results) || [];
-            if (all.length) return done(sortVideos(all));
+        var fallback = function (failedBefore) {
             httpGet(tmdbUrl(path, { language: 'en-US' }), function (json2) {
-                done(sortVideos((json2 && json2.results) || []));
-            }, function () { done(sortVideos(all), true); });
-        }, function () {
-            httpGet(tmdbUrl(path, { language: 'en-US' }), function (json2) {
-                done(sortVideos((json2 && json2.results) || []));
+                done((json2 && json2.results) || []);
             }, function () { done([], true); });
-        });
+        };
+        httpGet(tmdbUrl(path, VIDEO_PARAMS), function (json) {
+            var list = (json && json.results) || [];
+            if (list.length) done(list);
+            else fallback();
+        }, function () { fallback(true); });
     }
+
+    /* ---------------------------------------------------------------- список и плеер */
 
     function shortText(text, len) {
         text = String(text || '');
@@ -120,7 +161,8 @@
     }
 
     function describe(v) {
-        var parts = [LANG_NAME[v.iso_639_1] || (v.iso_639_1 || '').toUpperCase(), TYPE_NAME[v.type] || v.type];
+        var lang = noLang(v.iso_639_1) ? 'без языка' : (LANG_NAME[v.iso_639_1] || String(v.iso_639_1).toUpperCase());
+        var parts = [lang, TYPE_NAME[v.type] || v.type];
         if (v.official) parts.push('офиц.');
         if (v.published_at) parts.push(String(v.published_at).slice(0, 10));
         return parts.filter(Boolean).join(' · ');
@@ -151,7 +193,25 @@
     }
 
     function currentController() {
-        try { return Lampa.Controller.enabled().name; } catch (e) { return 'full_start'; }
+        try {
+            var name = Lampa.Controller.enabled().name;
+            /* Из меню "Источник" вызывают уже закрывающийся список – возвращаемся на карточку */
+            return name && name !== 'select' ? name : 'full_start';
+        } catch (e) { return 'full_start'; }
+    }
+
+    function showList(videos, back, title) {
+        Lampa.Select.show({
+            title: title,
+            items: videos.map(function (v, i) {
+                return { title: shortText(v.name, 70), subtitle: describe(v), index: i };
+            }),
+            onSelect: function (item) {
+                Lampa.Controller.toggle(back);
+                play(videos, item.index);
+            },
+            onBack: function () { Lampa.Controller.toggle(back); }
+        });
     }
 
     var busy = false;
@@ -161,39 +221,41 @@
         var back = currentController();
         Lampa.Noty.show('Ищу трейлеры…');
 
-        loadVideos(movie, function (videos, failed) {
+        loadVideos(movie, function (raw, failed) {
             busy = false;
-            if (!videos.length) {
+            var order = langOrder();
+            var all = sortVideos(raw, order);
+            if (!all.length) {
                 Lampa.Noty.show(failed ? 'Не удалось загрузить трейлеры' : 'Трейлеров не найдено');
                 return;
             }
+            Badges.remember(movie, raw);
+
+            var chosen = all.filter(function (v) { return langAllowed(v.iso_639_1, order); });
+            if (chosen.length) return showList(chosen, back, 'Трейлеры (' + chosen.length + ')');
+
+            /* На выбранных языках нет – предлагаем остальные */
             Lampa.Select.show({
-                title: 'Трейлеры (' + videos.length + ')',
-                items: videos.map(function (v, i) {
-                    return { title: shortText(v.name, 70), subtitle: describe(v), index: i };
-                }),
-                onSelect: function (item) {
-                    Lampa.Controller.toggle(back);
-                    play(videos, item.index);
-                },
-                onBack: function () {
-                    Lampa.Controller.toggle(back);
-                }
+                title: 'Нет трейлеров на выбранных языках',
+                items: [{ title: 'Показать на других языках (' + all.length + ')' }],
+                onSelect: function () { showList(all, back, 'Трейлеры, другие языки (' + all.length + ')'); },
+                onBack: function () { Lampa.Controller.toggle(back); }
             });
         });
     }
 
+    /* ---------------------------------------------------------------- значок на постерах
+       Проверяются только карточки, которые видны на экране; одновременно не больше
+       3 запросов. В кеше (7 дней) хранятся языки найденных роликов, поэтому смена
+       языков в настройках не требует новых запросов. */
 
-    /* ------------------------------------------------------------------
-       Значок на постере, если у фильма есть трейлер.
-       Проверяются только карточки, которые видны на экране; ответ TMDB
-       кешируется на 7 дней, одновременно идёт не больше 3 запросов.
-       ------------------------------------------------------------------ */
     var Badges = (function () {
-        var CACHE_KEY = 'trailers_x_cache';
+        var CACHE_KEY = 'trailers_x_cache2';
         var CACHE_DAYS = 7;
         var CACHE_MAX = 3000;
         var SKIP = '.hero-banner, .card--studio, .card--mood, .kino-card, .flixio-more-btn, .card-more, .card--collection, .card--person';
+
+        try { localStorage.removeItem('trailers_x_cache'); } catch (e) {} // формат версии 1.3 (только есть/нет)
 
         var cache = {};
         try { cache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') || {}; } catch (e) { cache = {}; }
@@ -211,11 +273,36 @@
             }, 2000);
         }
 
+        function keyOf(movie) { return mediaType(movie) + '_' + movie.id; }
+
+        /* Языки роликов: строка вида "ru,en,null"; пустая – роликов нет */
+        function langsOf(videos) {
+            var res = [];
+            (videos || []).forEach(function (v) {
+                if (!v || v.site !== 'YouTube' || !v.key) return;
+                var code = noLang(v.iso_639_1) ? 'null' : v.iso_639_1;
+                if (res.indexOf(code) < 0) res.push(code);
+            });
+            return res.join(',');
+        }
+
+        function store(key, videos) {
+            cache[key] = [langsOf(videos), Date.now()];
+            save();
+            return cache[key][0];
+        }
+
         function cached(key) {
             var c = cache[key];
-            if (!c) return null;
+            if (!c || typeof c[0] !== 'string') return null;
             if (Date.now() - c[1] > CACHE_DAYS * 864e5) { delete cache[key]; return null; }
-            return c[0] === 1;
+            return c[0];
+        }
+
+        function visible(langs) {
+            if (!langs) return false;
+            var order = langOrder();
+            return langs.split(',').some(function (code) { return langAllowed(code === 'null' ? '' : code, order); });
         }
 
         var queue = [], active = 0, pending = {};
@@ -232,21 +319,18 @@
         }
 
         function check(movie, cb, stillNeeded) {
-            var type = mediaType(movie);
-            var key = type + '_' + movie.id;
+            var key = keyOf(movie);
             var c = cached(key);
             if (c !== null) return cb(c);
             if (pending[key]) return pending[key].push(cb);
             pending[key] = [cb];
             queue.push(function (fin) {
                 if (!stillNeeded()) { delete pending[key]; return fin(); }
-                httpGet(tmdbUrl(type + '/' + movie.id + '/videos', { language: 'ru-RU', include_video_language: 'ru,uk,en,null' }), function (json) {
-                    var has = ((json && json.results) || []).some(function (v) { return v.site === 'YouTube' && v.key; });
-                    cache[key] = [has ? 1 : 0, Date.now()];
-                    save();
+                httpGet(tmdbUrl(mediaType(movie) + '/' + movie.id + '/videos', VIDEO_PARAMS), function (json) {
+                    var langs = store(key, (json && json.results) || []);
                     var cbs = pending[key] || [];
                     delete pending[key];
-                    cbs.forEach(function (f) { f(has); });
+                    cbs.forEach(function (f) { f(langs); });
                     fin();
                 }, function () { delete pending[key]; fin(); });
             });
@@ -272,10 +356,9 @@
             var movie = cardData(el);
             if (!movie || !movie.id || movie.size || !/^\d+$/.test(String(movie.id))) return;
             if (!(movie.title || movie.name || movie.original_title || movie.original_name)) return;
-            el.trx_has = null;
-            check(movie, function (has) {
-                el.trx_has = has;
-                if (has && inDom(el)) putMark(el);
+            check(movie, function (langs) {
+                el.trx_langs = langs;
+                if (visible(langs) && inDom(el) && on(S.badge)) putMark(el);
             }, function () { return inDom(el); });
         }
 
@@ -293,16 +376,41 @@
         }
 
         function process() {
+            if (!on(S.badge)) return;
             $('.card').each(function () {
                 var el = this;
                 /* Flixio при повторной отрисовке меток удаляет колонку целиком – возвращаем значок */
-                if (el.trx_has === true) { putMark(el); return; }
+                if (typeof el.trx_langs === 'string') { if (visible(el.trx_langs)) putMark(el); return; }
                 if (el.trx_seen) return;
                 el.trx_seen = true;
                 if ($(el).is(SKIP)) return;
                 if (io) io.observe(el);
                 else handle(el);
             });
+        }
+
+        /* После смены настроек: убрать значки и расставить заново по кешу */
+        function refresh() {
+            $('.trx-mark').remove();
+            $('.card').each(function () {
+                if (this.trx_langs === undefined) this.trx_seen = false;
+            });
+            process();
+        }
+
+        function clear() {
+            cache = {};
+            try { localStorage.removeItem(CACHE_KEY); } catch (e) {}
+            $('.trx-mark').remove();
+            $('.card').each(function () {
+                this.trx_seen = false;
+                delete this.trx_langs;
+            });
+            process();
+        }
+
+        function remember(movie, videos) {
+            store(keyOf(movie), videos);
         }
 
         function start() {
@@ -313,8 +421,10 @@
             run();
         }
 
-        return { start: start };
+        return { start: start, refresh: refresh, clear: clear, remember: remember };
     })();
+
+    /* ---------------------------------------------------------------- карточка */
 
     function addButton(render, movie) {
         if (render.find('.button--trailers-x').length) return;
@@ -331,22 +441,88 @@
         else container.append(btn);
     }
 
+    /* Lampa собирает меню "Источник" в момент нажатия "Смотреть" из видимых кнопок
+       скрытого блока .buttons--container: название – текст кнопки, иконка – её svg. */
+    function addSource(render, movie) {
+        var box = render.find('.buttons--container').first();
+        if (!box.length || box.find('.view--trailers-x').length) return;
+
+        var src = $('<div class="full-start__button selector view--trailers-x">' + ICON + '<span>Трейлеры</span></div>');
+        src.on('hover:enter', function () { open(movie); });
+        box.append(src);
+    }
+
+    function onFull(e) {
+        if (!e || (e.type !== 'complite' && e.type !== 'complete')) return;
+        try {
+            var render = e.object && e.object.activity && e.object.activity.render();
+            var movie = (e.data && e.data.movie) || (e.object && e.object.card);
+            if (!render || !render.find || !movie) return;
+
+            if (on(S.button)) addButton(render, movie);
+            if (on(S.source)) addSource(render, movie);
+            /* Стандартная кнопка трейлеров Lampa, которая попадает в меню "Источник" */
+            if (on(S.hideNative)) render.find('.view--trailer').remove();
+        } catch (err) {}
+    }
+
+    /* ---------------------------------------------------------------- раздел настроек */
+
+    function addSettings() {
+        var api = Lampa.SettingsApi;
+        if (!api || !api.addComponent) return;
+        var C = 'trailers_x';
+
+        api.addComponent({ component: C, name: 'Трейлеры', icon: ICON });
+
+        function title(text) {
+            api.addParam({ component: C, param: { name: 'trx_title_' + text.length + '_' + text.charCodeAt(0), type: 'title' }, field: { name: text } });
+        }
+        function trigger(name, label, descr, onChange) {
+            api.addParam({
+                component: C,
+                param: { name: name, type: 'trigger', 'default': true },
+                field: { name: label, description: descr || '' },
+                onChange: onChange || function () {}
+            });
+        }
+
+        title('Где показывать');
+        trigger(S.button, 'Кнопка YT на карточке', 'Красная кнопка в ряду кнопок фильма. Действует на новые карточки');
+        trigger(S.source, 'Пункт в меню "Источник"', 'Пункт "Трейлеры" в списке после нажатия "Смотреть"');
+        trigger(S.badge, 'Значок YT на постерах', 'Если у фильма есть трейлер на выбранных языках', Badges.refresh);
+        trigger(S.hideNative, 'Убирать стандартные трейлеры Lampa', 'Чтобы в меню "Источник" не было двух пунктов "Трейлеры"');
+
+        title('Языки');
+        trigger(S.langRu, 'Русский', '', Badges.refresh);
+        trigger(S.langUk, 'Українська', '', Badges.refresh);
+        trigger(S.langEn, 'English', 'Ролики без языка показываются всегда', Badges.refresh);
+        api.addParam({
+            component: C,
+            param: { name: S.langFirst, type: 'select', values: { ru: 'Русский', uk: 'Українська', en: 'English' }, 'default': 'ru' },
+            field: { name: 'Первый язык в списке', description: 'Остальные выбранные языки идут после него' },
+            onChange: function () {}
+        });
+
+        title('Кеш');
+        api.addParam({
+            component: C,
+            param: { name: 'trx_clear_cache', type: 'button' },
+            field: { name: 'Очистить кеш значков', description: 'Результаты проверки хранятся 7 дней. Очистите, если трейлер появился позже' },
+            onChange: function () {
+                Badges.clear();
+                Lampa.Noty.show('Кеш значков очищен');
+            }
+        });
+    }
+
+    /* ---------------------------------------------------------------- запуск */
+
     function init() {
         addStyle();
+        addSettings();
         Badges.start();
-        Lampa.Listener.follow('full', function (e) {
-            if (!e || (e.type !== 'complite' && e.type !== 'complete')) return;
-            try {
-                var render = e.object && e.object.activity && e.object.activity.render();
-                var movie = (e.data && e.data.movie) || (e.object && e.object.card);
-                if (render && render.find && movie) {
-                    addButton(render, movie);
-                    /* Стандартный пункт "Трейлеры" Lampa (меню "Источник") дублирует наш.
-                       Lampa собирает меню из кнопок карточки в момент нажатия, поэтому кнопку достаточно убрать. */
-                    render.find('.view--trailer').remove();
-                }
-            } catch (err) {}
-        });
+        Lampa.Listener.follow('full', onFull);
     }
 
     if (window.appready) init();
