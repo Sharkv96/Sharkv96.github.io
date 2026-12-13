@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Кнопка "Трейлеры": красная плашка YT</title>
+<style>
+body{margin:0;background:linear-gradient(180deg,#2a1c1e,#3a2326);font-family:Roboto,Segoe UI,Arial,sans-serif;color:#fff;padding:28px 30px}
+h1{font-size:22px;font-weight:500;margin:0 0 18px;opacity:.9}
+.v{display:flex;align-items:center;margin:0 0 20px}
+.num{width:44px;font-size:22px;font-weight:700;opacity:.85}
+.row{display:flex;gap:12px;align-items:center}
+.b{width:54px;height:43px;border-radius:12px;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff}
+.b svg{width:24px;height:24px}
+.b svg.yt{width:30px;height:30px}
+.green{background:#2f6b3a}
+.t{outline:2px dashed rgba(255,255,255,.35);outline-offset:3px}
+.f{background:#fff;color:#000}
+.desc{margin-left:18px;font-size:14px;opacity:.75;max-width:340px;line-height:1.35}
+.sep{width:1px;height:30px;background:rgba(255,255,255,.15);margin:0 4px}
+.lbl{font-size:12px;opacity:.55;margin:0 0 6px 44px}
+</style></head><body>
+<h1>Вариант 4: красная плашка с буквами YT</h1>
+<div class="lbl">обычное состояние &nbsp;&nbsp;·&nbsp;&nbsp; кнопка в фокусе</div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#2bb24c"/><path d="M10 8.5v7l5.5-3.5z" fill="#fff"/></symbol>
+<symbol id="cplay" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="19" cy="12" r="2.2" fill="currentColor"/></symbol>
+<!-- 4a: красная плашка, белые буквы YT -->
+<symbol id="a" viewBox="0 0 30 30"><rect x="1" y="6" width="28" height="18" rx="5" fill="#e53935"/><text x="15" y="19.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="12" fill="#fff" letter-spacing=".3">YT</text></symbol>
+<!-- 4b: треугольник + YT -->
+<symbol id="b" viewBox="0 0 30 30"><rect x="0.5" y="6" width="29" height="18" rx="5" fill="#e53935"/><path d="M5 10.5v9l6.2-4.5z" fill="#fff"/><text x="20.3" y="19.4" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="10.5" fill="#fff">YT</text></symbol>
+<!-- 4c: белая плашка с красными буквами (обводка) -->
+<symbol id="c" viewBox="0 0 30 30"><rect x="1.5" y="6.5" width="27" height="17" rx="5" fill="none" stroke="#e53935" stroke-width="2.2"/><text x="15" y="19.4" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="11.5" fill="#e53935">YT</text></symbol>
+<!-- 4d: красный круг YT -->
+<symbol id="d" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#e53935"/><text x="15" y="19.2" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="11" fill="#fff">YT</text></symbol>
+</defs></svg>
+<script>
+var v=[['a','4a','Красная плашка, белые буквы YT.'],['b','4b','Треугольник и YT на красной плашке. Видно и "видео", и "YouTube".'],['c','4c','Только красная рамка и красные буквы. Спокойнее, меньше цвета.'],['d','4d','Красный круг с YT. Форма как у зелёной кнопки слева.']];
+var h='';
+v.forEach(function(x){
+ function btn(f){return '<div class="b '+(f?'f':'t')+'"><svg class="yt"><use href="#'+x[0]+'"/></svg></div>';}
+ h+='<div class="v"><div class="num">'+x[1]+'</div><div class="row">'+
+ '<div class="b green"><svg><use href="#play"/></svg></div><div class="b"><svg><use href="#cplay"/></svg></div><div class="b"><svg><use href="#book"/></svg></div>'+
+ btn(false)+'<div class="b"><svg><use href="#dots"/></svg></div><div class="sep"></div>'+btn(true)+'</div><div class="desc">'+x[2]+'</div></div>';
+});
+document.write(h);
+</script>
+<div style="font-size:13px;opacity:.55;margin-top:6px">Новая кнопка обведена пунктиром (в Lampa пунктира не будет).</div>
+</body></html>
