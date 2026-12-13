@@ -323,8 +323,16 @@
     }
   }
 
+  // Lampa's Extensions screen shows the names the user gave to the plugins: they are not touched
+  function inExtensions(node) {
+    for (var n = node; n && n.nodeType !== 9; n = n.parentNode) {
+      if (n.nodeType === 1 && /(^|\s)extensions(__[a-z-]+)?(\s|$)/.test(n.className || '')) return true;
+    }
+    return false;
+  }
+
   function renameNode(node) {
-    if (!node) return;
+    if (!node || inExtensions(node)) return;
     if (node.nodeType === 3) {
       var v = node.nodeValue;
       if (v && v.indexOf('BLUE-BUTTON') !== -1) {
