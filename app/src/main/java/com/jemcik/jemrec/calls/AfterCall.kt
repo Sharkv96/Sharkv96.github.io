@@ -731,7 +731,7 @@ internal object AfterCall {
             context,
             Notification.Builder(context, channelFor(call))
                 .setSmallIcon(R.drawable.ic_notify_mic)
-                .setContentTitle("JemRec")
+                .setContentTitle("RecVoIP")
                 .setContentText(text)
                 .addExtras(recordingOf(call))
                 .setOnlyAlertOnce(true)

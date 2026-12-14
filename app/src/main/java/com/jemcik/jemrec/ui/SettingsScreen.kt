@@ -1456,7 +1456,7 @@ private fun addTile(context: Context, answered: (Int) -> Unit) {
     runCatching {
         context.getSystemService(StatusBarManager::class.java).requestAddTileService(
             ComponentName(context, RecorderTile::class.java),
-            "JemRec",
+            "RecVoIP",
             Icon.createWithResource(context, R.drawable.ic_tile),
             context.mainExecutor,
         ) { result ->

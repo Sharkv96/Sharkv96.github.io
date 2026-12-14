@@ -19,6 +19,10 @@ Both automatic deletion rules for live recordings default to off. Items you manu
 
 The modified sources add a messenger-only recorder mode and separate Android application identity, shell process, loopback port and storage names. They also add the first-run folder picker, enable the four requested messengers by default, and use the supplied RecVoIP launcher artwork. The original app's language remains English.
 
+## 1.18-recvoip.1 (2026-12-14)
+
+The Quick Settings tile, Android's dialog that adds it, and the after-call notice's title said "JemRec": the renaming had passed over "JemRec" standing alone, as log tags are. Now "RecVoIP". (versionCode 11801: a JemRec 1.18.1 merged later takes 11802.)
+
 ## 1.18 (2026-12-13)
 
 JemRec 1.18 merged: your own side of a messenger call raised by up to 18 dB where the phone records it quietly, never while the other person talks; Copy a report says by how much. Its new recorder classes are in com.recvoip.shell, as the rest.
