@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Автожурнал – прототип</title>
+<meta name="claude:search" content="Кликабельный прототип мобильного приложения для учёта обслуживания автомобиля: записи о ремонте и ТО с датой, пробегом, запчастями, ценой работы, валютой и фото. Показывает напоминания о замене расходников по пробегу и времени, редактируемые шаблоны и историю расходов. Выглядит как Android-приложение с нижней навигацией; интерфейс на русском, украинском и английском.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--out:light-dark(#d9dce1,#07080a);--bg:light-dark(#f1f2f4,#111214);--sf:light-dark(#ffffff,#1b1d20);--sf2:light-dark(#e7e9ec,#25282c);
+--ink:light-dark(#15171a,#eceef1);--mut:light-dark(#5a606a,#9ba2ac);--line:light-dark(#dcdfe3,#2e3136);
+--acc:#ff5a1f;--accInk:#fff;--red:light-dark(#d4321f,#ff6b57);--amb:light-dark(#b87800,#f2b33d);--grn:light-dark(#1d8a3c,#4cc46f);
+--dash:#15171a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--out);color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif;display:flex;justify-content:center;align-items:center;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#app{width:100%;max-width:440px;height:100%;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+@media(min-width:600px){#app{height:min(100% - 32px,900px);border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.25)}}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;padding-top:max(10px,env(safe-area-inset-top));min-height:60px;background:var(--bg)}
+.bar h1{font-size:20px;font-weight:800;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{flex:1;overflow-y:auto;padding:0 16px 110px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--sf);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;background:none;padding:8px 2px 10px;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--mut);min-height:60px}
+nav button svg{width:24px;height:24px;padding:2px 14px;box-sizing:content-box;border-radius:14px}
+nav button.on{color:var(--ink)}nav button.on svg{background:var(--sf2)}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chip{border:1px solid var(--line);background:var(--sf);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;min-height:40px;display:inline-flex;align-items:center;gap:6px;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fab{position:absolute;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:18px;border:0;background:var(--acc);color:var(--accInk);box-shadow:0 6px 18px rgba(255,90,31,.4);display:grid;place-items:center;z-index:3}
+.fab svg{width:28px;height:28px;stroke-width:2.5}
+h2{font-size:18px;font-weight:800;margin:26px 0 10px}
+.odo{background:var(--dash);color:#fff;border-radius:22px;padding:18px 18px 16px;position:relative;overflow:hidden}
+.odo .lbl{font-size:13px;color:#aab0b8;font-weight:600}
+.odo .big{font-size:44px;font-weight:800;line-height:1.05;letter-spacing:.5px;font-variant-numeric:tabular-nums;margin:4px 0}
+.odo .big span{font-size:20px;color:#aab0b8;font-weight:700}
+.odo .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:#aab0b8}
+.odo .gauge{position:absolute;right:-40px;top:-40px;width:170px;height:170px;opacity:.16}
+.btn{border:0;border-radius:14px;padding:11px 16px;min-height:44px;font-weight:700;font-size:15px;background:var(--sf2);color:var(--ink)}
+.btn.acc{background:var(--acc);color:var(--accInk)}
+.btn.red{background:none;color:var(--red);border:1px solid var(--line)}
+.btn.wide{width:100%}
+.btn.sm{min-height:36px;padding:7px 12px;font-size:14px;border-radius:12px}
+.card{background:var(--sf);border-radius:18px;padding:14px 16px;border:1px solid var(--line)}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list>li>button,.list>li>.card{width:100%;text-align:start;background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:block}
+.rem .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rem b{font-size:16px}
+.st{font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.st.over{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.st.soon{background:color-mix(in srgb,var(--amb) 18%,transparent);color:var(--amb)}
+.st.ok{background:color-mix(in srgb,var(--grn) 15%,transparent);color:var(--grn)}
+.st.none{background:var(--sf2);color:var(--mut)}
+.meter{height:6px;border-radius:3px;background:var(--sf2);margin:9px 0 6px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:3px}
+.mut{color:var(--mut);font-size:14px}
+.hint{color:var(--mut);font-size:13px;margin:10px 2px}
+.rec .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.rec b{font-size:16px}.rec .sum{font-weight:800;white-space:nowrap}
+.money{display:flex;flex-wrap:wrap;gap:8px}
+.money .card{flex:1 1 130px}
+.money .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.empty{text-align:center;padding:40px 10px;color:var(--mut)}
+.demo{font-size:13px;color:var(--mut);margin:8px 2px 0}
+/* pages */
+.page{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:5}
+.page main{padding-bottom:40px}
+.ib{border:0;background:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.ib svg{width:24px;height:24px}
+label.f{display:block;margin-top:14px}
+label.f>span,.fl{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:0 0 5px 2px}
+input,select,textarea{width:100%;font-size:16px;background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-height:46px}
+textarea{min-height:90px;resize:vertical}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;background:var(--sf2);border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{flex:1;border:0;background:none;border-radius:10px;min-height:40px;font-weight:700;font-size:14px;padding:6px 8px;color:var(--mut)}
+.seg button.on{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.chips button{flex:none;max-width:none}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.item{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px}
+.item .hd{display:flex;gap:6px;align-items:center}
+.item .hd select{font-weight:700}
+.item .rc{font-size:13px;color:var(--mut);margin:6px 2px 0}
+.tot{background:var(--dash);color:#fff;border-radius:18px;padding:14px 16px;margin-top:16px;display:grid;gap:4px}
+.tot div{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.tot .t{font-size:20px;font-weight:800;border-top:1px solid #3a3d42;padding-top:8px;margin-top:4px}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:6px}
+.ph div{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--sf2)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .x{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;padding:0}
+.ph .x svg{width:16px;height:16px}
+.ph label{display:grid;place-items:center;aspect-ratio:1;border:2px dashed var(--line);border-radius:12px;color:var(--mut);font-size:13px;font-weight:700;text-align:center;cursor:pointer;padding:6px}
+.ph input{display:none}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:600;text-align:end}
+.it{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.it:last-child{border:0}
+.it .p{white-space:nowrap;text-align:end;font-variant-numeric:tabular-nums}
+.chk{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);min-height:48px}
+.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--acc)}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--line)}
+.sw:last-child{border:0}
+.sw select{width:auto;min-height:40px}
+.note{background:color-mix(in srgb,var(--acc) 10%,var(--sf));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);border-radius:14px;padding:10px 12px;font-size:14px;margin-top:10px}
+/* sheet */
+.shw{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:9}
+.sheet{background:var(--sf);width:100%;border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));max-height:88%;overflow:auto}
+.sheet:before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.sheet h3{margin:0 0 10px;font-size:19px}
+.sheet .acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.sheet .acts .btn{flex:1}
+.viewer{position:absolute;inset:0;background:#000;z-index:10;display:grid;place-items:center}
+.viewer img{max-width:100%;max-height:100%}
+.viewer .ib{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;color:#fff;background:rgba(255,255,255,.15)}
+.toast{position:absolute;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));background:#2b2e33;color:#fff;border-radius:14px;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:11;font-size:15px}
+.toast button{border:0;background:none;color:var(--acc);font-weight:800;min-height:40px;padding:0 10px}
+@media(prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
+</style>
+</head>
+<body>
+<div id="app"><div class="empty">Автожурнал</div></div>
+<script>
+{
+const L={
+ru:{app:'Автожурнал',home:'Главная',history:'История',templates:'Шаблоны',settings:'Настройки',odo:'Пробег',updOdo:'Обновить пробег',updated:'обновлён',remind:'Напоминания',over:'Просрочено',soon:'Скоро',ok:'В норме',none:'Нет данных',left:'осталось',overBy:'просрочено на',until:'до',dueWas:'срок был',every:'каждые',or:'или',mo:'мес.',yearly:'1 раз в год',oncePer:'раз в',years:['год','года','лет'],recommend:'Рекомендация',noInt:'без интервала',newRec:'Новая запись',editRec:'Редактирование',date:'Дата',tpl:'Шаблон',custom:'Свой вариант',title:'Название',titlePh:'Например: ТО по маслу',place:'Где делали',placePh:'СТО, мастер',currency:'Валюта',items:'Позиции',addItem:'Добавить позицию',partPrice:'Цена запчасти',labor:'Работа',laborCost:'Цена работы',perItem:'По позициям',oneSum:'Одной суммой',parts:'Запчасти',total:'Итого',photos:'Фото',addPhoto:'Добавить фото',note:'Комментарий',save:'Сохранить',cancel:'Отмена',del:'Удалить',deleted:'Запись удалена',undo:'Вернуть',search:'Поиск',all:'Все',noRecs:'Записей пока нет',recent:'Последние записи',spentYear:'Расходы за',cars:'Автомобили',car:'Автомобиль',addCar:'Добавить автомобиль',editCar:'Автомобиль',make:'Марка',model:'Модель',year:'Год',engine:'Двигатель',petrol:'Бензин',diesel:'Дизель',hybrid:'Гибрид',ev:'Электро',unit:'Единицы пробега',km:'км',mi:'миль',curOdo:'Текущий пробег',lang:'Язык',defCur:'Основная валюта',notif:'Уведомления',askOdo:'Спрашивать пробег',off:'Выкл.',w1:'Раз в неделю',w2:'Раз в 2 недели',m1:'Раз в месяц',pushRem:'Push о расходниках',calRem:'Добавлять сроки в календарь',protoNote:'В прототипе уведомления и календарь не работают: это функции Android-приложения. Здесь только настройки.',backup:'Резервная копия',export:'Экспорт',import:'Импорт',copy:'Копировать',copied:'Скопировано',exportNote:'В приложении это будет файл .zip с фото, который можно сохранить в Google Drive через "Поделиться". В прототипе – текст JSON для копирования.',importNote:'Выберите файл .json или вставьте текст и нажмите "Импорт".',importOk:'Данные загружены',importBad:'Не удалось прочитать данные',resetDemo:'Вернуть демо-данные',clearAll:'Удалить все данные',sure:'Точно?',clearMsg:'Все автомобили, записи и шаблоны будут удалены.',delCarMsg:'Автомобиль и все его записи будут удалены.',visitTpls:'Шаблоны записей',itemTpls:'Расходники и работы',newTpl:'Новый шаблон',newItem:'Новая позиция',editTpl:'Шаблон записи',editItem:'Позиция',name:'Название',fieldLabel:'Подпись поля',fieldPh:'Например: Марка масла',opts:'Варианты через запятую',optsPh:'Например: Передние, Задние',intKm:'Интервал, км',intMo:'или месяцев',remindOn:'Напоминать',forEng:'Для двигателей',disclaimer:'Интервалы – общие ориентиры. Точные значения смотрите в сервисной книжке вашей модели и меняйте под себя.',lastDone:'Последняя замена',next:'Следующая',logIt:'Записать замену',logFirst:'Указать последнюю замену',toCal:'Добавить в календарь',calProto:'В Android-приложении здесь откроется календарь с событием на',demo:'Демо-данные для примера. Сбросить можно в настройках.',start:'Добавьте автомобиль, чтобы начать',needOdo:'Укажите дату и пробег',needWhat:'Добавьте название или позицию',odoLess:'Пробег меньше последнего записанного',noSpace:'Не хватает места в браузере',items0:'Нет позиций',nothing:'Ничего не найдено',details:'Подробнее',choose:'Выбрать',inItems:'Позиции в шаблоне',ago:'назад'},
+uk:{app:'Автожурнал',home:'Головна',history:'Історія',templates:'Шаблони',settings:'Налаштування',odo:'Пробіг',updOdo:'Оновити пробіг',updated:'оновлено',remind:'Нагадування',over:'Прострочено',soon:'Незабаром',ok:'В нормі',none:'Немає даних',left:'залишилось',overBy:'прострочено на',until:'до',dueWas:'термін був',every:'кожні',or:'або',mo:'міс.',yearly:'1 раз на рік',oncePer:'раз на',years:['рік','роки','років'],recommend:'Рекомендація',noInt:'без інтервалу',newRec:'Новий запис',editRec:'Редагування',date:'Дата',tpl:'Шаблон',custom:'Свій варіант',title:'Назва',titlePh:'Наприклад: ТО по оливі',place:'Де робили',placePh:'СТО, майстер',currency:'Валюта',items:'Позиції',addItem:'Додати позицію',partPrice:'Ціна запчастини',labor:'Робота',laborCost:'Ціна роботи',perItem:'По позиціях',oneSum:'Однією сумою',parts:'Запчастини',total:'Разом',photos:'Фото',addPhoto:'Додати фото',note:'Коментар',save:'Зберегти',cancel:'Скасувати',del:'Видалити',deleted:'Запис видалено',undo:'Повернути',search:'Пошук',all:'Усі',noRecs:'Записів поки немає',recent:'Останні записи',spentYear:'Витрати за',cars:'Автомобілі',car:'Автомобіль',addCar:'Додати автомобіль',editCar:'Автомобіль',make:'Марка',model:'Модель',year:'Рік',engine:'Двигун',petrol:'Бензин',diesel:'Дизель',hybrid:'Гібрид',ev:'Електро',unit:'Одиниці пробігу',km:'км',mi:'миль',curOdo:'Поточний пробіг',lang:'Мова',defCur:'Основна валюта',notif:'Сповіщення',askOdo:'Запитувати пробіг',off:'Вимк.',w1:'Раз на тиждень',w2:'Раз на 2 тижні',m1:'Раз на місяць',pushRem:'Push про витратні матеріали',calRem:'Додавати терміни в календар',protoNote:'У прототипі сповіщення й календар не працюють: це функції Android-застосунку. Тут лише налаштування.',backup:'Резервна копія',export:'Експорт',import:'Імпорт',copy:'Копіювати',copied:'Скопійовано',exportNote:'У застосунку це буде файл .zip з фото, який можна зберегти в Google Drive через "Поділитися". У прототипі – текст JSON для копіювання.',importNote:'Виберіть файл .json або вставте текст і натисніть "Імпорт".',importOk:'Дані завантажено',importBad:'Не вдалося прочитати дані',resetDemo:'Повернути демо-дані',clearAll:'Видалити всі дані',sure:'Точно?',clearMsg:'Усі автомобілі, записи та шаблони буде видалено.',delCarMsg:'Автомобіль і всі його записи буде видалено.',visitTpls:'Шаблони записів',itemTpls:'Витратні матеріали та роботи',newTpl:'Новий шаблон',newItem:'Нова позиція',editTpl:'Шаблон запису',editItem:'Позиція',name:'Назва',fieldLabel:'Підпис поля',fieldPh:'Наприклад: Марка оливи',opts:'Варіанти через кому',optsPh:'Наприклад: Передні, Задні',intKm:'Інтервал, км',intMo:'або місяців',remindOn:'Нагадувати',forEng:'Для двигунів',disclaimer:'Інтервали – загальні орієнтири. Точні значення дивіться в сервісній книжці вашої моделі та змінюйте під себе.',lastDone:'Остання заміна',next:'Наступна',logIt:'Записати заміну',logFirst:'Вказати останню заміну',toCal:'Додати в календар',calProto:'В Android-застосунку тут відкриється календар із подією на',demo:'Демо-дані для прикладу. Скинути можна в налаштуваннях.',start:'Додайте автомобіль, щоб почати',needOdo:'Вкажіть дату й пробіг',needWhat:'Додайте назву або позицію',odoLess:'Пробіг менший за останній записаний',noSpace:'Бракує місця в браузері',items0:'Немає позицій',nothing:'Нічого не знайдено',details:'Докладніше',choose:'Вибрати',inItems:'Позиції в шаблоні',ago:'тому'},
+en:{app:'Car log',home:'Home',history:'History',templates:'Templates',settings:'Settings',odo:'Odometer',updOdo:'Update odometer',updated:'updated',remind:'Reminders',over:'Overdue',soon:'Due soon',ok:'OK',none:'No data',left:'left',overBy:'overdue by',until:'by',dueWas:'was due',every:'every',or:'or',mo:'mo',yearly:'once a year',oncePer:'every',years:['year','years','years'],recommend:'Recommended',noInt:'no interval',newRec:'New record',editRec:'Edit record',date:'Date',tpl:'Template',custom:'Custom',title:'Title',titlePh:'E.g. Oil service',place:'Where',placePh:'Garage, mechanic',currency:'Currency',items:'Items',addItem:'Add item',partPrice:'Part price',labor:'Labour',laborCost:'Labour cost',perItem:'Per item',oneSum:'One sum',parts:'Parts',total:'Total',photos:'Photos',addPhoto:'Add photo',note:'Note',save:'Save',cancel:'Cancel',del:'Delete',deleted:'Record deleted',undo:'Undo',search:'Search',all:'All',noRecs:'No records yet',recent:'Recent records',spentYear:'Spent in',cars:'Cars',car:'Car',addCar:'Add car',editCar:'Car',make:'Make',model:'Model',year:'Year',engine:'Engine',petrol:'Petrol',diesel:'Diesel',hybrid:'Hybrid',ev:'Electric',unit:'Distance units',km:'km',mi:'mi',curOdo:'Current odometer',lang:'Language',defCur:'Default currency',notif:'Notifications',askOdo:'Ask for mileage',off:'Off',w1:'Weekly',w2:'Every 2 weeks',m1:'Monthly',pushRem:'Push for consumables',calRem:'Add due dates to calendar',protoNote:'Notifications and calendar do not work in the prototype: they belong to the Android app. Only the settings are shown here.',backup:'Backup',export:'Export',import:'Import',copy:'Copy',copied:'Copied',exportNote:'In the app this is a .zip file with photos that you can save to Google Drive via Share. In the prototype it is JSON text to copy.',importNote:'Pick a .json file or paste text and press Import.',importOk:'Data loaded',importBad:'Could not read the data',resetDemo:'Restore demo data',clearAll:'Delete all data',sure:'Are you sure?',clearMsg:'All cars, records and templates will be deleted.',delCarMsg:'The car and all its records will be deleted.',visitTpls:'Record templates',itemTpls:'Parts and jobs',newTpl:'New template',newItem:'New item',editTpl:'Record template',editItem:'Item',name:'Name',fieldLabel:'Field label',fieldPh:'E.g. Oil brand',opts:'Options, comma separated',optsPh:'E.g. Front, Rear',intKm:'Interval, km',intMo:'or months',remindOn:'Remind',forEng:'For engines',disclaimer:'Intervals are general guidance. Check your model\'s service book for exact values and adjust them.',lastDone:'Last done',next:'Next',logIt:'Log replacement',logFirst:'Enter last replacement',toCal:'Add to calendar',calProto:'In the Android app this opens the calendar with an event on',demo:'Demo data for illustration. Reset it in Settings.',start:'Add a car to get started',needOdo:'Enter date and odometer',needWhat:'Add a title or an item',odoLess:'Odometer is lower than the last record',noSpace:'Browser storage is full',items0:'No items',nothing:'Nothing found',details:'Details',choose:'Choose',inItems:'Items in template',ago:'ago'}
+};
+const LC={ru:'ru-RU',uk:'uk-UA',en:'en-GB'};
+const CUR={UAH:'₴',USD:'$',EUR:'€'};
+const ENG=['petrol','diesel','hybrid','ev'];
+const KEY='carlog.proto.v1';
+const I=(ru,uk,en)=>({ru,uk,en});
+const ICON={
+home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+history:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+templates:'<svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.3-.7-.7-2.3z"/></svg>',
+settings:'<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+down:'<svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 9l6 6 6-6"/></svg>'
+};
+
+function defaults(){
+ const all=['petrol','diesel','hybrid','ev'],ice=['petrol','diesel','hybrid'];
+ const brand=I('Производитель','Виробник','Brand');
+ return {
+ items:[
+  {id:'oil',name:I('Моторное масло','Моторна олива','Engine oil'),label:I('Марка и вязкость','Марка та в\'язкість','Brand and grade'),km:10000,mo:12,eng:ice,on:true},
+  {id:'oilf',name:I('Масляный фильтр','Масляний фільтр','Oil filter'),label:brand,km:10000,mo:12,eng:ice,on:true},
+  {id:'airf',name:I('Воздушный фильтр','Повітряний фільтр','Air filter'),label:brand,km:20000,mo:24,eng:ice,on:true},
+  {id:'cabf',name:I('Салонный фильтр','Салонний фільтр','Cabin filter'),label:brand,km:15000,mo:12,eng:all,on:true},
+  {id:'fuelf',name:I('Топливный фильтр','Паливний фільтр','Fuel filter'),label:brand,km:30000,mo:24,eng:['diesel'],on:true},
+  {id:'plugs',name:I('Свечи зажигания','Свічки запалювання','Spark plugs'),label:brand,km:30000,mo:36,eng:['petrol','hybrid'],on:true},
+  {id:'pads',name:I('Тормозные колодки','Гальмівні колодки','Brake pads'),label:I('Модель колодок','Модель колодок','Pad model'),opts:I('Передние, Задние','Передні, Задні','Front, Rear'),km:30000,mo:0,eng:all,on:true},
+  {id:'bfl',name:I('Тормозная жидкость','Гальмівна рідина','Brake fluid'),label:brand,km:0,mo:24,eng:all,on:true},
+  {id:'cool',name:I('Антифриз','Антифриз','Coolant'),label:brand,km:60000,mo:48,eng:all,on:true},
+  {id:'belt',name:I('Ремень ГРМ','Ремінь ГРМ','Timing belt'),label:brand,km:90000,mo:60,eng:ice,on:true},
+  {id:'gear',name:I('Масло в КПП','Олива в КПП','Gearbox oil'),label:I('Марка масла','Марка оливи','Oil brand'),km:60000,mo:0,eng:ice,on:true},
+  {id:'susp',name:I('Диагностика ходовой','Діагностика ходової','Suspension check'),label:I('Что найдено','Що знайдено','Findings'),km:0,mo:0,eng:all,on:false},
+  {id:'other',name:I('Другая работа','Інша робота','Other job'),label:I('Описание','Опис','Description'),km:0,mo:0,eng:all,on:false}
+ ],
+ visits:[
+  {id:'v_oil',name:I('Замена моторного масла','Заміна моторної оливи','Oil change'),items:['oil','oilf']},
+  {id:'v_to',name:I('ТО по маслу','ТО по оливі','Oil service'),items:['oil','oilf','airf','cabf']},
+  {id:'v_susp',name:I('ТО ходовой','ТО ходової','Suspension service'),items:['susp','pads']},
+  {id:'v_pads',name:I('Замена тормозных колодок','Заміна гальмівних колодок','Brake pads replacement'),items:['pads']}
+ ]};
+}
+function seed(){
+ const d=defaults();
+ const it=(tid,part,price,labor,oi)=>({tid,part,price,labor:labor||'',oi:oi??0});
+ return {v:1,lang:'ru',cur:'UAH',notif:{ask:'w1',push:true,cal:true},demo:true,carId:'c1',
+ cars:[{id:'c1',make:'Skoda',model:'Octavia 1.4 TSI',year:'2017',engine:'petrol',unit:'km',odo:142350,odoDate:'2026-12-01'}],
+ items:d.items,visits:d.visits,
+ recs:[
+  {id:'r1',carId:'c1',date:'2024-06-01',odo:105000,title:'Замена свечей',place:'',cur:'UAH',mode:'item',laborSum:'',items:[it('plugs','NGK ILKAR7B11, 4 шт.',1600,400)],photos:[],note:''},
+  {id:'r2',carId:'c1',date:'2025-03-12',odo:120400,title:'ТО по маслу',place:'Знакомый мастер',cur:'UAH',mode:'sum',laborSum:600,items:[it('oil','Mobil 1 ESP 5W-30, 4 л',2100),it('oilf','Mann W 712/95',350),it('airf','Filtron AP 139/2',450),it('cabf','Bosch 1 987 432 397',380)],photos:[],note:''},
+  {id:'r3',carId:'c1',date:'2025-09-20',odo:131900,title:'Замена тормозных колодок',place:'',cur:'UAH',mode:'item',laborSum:'',items:[it('pads','TRW GDB1550',1850,500,0)],photos:[],note:'Диски в норме'},
+  {id:'r4',carId:'c1',date:'2026-02-10',odo:133800,title:'Ремень ГРМ',place:'',cur:'EUR',mode:'sum',laborSum:120,items:[it('belt','Gates K015569XS, комплект',180)],photos:[],note:''},
+  {id:'r5',carId:'c1',date:'2026-04-05',odo:136200,title:'Замена моторного масла',place:'',cur:'UAH',mode:'item',laborSum:'',items:[it('oil','Shell Helix Ultra 5W-40, 4 л',2300,300),it('oilf','Mann W 712/95',380,0)],photos:[],note:''}
+ ]};
+}
+let D,U={view:'home',page:null,sheet:null,d:null,q:'',yr:'all',toast:null,viewer:null};
+try{const j=localStorage.getItem(KEY);D=j?JSON.parse(j):seed()}catch(e){D=seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast(t('noSpace'))}}
+
+const t=k=>(L[D.lang]||L.ru)[k]??L.ru[k]??k;
+const nm=x=>x==null?'':typeof x==='string'?x:(x[D.lang]||x.ru||'');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.').replace(/\s/g,''));return isFinite(n)?n:0};
+const fmt=n=>new Intl.NumberFormat(LC[D.lang]).format(Math.round(n));
+const fmtM=(n,c)=>new Intl.NumberFormat(LC[D.lang],{maximumFractionDigits:2}).format(n)+' '+(CUR[c]||c);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dmy=s=>s?String(s).split('-').reverse().join('.'):'';
+const addMo=(s,m)=>{const d=pd(s);return ds(new Date(d.getFullYear(),d.getMonth()+m,d.getDate()))};
+const days=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pl=(n,f)=>{if(D.lang==='en')return n===1?f[0]:f[1];const a=n%10,b=n%100;return a===1&&b!==11?f[0]:a>=2&&a<=4&&(b<12||b>14)?f[1]:f[2]};
+const car=()=>D.cars.find(c=>c.id===D.carId)||D.cars[0];
+const unitOf=c=>t(c?.unit==='mi'?'mi':'km');
+const kmU=(km,c)=>c?.unit==='mi'?Math.round(km/1.609344/100)*100:km;
+const item=id=>D.items.find(i=>i.id===id);
+const optsOf=it=>nm(it?.opts).split(',').map(s=>s.trim()).filter(Boolean);
+const carName=c=>c?[c.make,c.model,c.year].filter(Boolean).join(' '):'';
+const carOdo=c=>Math.max(num(c.odo),...D.recs.filter(r=>r.carId===c.id).map(r=>num(r.odo)),0);
+const recsOf=c=>D.recs.filter(r=>r.carId===c.id).sort((a,b)=>b.date.localeCompare(a.date)||num(b.odo)-num(a.odo));
+function sums(r){const p=r.items.reduce((s,i)=>s+num(i.price),0);const l=r.mode==='sum'?num(r.laborSum):r.items.reduce((s,i)=>s+num(i.labor),0);return{p,l,t:p+l}}
+function recText(it,c){
+ const k=it.km?`${t('every')} ${fmt(kmU(it.km,c))} ${unitOf(c)}`:'';
+ let m='';if(it.mo){m=it.mo===12?t('yearly'):it.mo%12===0?`${t('oncePer')} ${it.mo/12} ${pl(it.mo/12,t('years'))}`:`${t('oncePer')} ${it.mo} ${t('mo')}`}
+ return k&&m?`${k} ${t('or')} ${m}`:(k||m||t('noInt'));
+}
+function reminders(c){
+ if(!c)return[];const odo=carOdo(c),res=[],td=today();
+ for(const it of D.items){
+  if(!it.on||(!it.km&&!it.mo)||!(it.eng||[]).includes(c.engine))continue;
+  const os=optsOf(it);const list=os.length?os.map((o,i)=>i):[null];
+  for(const oi of list){
+   let last=null;
+   for(const r of D.recs){if(r.carId!==c.id)continue;for(const x of r.items){if(x.tid===it.id&&(oi===null||num(x.oi)===oi)){if(!last||r.date>last.date||(r.date===last.date&&num(r.odo)>num(last.odo)))last=r}}}
+   const o={it,oi,name:nm(it.name)+(oi!==null?' – '+os[oi].toLowerCase():''),last};
+   if(!last){o.st='none';o.f=0;res.push(o);continue}
+   let fr=0,soon=false,over=false;
+   if(it.km){o.kmLeft=kmU(num(last.odo)+it.km-odo,c);const used=(odo-num(last.odo))/it.km;fr=Math.max(fr,used);if(o.kmLeft<0)over=true;else if(o.kmLeft<=Math.max(kmU(1000,c),kmU(it.km*.1,c)))soon=true}
+   if(it.mo){o.due=addMo(last.date,it.mo);o.dLeft=days(td,o.due);fr=Math.max(fr,days(last.date,td)/days(last.date,o.due));if(o.dLeft<0)over=true;else if(o.dLeft<=30)soon=true}
+   o.f=fr;o.st=over?'over':soon?'soon':'ok';res.push(o);
+  }
+ }
+ const ord={over:0,soon:1,ok:2,none:3};
+ return res.sort((a,b)=>ord[a.st]-ord[b.st]||b.f-a.f);
+}
+function remLine(o,c){
+ if(o.st==='none')return t('none');
+ const p=[];
+ if(o.kmLeft!=null)p.push(o.kmLeft>=0?`${t('left')} ${fmt(o.kmLeft)} ${unitOf(c)}`:`${t('overBy')} ${fmt(-o.kmLeft)} ${unitOf(c)}`);
+ if(o.due)p.push(o.dLeft>=0?`${t('until')} ${dmy(o.due)}`:`${t('dueWas')} ${dmy(o.due)}`);
+ return p.join(' · ');
+}
+const stCol={over:'var(--red)',soon:'var(--amb)',ok:'var(--grn)',none:'var(--line)'};
+
+/* ---------- views ---------- */
+const app=document.getElementById('app');
+function render(){
+ document.documentElement.lang=D.lang;
+ const sc=app.querySelector('.page main')?.scrollTop, ms=app.querySelector('#main')?.scrollTop;
+ const c=car();
+ let h='';
+ const v=U.view;
+ h+=`<header class="bar"><h1>${esc(t(v==='home'?'app':v))}</h1>${c?`<button class="chip" data-a="carsw" aria-label="${esc(t('car'))}">${esc(carName(c))} ${ICON.down}</button>`:''}</header>`;
+ h+=`<main id="main">${!c&&v!=='settings'?vStart():v==='home'?vHome(c):v==='history'?vHist(c):v==='templates'?vTpl(c):vSet()}</main>`;
+ if(c&&(v==='home'||v==='history'))h+=`<button class="fab" data-a="new" aria-label="${esc(t('newRec'))}">${ICON.plus}</button>`;
+ h+=`<nav>${['home','history','templates','settings'].map(k=>`<button class="${v===k?'on':''}" data-a="view" data-v="${k}">${ICON[k]}${esc(t(k))}</button>`).join('')}</nav>`;
+ if(U.page)h+=pages[U.page]();
+ if(U.sheet)h+=`<div class="shw" data-a="shclose"><div class="sheet" role="dialog">${sheets[U.sheet.type]()}</div></div>`;
+ if(U.viewer)h+=`<div class="viewer"><img src="${U.viewer}" alt=""><button class="ib" data-a="vclose" aria-label="close">${ICON.x}</button></div>`;
+ if(U.toast)h+=`<div class="toast"><span>${esc(U.toast.msg)}</span>${U.toast.act?`<button data-a="${U.toast.act}">${esc(U.toast.lbl)}</button>`:''}</div>`;
+ app.innerHTML=h;
+ if(sc!=null&&app.querySelector('.page main'))app.querySelector('.page main').scrollTop=sc;
+ if(ms!=null&&!U.reset)app.querySelector('#main').scrollTop=ms;U.reset=false;
+}
+function vStart(){return `<div class="empty"><p style="font-size:18px;font-weight:700;color:var(--ink)">${esc(t('start'))}</p><button class="btn acc" data-a="caredit">${esc(t('addCar'))}</button></div>`}
+function remItem(o,c){
+ return `<li><button class="rem" data-a="rem" data-id="${o.it.id}" data-oi="${o.oi??''}"><div class="top"><b>${esc(o.name)}</b><span class="st ${o.st}">${esc(t(o.st))}</span></div>${o.st!=='none'?`<div class="meter"><i style="width:${Math.min(100,Math.round(o.f*100))}%;background:${stCol[o.st]}"></i></div>`:''}<div class="mut">${esc(remLine(o,c))}</div><div class="mut">${esc(t('recommend'))}: ${esc(recText(o.it,c))}</div></button></li>`;
+}
+function recItem(r){
+ const s=sums(r),names=r.items.map(i=>nm(item(i.tid)?.name)||'').filter(Boolean).join(', ');
+ return `<li><button class="rec" data-a="open" data-id="${r.id}"><div class="top"><b>${esc(r.title||names)}</b><span class="sum">${esc(fmtM(s.t,r.cur))}</span></div><div class="mut">${dmy(r.date)} · ${fmt(num(r.odo))} ${esc(unitOf(car()))}${r.photos?.length?' · '+r.photos.length+' '+esc(t('photos')).toLowerCase():''}</div>${r.title&&names?`<div class="mut">${esc(names)}</div>`:''}</button></li>`;
+}
+function curSums(list){
+ const m={};for(const r of list){const s=sums(r);const o=m[r.cur]||(m[r.cur]={p:0,l:0,t:0});o.p+=s.p;o.l+=s.l;o.t+=s.t}
+ return Object.entries(m);
+}
+function moneyCards(list){
+ const e=curSums(list);if(!e.length)return `<p class="mut">–</p>`;
+ return `<div class="money">${e.map(([c,s])=>`<div class="card"><div class="v">${esc(fmtM(s.t,c))}</div><div class="mut">${esc(t('parts'))} ${esc(fmtM(s.p,c))}</div><div class="mut">${esc(t('labor'))} ${esc(fmtM(s.l,c))}</div></div>`).join('')}</div>`;
+}
+function vHome(c){
+ const rs=reminders(c),recs=recsOf(c),y=today().slice(0,4);
+ return `<section class="odo"><svg class="gauge" viewBox="0 0 100 100" style="stroke:#fff;stroke-width:6"><path d="M15 75a40 40 0 1 1 70 0"/><path d="M50 55l22-22" style="stroke:var(--acc)"/></svg>
+ <div class="lbl">${esc(t('odo'))}</div><div class="big">${fmt(carOdo(c))} <span>${esc(unitOf(c))}</span></div>
+ <div class="row"><span>${esc(t('updated'))} ${dmy(c.odoDate)}</span><button class="btn acc sm" data-a="odo">${esc(t('updOdo'))}</button></div></section>
+ ${D.demo?`<p class="demo">${esc(t('demo'))}</p>`:''}
+ <h2>${esc(t('remind'))}</h2><ul class="list">${rs.map(o=>remItem(o,c)).join('')||`<li class="mut">–</li>`}</ul>
+ <p class="hint">${esc(t('disclaimer'))}</p>
+ <h2>${esc(t('recent'))}</h2>${recs.length?`<ul class="list">${recs.slice(0,3).map(recItem).join('')}</ul>`:`<p class="mut">${esc(t('noRecs'))}</p>`}
+ <h2>${esc(t('spentYear'))} ${y}</h2>${moneyCards(recs.filter(r=>r.date.startsWith(y)))}`;
+}
+function vHist(c){
+ const all=recsOf(c),years=[...new Set(all.map(r=>r.date.slice(0,4)))];
+ const q=U.q.trim().toLowerCase();
+ const list=all.filter(r=>(U.yr==='all'||r.date.startsWith(U.yr))&&(!q||[r.title,r.place,r.note,...r.items.flatMap(i=>[i.part,nm(item(i.tid)?.name)])].join(' ').toLowerCase().includes(q)));
+ return `<input id="q" type="search" placeholder="${esc(t('search'))}" value="${esc(U.q)}" style="margin-bottom:10px">
+ <div class="chips">${['all',...years].map(y=>`<button class="chip ${U.yr===y?'on':''}" data-a="yr" data-v="${y}">${y==='all'?esc(t('all')):y}</button>`).join('')}</div>
+ <div style="margin:12px 0">${moneyCards(list)}</div>
+ ${list.length?`<ul class="list">${list.map(recItem).join('')}</ul>`:`<p class="empty">${esc(all.length?t('nothing'):t('noRecs'))}</p>`}`;
+}
+function vTpl(c){
+ return `<h2 style="margin-top:6px">${esc(t('visitTpls'))}</h2><ul class="list">${D.visits.map(v=>`<li><button data-a="vtedit" data-id="${v.id}"><b>${esc(nm(v.name))}</b><div class="mut">${esc(v.items.map(i=>nm(item(i)?.name)).filter(Boolean).join(', ')||t('items0'))}</div></button></li>`).join('')}</ul>
+ <button class="btn wide" style="margin-top:10px" data-a="vtedit">+ ${esc(t('newTpl'))}</button>
+ <h2>${esc(t('itemTpls'))}</h2><p class="hint" style="margin-top:0">${esc(t('disclaimer'))}</p>
+ <ul class="list">${D.items.map(i=>`<li><button data-a="itedit" data-id="${i.id}"><div class="top" style="display:flex;justify-content:space-between;gap:8px"><b>${esc(nm(i.name))}</b>${i.on&&(i.km||i.mo)?'':`<span class="st none">${esc(t('off'))}</span>`}</div><div class="mut">${esc(recText(i,c))}</div></button></li>`).join('')}</ul>
+ <button class="btn wide" style="margin-top:10px" data-a="itedit">+ ${esc(t('newItem'))}</button>`;
+}
+function seg(a,cur,opts){return `<div class="seg">${opts.map(([v,l])=>`<button class="${cur===v?'on':''}" data-a="${a}" data-v="${v}">${esc(l)}</button>`).join('')}</div>`}
+function vSet(){
+ return `<h2 style="margin-top:6px">${esc(t('lang'))}</h2>${seg('lang',D.lang,[['ru','Русский'],['uk','Українська'],['en','English']])}
+ <h2>${esc(t('defCur'))}</h2>${seg('cur',D.cur,Object.entries(CUR).map(([k,s])=>[k,s+' '+k]))}
+ <h2>${esc(t('cars'))}</h2><ul class="list">${D.cars.map(c=>`<li><button data-a="caredit" data-id="${c.id}"><b>${esc(carName(c))}</b><div class="mut">${esc(t(c.engine))} · ${fmt(carOdo(c))} ${esc(unitOf(c))}</div></button></li>`).join('')}</ul>
+ <button class="btn wide" style="margin-top:10px" data-a="caredit">+ ${esc(t('addCar'))}</button>
+ <h2>${esc(t('notif'))}</h2><div class="card">
+ <div class="sw"><span>${esc(t('askOdo'))}</span><select id="nAsk">${['off','w1','w2','m1'].map(k=>`<option value="${k}" ${D.notif.ask===k?'selected':''}>${esc(t(k))}</option>`).join('')}</select></div>
+ <label class="sw"><span>${esc(t('pushRem'))}</span><input type="checkbox" id="nPush" ${D.notif.push?'checked':''} style="width:24px;min-height:0;accent-color:var(--acc)"></label>
+ <label class="sw"><span>${esc(t('calRem'))}</span><input type="checkbox" id="nCal" ${D.notif.cal?'checked':''} style="width:24px;min-height:0;accent-color:var(--acc)"></label></div>
+ <div class="note">${esc(t('protoNote'))}</div>
+ <h2>${esc(t('backup'))}</h2><div class="g2"><button class="btn" data-a="exp">${esc(t('export'))}</button><button class="btn" data-a="imp">${esc(t('import'))}</button></div>
+ <div class="g2" style="margin-top:26px"><button class="btn" data-a="demo">${esc(t('resetDemo'))}</button><button class="btn red" data-a="clear">${esc(t('clearAll'))}</button></div>`;
+}
+
+/* ---------- pages ---------- */
+function pageBar(title,saveAct){return `<header class="bar"><button class="ib" data-a="pclose" aria-label="${esc(t('cancel'))}">${ICON.back}</button><h1>${esc(title)}</h1>${saveAct?`<button class="btn acc sm" data-a="${saveAct}">${esc(t('save'))}</button>`:''}</header>`}
+const fld=(lbl,inner)=>`<label class="f"><span>${esc(lbl)}</span>${inner}</label>`;
+const inp=(k,v,o='')=>`<input data-d="${k}" value="${esc(v)}" ${o}>`;
+const pages={
+ rec(){
+  const d=U.d,c=D.cars.find(x=>x.id===d.carId)||car();
+  const avail=D.items.filter(i=>(i.eng||[]).includes(c.engine)||d.items.some(x=>x.tid===i.id));
+  const tot=sums(d);
+  return `<div class="page">${pageBar(d.id?t('editRec'):t('newRec'),'recsave')}<main>
+  <span class="fl" style="margin-top:4px">${esc(t('tpl'))}</span>
+  <div class="chips">${D.visits.map(v=>`<button class="chip ${d.vt===v.id?'on':''}" data-a="pickvt" data-id="${v.id}">${esc(nm(v.name))}</button>`).join('')}<button class="chip ${d.vt==='c'?'on':''}" data-a="pickvt" data-id="c">${esc(t('custom'))}</button></div>
+  ${fld(t('title'),inp('title',d.title,`placeholder="${esc(t('titlePh'))}"`))}
+  <div class="g2">${fld(t('date'),inp('date',d.date,'type="date"'))}${fld(t('odo')+', '+unitOf(c),inp('odo',d.odo,'type="number" inputmode="numeric" min="0"'))}</div>
+  ${fld(t('place'),inp('place',d.place,`placeholder="${esc(t('placePh'))}"`))}
+  <span class="fl" style="margin-top:14px">${esc(t('currency'))}</span>${seg('dcur',d.cur,Object.entries(CUR).map(([k,s])=>[k,s+' '+k]))}
+  <span class="fl" style="margin-top:14px">${esc(t('laborCost'))}</span>${seg('dmode',d.mode,[['item',t('perItem')],['sum',t('oneSum')]])}
+  <h2 style="margin:20px 0 0">${esc(t('items'))}</h2>
+  ${d.items.map((x,n)=>{const it=item(x.tid),os=optsOf(it);return `<div class="item"><div class="hd"><select data-n="${n}" data-k="tid" aria-label="${esc(t('items'))}">${avail.map(i=>`<option value="${i.id}" ${i.id===x.tid?'selected':''}>${esc(nm(i.name))}</option>`).join('')}</select><button class="ib" data-a="rmitem" data-n="${n}" aria-label="${esc(t('del'))}">${ICON.x}</button></div>
+   ${os.length?`<div style="margin-top:8px">${`<div class="seg">${os.map((o,i)=>`<button class="${num(x.oi)===i?'on':''}" data-a="iopt" data-n="${n}" data-v="${i}">${esc(o)}</button>`).join('')}</div>`}</div>`:''}
+   <label class="f" style="margin-top:8px"><span>${esc(nm(it?.label)||t('name'))}</span><input data-n="${n}" data-k="part" value="${esc(x.part)}"></label>
+   <div class="g2"><label class="f"><span>${esc(t('partPrice'))}, ${CUR[d.cur]}</span><input data-n="${n}" data-k="price" value="${esc(x.price)}" type="number" inputmode="decimal" min="0"></label>${d.mode==='item'?`<label class="f"><span>${esc(t('laborCost'))}, ${CUR[d.cur]}</span><input data-n="${n}" data-k="labor" value="${esc(x.labor)}" type="number" inputmode="decimal" min="0"></label>`:''}</div>
+   ${it&&(it.km||it.mo)?`<div class="rc">${esc(t('recommend'))}: ${esc(recText(it,c))}</div>`:''}</div>`}).join('')}
+  <button class="btn wide" style="margin-top:10px" data-a="additem">+ ${esc(t('addItem'))}</button>
+  ${d.mode==='sum'?fld(t('laborCost')+', '+CUR[d.cur],inp('laborSum',d.laborSum,'type="number" inputmode="decimal" min="0"')):''}
+  <div class="tot"><div><span>${esc(t('parts'))}</span><span id="tP">${esc(fmtM(tot.p,d.cur))}</span></div><div><span>${esc(t('labor'))}</span><span id="tL">${esc(fmtM(tot.l,d.cur))}</span></div><div class="t"><span>${esc(t('total'))}</span><span id="tT">${esc(fmtM(tot.t,d.cur))}</span></div></div>
+  <h2>${esc(t('photos'))}</h2><div class="ph">${d.photos.map((p,n)=>`<div><img src="${p}" alt="" data-a="photo" data-src="${n}"><button class="x" data-a="rmph" data-n="${n}" aria-label="${esc(t('del'))}">${ICON.x}</button></div>`).join('')}<label>${esc(t('addPhoto'))}<input type="file" id="phIn" accept="image/*" multiple></label></div>
+  ${fld(t('note'),`<textarea data-d="note">${esc(d.note)}</textarea>`)}
+  ${d.id?`<button class="btn red wide" style="margin-top:20px" data-a="recdel">${esc(t('del'))}</button>`:''}
+  </main></div>`;
+ },
+ det(){
+  const r=D.recs.find(x=>x.id===U.d.id);if(!r)return '';
+  const c=D.cars.find(x=>x.id===r.carId)||car(),s=sums(r);
+  return `<div class="page">${pageBar(r.title||t('details'))}<main>
+  <div class="card"><dl class="kv"><dt>${esc(t('date'))}</dt><dd>${dmy(r.date)}</dd><dt>${esc(t('odo'))}</dt><dd>${fmt(num(r.odo))} ${esc(unitOf(c))}</dd>${r.place?`<dt>${esc(t('place'))}</dt><dd>${esc(r.place)}</dd>`:''}<dt>${esc(t('car'))}</dt><dd>${esc(carName(c))}</dd></dl></div>
+  <h2>${esc(t('items'))}</h2><div class="card">${r.items.map(x=>{const it=item(x.tid),os=optsOf(it);return `<div class="it"><div><b>${esc(nm(it?.name)||'–')}${os.length?' – '+esc(os[num(x.oi)]||'').toLowerCase():''}</b>${x.part?`<div class="mut">${esc(nm(it?.label))}: ${esc(x.part)}</div>`:''}</div><div class="p">${esc(fmtM(num(x.price),r.cur))}${r.mode==='item'&&num(x.labor)?`<div class="mut">+ ${esc(fmtM(num(x.labor),r.cur))}</div>`:''}</div></div>`}).join('')||`<p class="mut">${esc(t('items0'))}</p>`}</div>
+  <div class="tot"><div><span>${esc(t('parts'))}</span><span>${esc(fmtM(s.p,r.cur))}</span></div><div><span>${esc(t('labor'))}</span><span>${esc(fmtM(s.l,r.cur))}</span></div><div class="t"><span>${esc(t('total'))}</span><span>${esc(fmtM(s.t,r.cur))}</span></div></div>
+  ${r.photos?.length?`<h2>${esc(t('photos'))}</h2><div class="ph">${r.photos.map((p,n)=>`<div><img src="${p}" alt="" data-a="photo" data-src="${n}"></div>`).join('')}</div>`:''}
+  ${r.note?`<h2>${esc(t('note'))}</h2><p>${esc(r.note)}</p>`:''}
+  <div class="g2" style="margin-top:22px"><button class="btn" data-a="recedit" data-id="${r.id}">${esc(t('editRec'))}</button><button class="btn red" data-a="recdel">${esc(t('del'))}</button></div>
+  </main></div>`;
+ },
+ car(){
+  const d=U.d;
+  return `<div class="page">${pageBar(d.id?t('editCar'):t('addCar'),'carsave')}<main>
+  <div class="g2">${fld(t('make'),inp('make',d.make,'placeholder="Toyota"'))}${fld(t('model'),inp('model',d.model,'placeholder="Corolla 1.6"'))}</div>
+  <div class="g2">${fld(t('year'),inp('year',d.year,'type="number" inputmode="numeric" placeholder="2018"'))}${fld(t('curOdo'),inp('odo',d.odo,'type="number" inputmode="numeric" min="0"'))}</div>
+  <span class="fl" style="margin-top:14px">${esc(t('engine'))}</span>${seg('ceng',d.engine,ENG.map(e=>[e,t(e)]))}
+  <span class="fl" style="margin-top:14px">${esc(t('unit'))}</span>${seg('cunit',d.unit,[['km',t('km')],['mi',t('mi')]])}
+  ${d.id&&D.cars.length?`<button class="btn red wide" style="margin-top:26px" data-a="cardel">${esc(t('del'))}</button>`:''}
+  </main></div>`;
+ },
+ item(){
+  const d=U.d;
+  return `<div class="page">${pageBar(t('editItem'),'itsave')}<main>
+  ${fld(t('name'),inp('name',d.name))}
+  ${fld(t('fieldLabel'),inp('label',d.label,`placeholder="${esc(t('fieldPh'))}"`))}
+  ${fld(t('opts'),inp('opts',d.opts,`placeholder="${esc(t('optsPh'))}"`))}
+  <div class="g2">${fld(t('intKm'),inp('km',d.km||'','type="number" inputmode="numeric" min="0" placeholder="10000"'))}${fld(t('intMo'),inp('mo',d.mo||'','type="number" inputmode="numeric" min="0" placeholder="12"'))}</div>
+  <div class="card" style="margin-top:14px"><label class="sw"><span>${esc(t('remindOn'))}</span><input type="checkbox" data-d="on" ${d.on?'checked':''} style="width:24px;min-height:0;accent-color:var(--acc)"></label></div>
+  <span class="fl" style="margin-top:14px">${esc(t('forEng'))}</span><div class="card" style="padding:4px 12px">${ENG.map(e=>`<label class="chk"><input type="checkbox" data-eng="${e}" ${d.eng.includes(e)?'checked':''}>${esc(t(e))}</label>`).join('')}</div>
+  <p class="hint">${esc(t('disclaimer'))}</p>
+  ${d.id?`<button class="btn red wide" style="margin-top:10px" data-a="itdel">${esc(t('del'))}</button>`:''}
+  </main></div>`;
+ },
+ visit(){
+  const d=U.d;
+  return `<div class="page">${pageBar(t('editTpl'),'vtsave')}<main>
+  ${fld(t('name'),inp('name',d.name,`placeholder="${esc(t('titlePh'))}"`))}
+  <span class="fl" style="margin-top:14px">${esc(t('inItems'))}</span><div class="card" style="padding:4px 12px">${D.items.map(i=>`<label class="chk"><input type="checkbox" data-vi="${i.id}" ${d.items.includes(i.id)?'checked':''}>${esc(nm(i.name))}</label>`).join('')}</div>
+  ${d.id?`<button class="btn red wide" style="margin-top:20px" data-a="vtdel">${esc(t('del'))}</button>`:''}
+  </main></div>`;
+ },
+ exp(){
+  const j=JSON.stringify(D);
+  return `<div class="page">${pageBar(t('export'))}<main><p class="note">${esc(t('exportNote'))}</p><textarea id="expT" readonly style="min-height:260px;font-size:13px">${esc(j)}</textarea><button class="btn acc wide" style="margin-top:10px" data-a="copy">${esc(t('copy'))}</button></main></div>`;
+ },
+ imp(){
+  return `<div class="page">${pageBar(t('import'))}<main><p class="note">${esc(t('importNote'))}</p><input type="file" id="impF" accept=".json,application/json" style="margin-top:10px"><textarea id="impT" style="min-height:220px;font-size:13px;margin-top:10px"></textarea><button class="btn acc wide" style="margin-top:10px" data-a="impgo">${esc(t('import'))}</button></main></div>`;
+ }
+};
+
+/* ---------- sheets ---------- */
+const sheets={
+ odo(){const c=car();return `<h3>${esc(t('updOdo'))}</h3><p class="mut">${esc(carName(c))}</p>${fld(t('odo')+', '+unitOf(c),`<input id="odoIn" type="number" inputmode="numeric" value="${carOdo(c)}">`)}<div class="acts"><button class="btn" data-a="shx">${esc(t('cancel'))}</button><button class="btn acc" data-a="odosave">${esc(t('save'))}</button></div>`},
+ cars(){return `<h3>${esc(t('cars'))}</h3><ul class="list">${D.cars.map(c=>`<li><button data-a="carpick" data-id="${c.id}" style="${c.id===D.carId?'border-color:var(--acc)':''}"><b>${esc(carName(c))}</b><div class="mut">${esc(t(c.engine))} · ${fmt(carOdo(c))} ${esc(unitOf(c))}</div></button></li>`).join('')}</ul><div class="acts"><button class="btn" data-a="caredit">+ ${esc(t('addCar'))}</button></div>`},
+ rem(){
+  const c=car(),o=reminders(c).find(x=>x.it.id===U.sheet.id&&String(x.oi??'')===U.sheet.oi);if(!o)return '';
+  return `<h3>${esc(o.name)}</h3><span class="st ${o.st}">${esc(t(o.st))}</span>
+  <dl class="kv" style="margin-top:14px"><dt>${esc(t('recommend'))}</dt><dd>${esc(recText(o.it,c))}</dd>
+  ${o.last?`<dt>${esc(t('lastDone'))}</dt><dd>${dmy(o.last.date)} · ${fmt(num(o.last.odo))} ${esc(unitOf(c))}</dd><dt>${esc(t('next'))}</dt><dd>${[o.it.km?fmt(kmU(num(o.last.odo)+o.it.km,c))+' '+unitOf(c):'',o.due?dmy(o.due):''].filter(Boolean).map(esc).join(' '+esc(t('or'))+' ')}</dd>`:''}</dl>
+  ${o.last?`<p class="mut">${esc(remLine(o,c))}</p>`:''}
+  <div class="acts">${o.due?`<button class="btn" data-a="cal" data-v="${o.due}">${esc(t('toCal'))}</button>`:''}<button class="btn acc" data-a="logit" data-id="${o.it.id}" data-oi="${o.oi??''}">${esc(t(o.last?'logIt':'logFirst'))}</button></div>`;
+ },
+ confirm(){return `<h3>${esc(t('sure'))}</h3><p>${esc(U.sheet.msg)}</p><div class="acts"><button class="btn" data-a="shx">${esc(t('cancel'))}</button><button class="btn acc" style="background:var(--red)" data-a="${U.sheet.act}">${esc(t('del'))}</button></div>`}
+};
+
+/* ---------- actions ---------- */
+let tt;
+function toast(msg,act,lbl){U.toast={msg,act,lbl};clearTimeout(tt);tt=setTimeout(()=>{U.toast=null;render()},act?6000:2500);render()}
+function newDraft(extra){const c=car();return Object.assign({carId:c.id,date:today(),odo:String(carOdo(c)),title:'',place:'',cur:D.cur,mode:'item',laborSum:'',items:[],photos:[],note:'',vt:null},extra)}
+function newLine(tid,oi){return {tid,part:'',price:'',labor:'',oi:oi??0}}
+function applyVisit(d,id){
+ const prev=D.visits.find(v=>v.id===d.vt);
+ if(!d.title||(prev&&d.title===nm(prev.name)))d.title='';
+ d.vt=id;
+ if(id==='c'){return}
+ const v=D.visits.find(x=>x.id===id);if(!v)return;
+ if(!d.title)d.title=nm(v.name);
+ const keep=d.items.filter(x=>x.part||x.price||x.labor);
+ d.items=v.items.filter(i=>item(i)).map(i=>keep.find(k=>k.tid===i)||newLine(i));
+}
+function upTot(){const s=sums(U.d),c=U.d.cur;const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=fmtM(v,c)};set('tP',s.p);set('tL',s.l);set('tT',s.t)}
+function compress(file){return new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const m=900,k=Math.min(1,m/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.6))};im.onerror=()=>res(null);im.src=fr.result};fr.onerror=()=>res(null);fr.readAsDataURL(file)})}
+
+const A={
+ view(e){U.view=e.dataset.v;U.reset=true;render()},
+ carsw(){U.sheet={type:'cars'};render()},
+ carpick(e){D.carId=e.dataset.id;save();U.sheet=null;render()},
+ shclose(e,ev){if(ev.target===e){U.sheet=null;render()}},
+ shx(){U.sheet=null;render()},
+ pclose(){U.page=null;U.d=null;render()},
+ odo(){U.sheet={type:'odo'};render();document.getElementById('odoIn')?.focus()},
+ odosave(){const c=car(),v=num(document.getElementById('odoIn').value);const last=Math.max(0,...D.recs.filter(r=>r.carId===c.id).map(r=>num(r.odo)));if(v<last){toast(t('odoLess'));return}c.odo=v;c.odoDate=today();save();U.sheet=null;render()},
+ rem(e){U.sheet={type:'rem',id:e.dataset.id,oi:e.dataset.oi};render()},
+ cal(e){U.sheet=null;toast(t('calProto')+' '+dmy(e.dataset.v))},
+ logit(e){const oi=e.dataset.oi===''?0:num(e.dataset.oi);U.sheet=null;U.d=newDraft({vt:'c',items:[newLine(e.dataset.id,oi)],title:nm(item(e.dataset.id)?.name)});U.page='rec';render()},
+ new(){U.d=newDraft();applyVisit(U.d,D.visits[0]?.id||'c');U.page='rec';render()},
+ open(e){U.d={id:e.dataset.id};U.page='det';render()},
+ recedit(e){const r=D.recs.find(x=>x.id===e.dataset.id);U.d=JSON.parse(JSON.stringify(r));U.d.odo=String(r.odo);U.page='rec';render()},
+ pickvt(e){applyVisit(U.d,e.dataset.id);render()},
+ dcur(e){U.d.cur=e.dataset.v;render()},
+ dmode(e){U.d.mode=e.dataset.v;render()},
+ additem(){const c=D.cars.find(x=>x.id===U.d.carId)||car();const f=D.items.find(i=>(i.eng||[]).includes(c.engine)&&!U.d.items.some(x=>x.tid===i.id))||D.items[0];if(f)U.d.items.push(newLine(f.id));render()},
+ rmitem(e){U.d.items.splice(+e.dataset.n,1);render()},
+ iopt(e){U.d.items[+e.dataset.n].oi=+e.dataset.v;render()},
+ rmph(e){U.d.photos.splice(+e.dataset.n,1);render()},
+ photo(e){
+  const ph=U.page==='rec'?U.d.photos:(D.recs.find(x=>x.id===U.d.id)?.photos||[]);U.viewer=ph[+e.dataset.src];render()},
+ vclose(){U.viewer=null;render()},
+ recsave(){
+  const d=U.d;
+  if(!d.date||d.odo===''){toast(t('needOdo'));return}
+  if(!d.title.trim()&&!d.items.length){toast(t('needWhat'));return}
+  const r={id:d.id||uid(),carId:d.carId,date:d.date,odo:num(d.odo),title:d.title.trim(),place:d.place.trim(),cur:d.cur,mode:d.mode,laborSum:d.laborSum,items:d.items,photos:d.photos,note:d.note};
+  const i=D.recs.findIndex(x=>x.id===r.id);if(i>=0)D.recs[i]=r;else D.recs.push(r);
+  const c=D.cars.find(x=>x.id===r.carId);if(c&&r.odo>num(c.odo)){c.odo=r.odo;c.odoDate=r.date>c.odoDate?r.date:c.odoDate}
+  save();U.page=null;U.d=null;render();
+ },
+ recdel(){
+  const id=U.d.id;const i=D.recs.findIndex(x=>x.id===id);if(i<0){U.page=null;render();return}
+  U.undo={r:D.recs[i],i};D.recs.splice(i,1);save();U.page=null;U.d=null;toast(t('deleted'),'undo',t('undo'));
+ },
+ undo(){if(U.undo){D.recs.splice(U.undo.i,0,U.undo.r);U.undo=null;save()}U.toast=null;render()},
+ yr(e){U.yr=e.dataset.v;render()},
+ caredit(e){const c=D.cars.find(x=>x.id===e.dataset.id);U.sheet=null;U.d=c?{...c,odo:String(c.odo)}:{make:'',model:'',year:'',engine:'petrol',unit:'km',odo:''};U.page='car';render()},
+ ceng(e){U.d.engine=e.dataset.v;render()},
+ cunit(e){U.d.unit=e.dataset.v;render()},
+ carsave(){
+  const d=U.d;if(!d.make.trim()&&!d.model.trim()){toast(t('make')+' / '+t('model'));return}
+  const c={id:d.id||uid(),make:d.make.trim(),model:d.model.trim(),year:String(d.year).trim(),engine:d.engine,unit:d.unit,odo:num(d.odo),odoDate:d.odoDate||today()};
+  if(d.id&&num(d.odo)!==num(D.cars.find(x=>x.id===d.id)?.odo))c.odoDate=today();
+  const i=D.cars.findIndex(x=>x.id===c.id);if(i>=0)D.cars[i]=c;else{D.cars.push(c);D.carId=c.id}
+  save();U.page=null;U.d=null;render();
+ },
+ cardel(){U.sheet={type:'confirm',msg:t('delCarMsg'),act:'cardelgo'};render()},
+ cardelgo(){const id=U.d.id;D.cars=D.cars.filter(c=>c.id!==id);D.recs=D.recs.filter(r=>r.carId!==id);if(D.carId===id)D.carId=D.cars[0]?.id;save();U.sheet=null;U.page=null;U.d=null;render()},
+ itedit(e){const i=D.items.find(x=>x.id===e.dataset.id);U.d=i?{id:i.id,name:nm(i.name),label:nm(i.label),opts:nm(i.opts),km:i.km,mo:i.mo,on:i.on,eng:[...(i.eng||[])],_o:i}:{name:'',label:'',opts:'',km:'',mo:'',on:true,eng:[...ENG]};U.page='item';render()},
+ itsave(){
+  const d=U.d;if(!d.name.trim()){toast(t('name'));return}
+  const o=d._o;const keep=(old,val)=>old&&nm(old)===val?old:val;
+  const it={id:d.id||uid(),name:keep(o?.name,d.name.trim()),label:keep(o?.label,d.label.trim()),opts:keep(o?.opts,d.opts.trim()),km:num(d.km),mo:num(d.mo),on:!!d.on,eng:d.eng};
+  const i=D.items.findIndex(x=>x.id===it.id);if(i>=0)D.items[i]=it;else D.items.push(it);
+  save();U.page=null;U.d=null;render();
+ },
+ itdel(){const id=U.d.id;D.items=D.items.filter(i=>i.id!==id);D.visits.forEach(v=>v.items=v.items.filter(x=>x!==id));save();U.page=null;U.d=null;render()},
+ vtedit(e){const v=D.visits.find(x=>x.id===e.dataset.id);U.d=v?{id:v.id,name:nm(v.name),items:[...v.items],_o:v}:{name:'',items:[]};U.page='visit';render()},
+ vtsave(){const d=U.d;if(!d.name.trim()){toast(t('name'));return}const v={id:d.id||uid(),name:d._o&&nm(d._o.name)===d.name.trim()?d._o.name:d.name.trim(),items:D.items.map(i=>i.id).filter(id=>d.items.includes(id))};const i=D.visits.findIndex(x=>x.id===v.id);if(i>=0)D.visits[i]=v;else D.visits.push(v);save();U.page=null;U.d=null;render()},
+ vtdel(){D.visits=D.visits.filter(v=>v.id!==U.d.id);save();U.page=null;U.d=null;render()},
+ lang(e){D.lang=e.dataset.v;save();render()},
+ cur(e){D.cur=e.dataset.v;save();render()},
+ exp(){U.page='exp';render()},
+ imp(){U.page='imp';render()},
+ copy(){const v=document.getElementById('expT').value;navigator.clipboard?.writeText(v).then(()=>toast(t('copied')),()=>{const ta=document.getElementById('expT');ta.select();toast(t('copied'))})},
+ impgo(){try{const j=JSON.parse(document.getElementById('impT').value);if(!j||!Array.isArray(j.cars)||!Array.isArray(j.recs)||!Array.isArray(j.items))throw 0;j.visits=j.visits||[];j.notif=j.notif||{ask:'w1',push:true,cal:true};D=j;save();U.page=null;U.view='home';toast(t('importOk'))}catch(e){toast(t('importBad'))}},
+ demo(){const l=D.lang;D=seed();D.lang=l;save();U.view='home';render()},
+ clear(){U.sheet={type:'confirm',msg:t('clearMsg'),act:'cleargo'};render()},
+ cleargo(){const l=D.lang,c=D.cur,d=defaults();D={v:1,lang:l,cur:c,notif:{ask:'w1',push:true,cal:true},demo:false,carId:null,cars:[],items:d.items,visits:d.visits,recs:[]};save();U.sheet=null;U.view='home';render()}
+};
+
+app.addEventListener('click',ev=>{
+ const e=ev.target.closest('[data-a]');if(!e||!app.contains(e))return;
+ const a=e.dataset.a;if(a==='shclose'){A.shclose(e,ev);return}
+ if(A[a]){ev.preventDefault();A[a](e,ev)}
+});
+app.addEventListener('input',ev=>{
+ const e=ev.target;
+ if(e.id==='q'){U.q=e.value;const pos=e.selectionStart;render();const q=document.getElementById('q');q.focus();try{q.setSelectionRange(pos,pos)}catch(x){}return}
+ if(!U.d)return;
+ if(e.dataset.d&&e.type!=='checkbox'){U.d[e.dataset.d]=e.value;if(e.dataset.d==='laborSum')upTot();return}
+ if(e.dataset.n!=null&&e.dataset.k&&e.tagName!=='SELECT'){U.d.items[+e.dataset.n][e.dataset.k]=e.value;upTot()}
+});
+app.addEventListener('change',async ev=>{
+ const e=ev.target;
+ if(e.id==='nAsk'){D.notif.ask=e.value;save();return}
+ if(e.id==='nPush'){D.notif.push=e.checked;save();return}
+ if(e.id==='nCal'){D.notif.cal=e.checked;save();return}
+ if(e.id==='phIn'){const fs=[...e.files];for(const f of fs){const p=await compress(f);if(p)U.d.photos.push(p)}render();return}
+ if(e.id==='impF'){const f=e.files[0];if(f){document.getElementById('impT').value=await f.text()}return}
+ if(!U.d)return;
+ if(e.type==='checkbox'&&e.dataset.d){U.d[e.dataset.d]=e.checked;return}
+ if(e.dataset.eng){const s=new Set(U.d.eng);e.checked?s.add(e.dataset.eng):s.delete(e.dataset.eng);U.d.eng=ENG.filter(x=>s.has(x));return}
+ if(e.dataset.vi){const s=new Set(U.d.items);e.checked?s.add(e.dataset.vi):s.delete(e.dataset.vi);U.d.items=[...s];return}
+ if(e.tagName==='SELECT'&&e.dataset.k==='tid'){const x=U.d.items[+e.dataset.n];x.tid=e.value;x.oi=0;render()}
+});
+render();
+}
+</script>
+</body>
+</html>
