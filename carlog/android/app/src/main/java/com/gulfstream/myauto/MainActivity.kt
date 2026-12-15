@@ -1,0 +1,523 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.gulfstream.myauto
+
+import android.Manifest
+import android.app.LocaleManager
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.os.LocaleList
+import android.provider.CalendarContract
+import android.provider.Settings as AndroidSettings
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.time.LocalDate
+import java.time.ZoneId
+
+class MainActivity : ComponentActivity() {
+    private val askOdo = mutableStateOf(false)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Repo.init(this)
+        Notif.setup(this)
+        askOdo.value = intent.getBooleanExtra("askOdo", false)
+        setContent {
+            val theme = Repo.data.s.theme
+            val dark = when (theme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
+            DisposableEffect(dark) {
+                val t = android.graphics.Color.TRANSPARENT
+                enableEdgeToEdge(SystemBarStyle.auto(t, t) { dark }, SystemBarStyle.auto(t, t) { dark })
+                onDispose {}
+            }
+            AppTheme(dark) { App(askOdo) }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.getBooleanExtra("askOdo", false)) askOdo.value = true
+    }
+}
+
+/* ---------------- navigation ---------------- */
+
+data class RecDraft(
+    val id: String?, val carId: String, val date: String, val odo: String, val title: String, val place: String,
+    val cur: String, val mode: String, val laborSum: String, val lines: List<Line>, val photos: List<String>, val note: String, val vt: String?,
+)
+data class CarDraft(val id: String?, val make: String, val model: String, val year: String, val engine: String, val unit: String, val odo: String, val photo: String?)
+data class ItemDraft(val id: String?, val name: String, val label: String, val opts: String, val km: String, val mo: String, val on: Boolean, val eng: List<String>)
+data class VisitDraft(val id: String?, val name: String, val items: List<String>)
+
+sealed interface Page {
+    class RecEdit(init: RecDraft) : Page { var d by mutableStateOf(init) }
+    class RecView(val id: String) : Page
+    class CarEdit(init: CarDraft) : Page { var d by mutableStateOf(init) }
+    class ItemEdit(init: ItemDraft) : Page { var d by mutableStateOf(init) }
+    class VisitEdit(init: VisitDraft) : Page { var d by mutableStateOf(init) }
+    object About : Page
+}
+
+class Nav(val snack: SnackbarHostState, val scope: CoroutineScope) {
+    var tab by mutableStateOf("home")
+    val stack = mutableStateListOf<Page>()
+    var remSheet by mutableStateOf<String?>(null)
+    var odoDialog by mutableStateOf(false)
+    var viewer by mutableStateOf<String?>(null)
+    var confirm by mutableStateOf<Pair<String, () -> Unit>?>(null)
+
+    fun push(p: Page) { stack.add(p) }
+    fun pop() { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) }
+    fun toast(msg: String, action: String? = null, onAction: () -> Unit = {}) {
+        scope.launch {
+            snack.currentSnackbarData?.dismiss()
+            val r = snack.showSnackbar(msg, action, duration = if (action != null) SnackbarDuration.Long else SnackbarDuration.Short)
+            if (r == SnackbarResult.ActionPerformed) onAction()
+        }
+    }
+}
+
+fun newLine(tid: String, oi: Int = 0) = Line(tid, qu = if (tid == "oil" || tid == "gear") "l" else "pcs", oi = oi)
+
+fun newRecDraft(d: AppData, c: Car) = RecDraft(null, c.id, today(), carOdo(d, c).toString(), "", "", d.s.cur, "item", "", emptyList(), emptyList(), "", null)
+
+fun Context.applyVisit(dr: RecDraft, vid: String, d: AppData): RecDraft {
+    val prev = d.visits.firstOrNull { it.id == dr.vt }
+    var title = if (dr.title.isBlank() || (prev != null && dr.title == visitName(prev))) "" else dr.title
+    if (vid == "c") return dr.copy(vt = "c", title = title)
+    val v = d.visits.firstOrNull { it.id == vid } ?: return dr
+    if (title.isBlank()) title = visitName(v)
+    val keep = dr.lines.filter { it.part.isNotBlank() || it.price.isNotBlank() || it.labor.isNotBlank() }
+    return dr.copy(vt = vid, title = title, lines = v.items.filter { d.item(it) != null }.map { id -> keep.firstOrNull { it.tid == id } ?: newLine(id) })
+}
+
+fun Rec.toDraft() = RecDraft(id, carId, date, odo.toString(), title, place, cur, mode, laborSum, lines, photos, note, "c")
+
+fun Context.addToCalendar(title: String, date: LocalDate) {
+    val ms = date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    val i = Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI)
+        .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, ms).putExtra(CalendarContract.EXTRA_EVENT_END_TIME, ms + 86_400_000L)
+        .putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, true).putExtra(CalendarContract.Events.TITLE, title)
+    try { startActivity(i) } catch (_: ActivityNotFoundException) { Toast.makeText(this, R.string.no_calendar, Toast.LENGTH_SHORT).show() }
+}
+
+fun Context.appLang(): String = getSystemService(LocaleManager::class.java).applicationLocales.let { if (it.isEmpty) "" else it[0].language }
+fun Context.setAppLang(tag: String) {
+    getSystemService(LocaleManager::class.java).applicationLocales = if (tag.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag)
+}
+
+/* ---------------- root ---------------- */
+
+@Composable
+fun App(askOdo: MutableState<Boolean>) {
+    val ctx = LocalCtx()
+    val snack = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val nav = remember { Nav(snack, scope) }
+    val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    LaunchedEffect(Unit) { if (!Notif.allowed(ctx)) perm.launch(Manifest.permission.POST_NOTIFICATIONS) }
+    LaunchedEffect(askOdo.value) { if (askOdo.value) { if (Repo.data.car() != null) nav.odoDialog = true; askOdo.value = false } }
+    BackHandler(nav.stack.isNotEmpty()) { nav.pop() }
+    BackHandler(nav.stack.isEmpty() && nav.tab != "home") { nav.tab = "home" }
+
+    Box(Modifier.fillMaxSize().background(pal.bg)) {
+        val top = nav.stack.lastOrNull()
+        if (top == null) Tabs(nav) else key(top) { PageHost(top, nav) }
+        SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = if (top == null) 84.dp else 16.dp))
+    }
+    if (nav.odoDialog) OdoDialog(nav)
+    nav.viewer?.let { PhotoViewer(it) { nav.viewer = null } }
+    nav.confirm?.let { (msg, act) ->
+        AlertDialog(onDismissRequest = { nav.confirm = null },
+            title = { Text(ctx.getString(R.string.sure)) }, text = { Text(msg) },
+            confirmButton = { TextButton({ nav.confirm = null; act() }) { Text(ctx.getString(R.string.delete), color = pal.red) } },
+            dismissButton = { TextButton({ nav.confirm = null }) { Text(ctx.getString(R.string.cancel)) } })
+    }
+}
+
+@Composable
+fun Tabs(nav: Nav) {
+    val ctx = LocalCtx()
+    val d = Repo.data
+    val c = d.car()
+    Column(Modifier.fillMaxSize()) {
+        TopBar(if (nav.tab == "home") ctx.getString(R.string.app_name) else ctx.res("nav_" + nav.tab)) {
+            if (nav.tab == "home") IconButton({ nav.push(Page.About) }) { Ic(R.drawable.ic_info, ctx.getString(R.string.about)) }
+            if (c != null) CarChip(nav, c)
+        }
+        Box(Modifier.weight(1f)) {
+            when {
+                c == null && nav.tab != "settings" && nav.tab != "templates" -> StartScreen(nav)
+                nav.tab == "home" -> HomeScreen(nav, c!!)
+                nav.tab == "history" -> HistoryScreen(nav, c!!)
+                nav.tab == "templates" -> TemplatesScreen(nav)
+                else -> SettingsScreen(nav)
+            }
+            if (c != null && (nav.tab == "home" || nav.tab == "history")) {
+                FloatingActionButton({ nav.push(Page.RecEdit(ctx.applyVisit(newRecDraft(d, c), d.visits.firstOrNull()?.id ?: "c", d))) },
+                    Modifier.align(Alignment.BottomEnd).padding(16.dp), shape = RoundedCornerShape(18.dp), containerColor = pal.acc, contentColor = Color.White) {
+                    Ic(R.drawable.ic_plus, ctx.getString(R.string.new_rec), size = 28.dp)
+                }
+            }
+        }
+        NavigationBar(containerColor = pal.sf) {
+            listOf("home" to R.drawable.ic_home, "history" to R.drawable.ic_history, "templates" to R.drawable.ic_tools, "settings" to R.drawable.ic_settings).forEach { (k, ic) ->
+                NavigationBarItem(selected = nav.tab == k, onClick = { nav.remSheet = null; nav.tab = k }, icon = { Ic(ic, null) },
+                    label = { Text(ctx.res("nav_$k"), fontWeight = FontWeight.SemiBold, maxLines = 1) },
+                    colors = NavigationBarItemDefaults.colors(selectedIconColor = pal.ink, selectedTextColor = pal.ink, indicatorColor = pal.sf2,
+                        unselectedIconColor = pal.mut, unselectedTextColor = pal.mut))
+            }
+        }
+    }
+}
+
+@Composable
+fun CarChip(nav: Nav, c: Car) {
+    val ctx = LocalCtx()
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Surface(onClick = { open = true }, shape = CircleShape, color = pal.sf, border = BorderStroke(1.dp, pal.line)) {
+            Row(Modifier.padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(carName(c), fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 150.dp))
+                Spacer(Modifier.width(4.dp)); Ic(R.drawable.ic_down, null, size = 16.dp)
+            }
+        }
+        DropdownMenu(open, { open = false }) {
+            Repo.data.cars.forEach { car ->
+                DropdownMenuItem(text = { Text(carName(car), fontWeight = if (car.id == c.id) FontWeight.Bold else FontWeight.Normal) },
+                    onClick = { open = false; Repo.update { it.copy(carId = car.id) } })
+            }
+            HorizontalDivider()
+            DropdownMenuItem(text = { Text("+ " + ctx.getString(R.string.add_car)) }, onClick = { open = false; nav.push(carEditPage(null)) })
+        }
+    }
+}
+
+fun carEditPage(c: Car?) = Page.CarEdit(
+    if (c == null) CarDraft(null, "", "", "", "petrol", "km", "", null)
+    else CarDraft(c.id, c.make, c.model, c.year, c.engine, c.unit, c.odo.toString(), c.photo))
+
+@Composable
+fun StartScreen(nav: Nav) {
+    val ctx = LocalCtx()
+    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(ctx.getString(R.string.start), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(16.dp))
+        Btn(ctx.getString(R.string.add_car), accent = true) { nav.push(carEditPage(null)) }
+    }
+}
+
+/* ---------------- home ---------------- */
+
+@Composable
+fun HomeScreen(nav: Nav, c: Car) {
+    val ctx = LocalCtx()
+    val d = Repo.data
+    val rems = remember(d, c) { ctx.reminders(d, c) }
+    val recs = remember(d, c) { recsOf(d, c) }
+    val year = LocalDate.now().year.toString()
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 100.dp)) {
+        item { OdoCard(nav, c) }
+        item { H2(ctx.getString(R.string.remind)) }
+        items(rems, key = { it.key }) { r ->
+            Box1(Modifier.padding(bottom = 8.dp), onClick = { nav.remSheet = r.key }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(r.name, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f)); StChip(r.st)
+                }
+                if (r.st != St.NONE) Meter(r.frac, stColor(pal, r.st)) else Spacer(Modifier.height(6.dp))
+                Mut(ctx.remLine(r, c))
+                Mut(ctx.getString(R.string.recommend, ctx.recText(r.item, c)))
+            }
+        }
+        item { Text(ctx.getString(R.string.disclaimer), color = pal.mut, fontSize = 13.sp, modifier = Modifier.padding(4.dp)) }
+        item { H2(ctx.getString(R.string.recent)) }
+        if (recs.isEmpty()) item { Mut(ctx.getString(R.string.no_recs)) }
+        items(recs.take(3), key = { "r" + it.id }) { RecRow(nav, it, c) }
+        item { H2(ctx.getString(R.string.spent_year, year)) }
+        item { MoneyCards(recs.filter { it.date.startsWith(year) }) }
+    }
+    RemSheet(nav, c)
+}
+
+@Composable
+fun OdoCard(nav: Nav, c: Car) {
+    val ctx = LocalCtx()
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) nav.scope.launch {
+            val n = withContext(Dispatchers.IO) { Photos.import(ctx, uri, 800) }
+            if (n != null) Repo.update { d -> d.copy(cars = d.cars.map { if (it.id == c.id) it.copy(photo = n) else it }) }
+        }
+    }
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(pal.sf).border(1.dp, pal.line, RoundedCornerShape(22.dp)).padding(18.dp)) {
+        Column {
+            Mut(ctx.getString(R.string.odo), 13)
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(ctx.fmtN(carOdo(Repo.data, c)), fontSize = 44.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 48.sp, maxLines = 1)
+                Text(" " + ctx.unitName(c), fontSize = 20.sp, color = pal.mut, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 6.dp))
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { Mut(ctx.getString(R.string.updated, dmy(c.odoDate)), 13) }
+                Btn(ctx.getString(R.string.upd_odo), accent = true) { nav.odoDialog = true }
+            }
+        }
+        Box(Modifier.align(Alignment.TopEnd).size(70.dp).clip(CircleShape).background(pal.sf2).border(2.dp, pal.acc, CircleShape)
+            .clickable { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, contentAlignment = Alignment.Center) {
+            val ph = c.photo
+            if (ph != null) PhotoImg(ph, Modifier.fillMaxSize().clip(CircleShape), 300)
+            else Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Ic(R.drawable.ic_camera, ctx.getString(R.string.car_photo), tint = pal.mut)
+                Text(ctx.getString(R.string.photo_short), fontSize = 11.sp, color = pal.mut, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
+fun RecRow(nav: Nav, r: Rec, c: Car) {
+    val ctx = LocalCtx()
+    val names = r.lines.joinToString(", ") { ctx.itemName(Repo.data.item(it.tid)) }.trim(',', ' ')
+    Box1(Modifier.padding(bottom = 8.dp), onClick = { nav.push(Page.RecView(r.id)) }) {
+        Row { Text(r.title.ifBlank { names }, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+            Text(ctx.fmtMoney(r.sums().total, r.cur), fontWeight = FontWeight.ExtraBold) }
+        Mut(dmy(r.date) + " · " + ctx.fmtDist(r.odo, c) + if (r.photos.isNotEmpty()) " · " + r.photos.size + " " + ctx.getString(R.string.photos).lowercase() else "")
+        if (r.title.isNotBlank() && names.isNotBlank()) Mut(names)
+    }
+}
+
+@Composable
+fun RemSheet(nav: Nav, c: Car) {
+    val ctx = LocalCtx()
+    val key = nav.remSheet ?: return
+    val r = ctx.reminders(Repo.data, c).firstOrNull { it.key == key } ?: return
+    ModalBottomSheet(onDismissRequest = { nav.remSheet = null }, containerColor = pal.sf) {
+        Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp).navigationBarsPadding()) {
+            Row(verticalAlignment = Alignment.CenterVertically) { Text(r.name, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f)); StChip(r.st) }
+            Spacer(Modifier.height(12.dp))
+            KV(ctx.getString(R.string.recommend_lbl), ctx.recText(r.item, c))
+            r.last?.let { last ->
+                KV(ctx.getString(R.string.last_done), dmy(last.date) + " · " + ctx.fmtDist(last.odo, c))
+                val nxt = listOfNotNull(if (r.item.km > 0) ctx.fmtDist(last.odo + intU(r.item.km, c), c) else null, r.due?.let { dmy(it) })
+                KV(ctx.getString(R.string.next), nxt.joinToString(" " + ctx.getString(R.string.word_or) + " "))
+                Spacer(Modifier.height(6.dp)); Mut(ctx.remLine(r, c))
+            }
+            Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                r.due?.let { due -> Btn(ctx.getString(R.string.to_cal), Modifier.weight(1f)) { ctx.addToCalendar("${r.name} – ${carName(c)}", due) } }
+                Btn(ctx.getString(if (r.last != null) R.string.log_it else R.string.log_first), Modifier.weight(1f), accent = true) {
+                    nav.remSheet = null
+                    nav.push(Page.RecEdit(newRecDraft(Repo.data, c).copy(vt = "c", title = ctx.itemName(r.item), lines = listOf(newLine(r.item.id, r.oi ?: 0)))))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun KV(k: String, v: String) = Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+    Text(k, color = pal.mut, modifier = Modifier.padding(end = 12.dp)); Text(v, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+}
+
+@Composable
+fun OdoDialog(nav: Nav) {
+    val ctx = LocalCtx()
+    val c = Repo.data.car() ?: run { nav.odoDialog = false; return }
+    var v by remember { mutableStateOf(carOdo(Repo.data, c).toString()) }
+    AlertDialog(onDismissRequest = { nav.odoDialog = false }, title = { Text(ctx.getString(R.string.upd_odo)) },
+        text = { Column { Mut(carName(c)); Field(v, { s -> v = s.filter { it.isDigit() } }, ctx.getString(R.string.odo) + ", " + ctx.unitName(c), numeric = true) } },
+        confirmButton = { TextButton({
+            val n = v.toLongOrNull()
+            if (n == null || n < lastRecOdo(Repo.data, c)) { nav.toast(ctx.getString(R.string.odo_less)); return@TextButton }
+            Repo.update { d -> d.copy(cars = d.cars.map { if (it.id == c.id) it.copy(odo = n, odoDate = today()) else it }) }
+            nav.odoDialog = false
+        }) { Text(ctx.getString(R.string.save)) } },
+        dismissButton = { TextButton({ nav.odoDialog = false }) { Text(ctx.getString(R.string.cancel)) } })
+}
+
+@Composable
+fun PhotoViewer(name: String, close: () -> Unit) {
+    Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(Modifier.fillMaxSize().background(Color.Black).clickable(onClick = close)) {
+            PhotoImg(name, Modifier.fillMaxSize(), 2400, ContentScale.Fit)
+            IconButton(close, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(8.dp)) { Ic(R.drawable.ic_close, null, tint = Color.White) }
+        }
+    }
+}
+
+/* ---------------- history ---------------- */
+
+@Composable
+fun HistoryScreen(nav: Nav, c: Car) {
+    val ctx = LocalCtx()
+    val d = Repo.data
+    var q by rememberSaveable { mutableStateOf("") }
+    var yr by rememberSaveable { mutableStateOf("all") }
+    val all = remember(d, c) { recsOf(d, c) }
+    val years = all.map { it.date.take(4) }.distinct()
+    val ql = q.trim().lowercase()
+    val list = all.filter { r ->
+        (yr == "all" || r.date.startsWith(yr)) && (ql.isEmpty() ||
+            (listOf(r.title, r.place, r.note) + r.lines.flatMap { listOf(it.part, ctx.itemName(d.item(it.tid))) }).joinToString(" ").lowercase().contains(ql))
+    }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 100.dp)) {
+        item { Field(q, { q = it }, ctx.getString(R.string.search)) }
+        item {
+            Box(Modifier.padding(vertical = 10.dp)) {
+                Chips { (listOf("all") + years).forEach { y -> Chip(if (y == "all") ctx.getString(R.string.all) else y, yr == y) { yr = y } } }
+            }
+        }
+        item { Box(Modifier.padding(bottom = 12.dp)) { MoneyCards(list) } }
+        if (list.isEmpty()) item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { Mut(ctx.getString(if (all.isEmpty()) R.string.no_recs else R.string.nothing)) } }
+        items(list, key = { it.id }) { RecRow(nav, it, c) }
+    }
+}
+
+/* ---------------- templates ---------------- */
+
+@Composable
+fun TemplatesScreen(nav: Nav) {
+    val ctx = LocalCtx()
+    val d = Repo.data
+    val c = d.car()
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 40.dp)) {
+        item { H2(ctx.getString(R.string.visit_tpls), 6.dp) }
+        items(d.visits, key = { "v" + it.id }) { v ->
+            Box1(Modifier.padding(bottom = 8.dp), onClick = { nav.push(Page.VisitEdit(VisitDraft(v.id, ctx.visitName(v), v.items))) }) {
+                Text(ctx.visitName(v), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Mut(v.items.mapNotNull { d.item(it) }.joinToString(", ") { ctx.itemName(it) }.ifBlank { ctx.getString(R.string.items0) })
+            }
+        }
+        item { Btn("+ " + ctx.getString(R.string.new_tpl), Modifier.fillMaxWidth()) { nav.push(Page.VisitEdit(VisitDraft(null, "", emptyList()))) } }
+        item { H2(ctx.getString(R.string.item_tpls)) }
+        item { Text(ctx.getString(R.string.disclaimer), color = pal.mut, fontSize = 13.sp, modifier = Modifier.padding(bottom = 10.dp)) }
+        items(d.items, key = { "i" + it.id }) { i ->
+            Box1(Modifier.padding(bottom = 8.dp), onClick = { nav.push(itemEditPage(ctx, i)) }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(ctx.itemName(i), fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    if (!i.on || (i.km <= 0 && i.mo <= 0)) Text(ctx.getString(R.string.off), color = pal.mut, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+                Mut(ctx.recText(i, c))
+            }
+        }
+        item { Btn("+ " + ctx.getString(R.string.new_item), Modifier.fillMaxWidth()) {
+            nav.push(Page.ItemEdit(ItemDraft(null, "", "", "", "", "", true, ENGINES))) } }
+    }
+}
+
+fun itemEditPage(ctx: Context, i: ItemTpl) = Page.ItemEdit(ItemDraft(i.id, ctx.itemName(i), ctx.itemLabel(i), ctx.itemOpts(i).joinToString(", "),
+    if (i.km > 0) i.km.toString() else "", if (i.mo > 0) i.mo.toString() else "", i.on, i.eng))
+
+/* ---------------- settings ---------------- */
+
+@Composable
+fun SettingsScreen(nav: Nav) {
+    val ctx = LocalCtx()
+    val d = Repo.data
+    var pending by remember { mutableStateOf<Pair<AppData, File>?>(null) }
+    val exp = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri != null) nav.scope.launch {
+            val ok = withContext(Dispatchers.IO) { Backup.export(ctx, uri) }
+            nav.toast(ctx.getString(if (ok) R.string.export_ok else R.string.failed))
+        }
+    }
+    val imp = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) nav.scope.launch {
+            val r = withContext(Dispatchers.IO) { Backup.read(ctx, uri) }
+            if (r == null) nav.toast(ctx.getString(R.string.import_bad)) else pending = r
+        }
+    }
+    val lang = remember { ctx.appLang() }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 40.dp)) {
+        H2(ctx.getString(R.string.lang), 6.dp)
+        Chips { listOf("" to ctx.getString(R.string.lang_system), "ru" to "Русский", "uk" to "Українська", "en" to "English").forEach { (k, l) ->
+            Chip(l, lang == k) { ctx.setAppLang(k) } } }
+        H2(ctx.getString(R.string.theme))
+        Seg(listOf("system" to ctx.getString(R.string.th_sys), "light" to ctx.getString(R.string.th_light), "dark" to ctx.getString(R.string.th_dark)), d.s.theme) { t ->
+            Repo.update { it.copy(s = it.s.copy(theme = t)) } }
+        H2(ctx.getString(R.string.def_cur))
+        Seg(CURRENCIES.map { it to "${CUR_SYM[it]} $it" }, d.s.cur) { cur -> Repo.update { it.copy(s = it.s.copy(cur = cur)) } }
+        H2(ctx.getString(R.string.cars))
+        d.cars.forEach { c ->
+            Box1(Modifier.padding(bottom = 8.dp), onClick = { nav.push(carEditPage(c)) }) {
+                Text(carName(c), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Mut(ctx.res(c.engine) + " · " + ctx.fmtDist(carOdo(d, c), c))
+            }
+        }
+        Btn("+ " + ctx.getString(R.string.add_car), Modifier.fillMaxWidth()) { nav.push(carEditPage(null)) }
+        H2(ctx.getString(R.string.notif))
+        Box1 {
+            Text(ctx.getString(R.string.ask_odo), fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(8.dp))
+            Chips { listOf("off", "w1", "w2", "m1").forEach { k -> Chip(ctx.res(k), d.s.ask == k) { Repo.update { it.copy(s = it.s.copy(ask = k, lastAsk = System.currentTimeMillis())) } } } }
+            Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(ctx.getString(R.string.push_rem), Modifier.weight(1f))
+                Switch(d.s.push, { p -> Repo.update { it.copy(s = it.s.copy(push = p)) } })
+            }
+        }
+        if (!Notif.allowed(ctx)) {
+            Box1(Modifier.padding(top = 8.dp)) {
+                Text(ctx.getString(R.string.notif_denied), fontSize = 14.sp)
+                TextButton({ ctx.startActivity(Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(AndroidSettings.EXTRA_APP_PACKAGE, ctx.packageName)) }) {
+                    Text(ctx.getString(R.string.open_settings), color = pal.acc) }
+            }
+        }
+        H2(ctx.getString(R.string.backup))
+        Mut(ctx.getString(R.string.backup_note))
+        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Btn(ctx.getString(R.string.export), Modifier.weight(1f)) { exp.launch("MyAuto-${today()}.zip") }
+            Btn(ctx.getString(R.string.import_btn), Modifier.weight(1f)) { imp.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }
+        }
+        Spacer(Modifier.height(26.dp))
+        Btn(ctx.getString(R.string.clear_all), Modifier.fillMaxWidth(), danger = true) {
+            nav.confirm = ctx.getString(R.string.clear_msg) to {
+                Repo.replace(AppData(s = Settings(cur = d.s.cur, theme = d.s.theme, lastAsk = System.currentTimeMillis())))
+                Repo.photoDir.listFiles()?.forEach { it.delete() }
+            }
+        }
+    }
+    pending?.let { (data, dir) ->
+        AlertDialog(onDismissRequest = { pending = null; dir.deleteRecursively() },
+            title = { Text(ctx.getString(R.string.import_btn)) }, text = { Text(ctx.getString(R.string.import_confirm)) },
+            confirmButton = { TextButton({ pending = null; Backup.apply(data, dir); nav.toast(ctx.getString(R.string.import_ok)) }) { Text(ctx.getString(R.string.replace)) } },
+            dismissButton = { TextButton({ pending = null; dir.deleteRecursively() }) { Text(ctx.getString(R.string.cancel)) } })
+    }
+}

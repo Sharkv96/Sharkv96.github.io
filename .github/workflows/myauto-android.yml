@@ -1,0 +1,47 @@
+name: My Auto APK
+
+on:
+  push:
+    paths:
+      - 'carlog/android/**'
+      - '.github/workflows/myauto-android.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: carlog/android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Android SDK packages
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.1.0" > /dev/null
+      - name: Signing key from secrets
+        env:
+          KS: ${{ secrets.MYAUTO_KEYSTORE_BASE64 }}
+          PW: ${{ secrets.MYAUTO_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > release.jks
+            printf 'storeFile=release.jks\nstorePassword=%s\nkeyAlias=myauto\nkeyPassword=%s\n' "$PW" "$PW" > keystore.properties
+            echo "TASK=assembleRelease" >> "$GITHUB_ENV"; echo "OUT=release" >> "$GITHUB_ENV"
+          else
+            echo "No signing key in secrets: building a debug APK."
+            echo "TASK=assembleDebug" >> "$GITHUB_ENV"; echo "OUT=debug" >> "$GITHUB_ENV"
+          fi
+      - name: Test and build
+        run: ./gradlew testDebugUnitTest $TASK --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyAuto-${{ env.OUT }}
+          path: carlog/android/app/build/outputs/apk/${{ env.OUT }}/*.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: carlog/android/app/build/screens/*.png
