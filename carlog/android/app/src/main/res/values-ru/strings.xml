@@ -180,6 +180,15 @@
     <string name="vt_to">ТО по маслу</string>
     <string name="vt_susp">ТО ходовой</string>
     <string name="vt_pads">Замена тормозных колодок</string>
+    <string name="crop_title">Расположите фото</string>
+    <string name="crop_hint">Сдвигайте пальцем, масштаб – двумя пальцами</string>
+    <string name="done">Готово</string>
+    <string name="adjust_photo">Центровать</string>
+    <string name="change_photo">Сменить</string>
+    <string name="int_hint_title">Проверьте интервалы</string>
+    <string name="int_hint">Интервалы напоминаний в приложении усреднённые, а не данные для вашей модели. Сверьте их с сервисной книжкой %1$s и при необходимости измените в разделе \"Шаблоны\". Интервалы общие для всех машин.</string>
+    <string name="open_tpls">Открыть шаблоны</string>
+    <string name="later">Позже</string>
     <plurals name="once_years"><item quantity="one">раз в %d год</item><item quantity="few">раз в %d года</item><item quantity="many">раз в %d лет</item><item quantity="other">раз в %d года</item></plurals>
     <string-array name="feats"><item>Записи с датой, пробегом, фото и комментарием</item><item>Цена запчастей и работы отдельно, валюты ₴, $, €</item><item>Напоминания по пробегу и времени с рекомендациями</item><item>Редактируемые шаблоны: ТО по маслу, ТО ходовой и свои</item><item>Несколько автомобилей</item><item>Резервная копия в файл</item></string-array>
 </resources>

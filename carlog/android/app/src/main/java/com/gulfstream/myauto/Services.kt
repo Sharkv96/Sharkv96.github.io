@@ -56,6 +56,21 @@ object Photos {
         }
     }.getOrNull()
 
+    /** Cuts a square around ([cx], [cy]) with side [side] (all as fractions of the bitmap; side of its shorter edge) and saves it. */
+    fun crop(src: String, cx: Float, cy: Float, side: Float, out: Int = 600): String? = runCatching {
+        val b = ImageDecoder.decodeBitmap(ImageDecoder.createSource(File(Repo.photoDir, src))) { dec, _, _ -> dec.allocator = ImageDecoder.ALLOCATOR_SOFTWARE }
+        val s = side * min(b.width, b.height)
+        val l = cx * b.width - s / 2; val t = cy * b.height - s / 2
+        val r = android.graphics.Rect(l.toInt().coerceAtLeast(0), t.toInt().coerceAtLeast(0),
+            (l + s).toInt().coerceAtMost(b.width), (t + s).toInt().coerceAtMost(b.height))
+        val o = min(out, r.width())
+        val dst = Bitmap.createBitmap(o, o, Bitmap.Config.ARGB_8888)
+        android.graphics.Canvas(dst).drawBitmap(b, r, android.graphics.Rect(0, 0, o, o), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+        val name = uid() + ".jpg"
+        File(Repo.photoDir, name).outputStream().use { dst.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+        name
+    }.getOrNull()
+
     fun cameraUri(ctx: Context): Uri {
         val dir = File(ctx.cacheDir, "cam").apply { mkdirs() }
         val f = File(dir, "shot.jpg")
@@ -71,7 +86,7 @@ object Backup {
         ctx.contentResolver.openOutputStream(uri)!!.use { os ->
             ZipOutputStream(os).use { z ->
                 z.putNextEntry(ZipEntry("data.json")); z.write(d.toJson().toString(1).toByteArray()); z.closeEntry()
-                val names = (d.recs.flatMap { it.photos } + d.cars.mapNotNull { it.photo }).toSet()
+                val names = (d.recs.flatMap { it.photos } + d.cars.flatMap { listOfNotNull(it.photo, it.photoSrc) }).toSet()
                 for (n in names) {
                     val f = File(Repo.photoDir, n)
                     if (!f.exists()) continue

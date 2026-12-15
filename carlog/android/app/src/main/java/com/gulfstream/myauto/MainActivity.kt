@@ -38,6 +38,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -86,7 +88,7 @@ data class RecDraft(
     val id: String?, val carId: String, val date: String, val odo: String, val title: String, val place: String,
     val cur: String, val mode: String, val laborSum: String, val lines: List<Line>, val photos: List<String>, val note: String, val vt: String?,
 )
-data class CarDraft(val id: String?, val make: String, val model: String, val year: String, val engine: String, val unit: String, val odo: String, val photo: String?)
+data class CarDraft(val id: String?, val make: String, val model: String, val year: String, val engine: String, val unit: String, val odo: String, val photo: String?, val photoSrc: String? = null)
 data class ItemDraft(val id: String?, val name: String, val label: String, val opts: String, val km: String, val mo: String, val on: Boolean, val eng: List<String>)
 data class VisitDraft(val id: String?, val name: String, val items: List<String>)
 
@@ -94,7 +96,7 @@ sealed interface Page {
     class RecEdit(init: RecDraft) : Page { var d by mutableStateOf(init) }
     class RecView(val id: String) : Page
     class CarEdit(init: CarDraft) : Page { var d by mutableStateOf(init) }
-    class ItemEdit(init: ItemDraft) : Page { var d by mutableStateOf(init) }
+    class ItemEdit(init: ItemDraft, val onCreated: ((String) -> Unit)? = null) : Page { var d by mutableStateOf(init) }
     class VisitEdit(init: VisitDraft) : Page { var d by mutableStateOf(init) }
     object About : Page
 }
@@ -106,6 +108,8 @@ class Nav(val snack: SnackbarHostState, val scope: CoroutineScope) {
     var odoDialog by mutableStateOf(false)
     var viewer by mutableStateOf<String?>(null)
     var confirm by mutableStateOf<Pair<String, () -> Unit>?>(null)
+    var crop by mutableStateOf<CropReq?>(null)
+    var intHint by mutableStateOf<String?>(null)
 
     fun push(p: Page) { stack.add(p) }
     fun pop() { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) }
@@ -174,6 +178,13 @@ fun App(askOdo: MutableState<Boolean>) {
             confirmButton = { TextButton({ nav.confirm = null; act() }) { Text(ctx.getString(R.string.delete), color = pal.red) } },
             dismissButton = { TextButton({ nav.confirm = null }) { Text(ctx.getString(R.string.cancel)) } })
     }
+    nav.intHint?.let { car ->
+        AlertDialog(onDismissRequest = { nav.intHint = null },
+            title = { Text(ctx.getString(R.string.int_hint_title)) }, text = { Text(ctx.getString(R.string.int_hint, car)) },
+            confirmButton = { TextButton({ nav.intHint = null; nav.stack.clear(); nav.tab = "templates" }) { Text(ctx.getString(R.string.open_tpls), color = pal.acc) } },
+            dismissButton = { TextButton({ nav.intHint = null }) { Text(ctx.getString(R.string.later)) } })
+    }
+    nav.crop?.let { CropScreen(it, nav) }
 }
 
 @Composable
@@ -236,7 +247,7 @@ fun CarChip(nav: Nav, c: Car) {
 
 fun carEditPage(c: Car?) = Page.CarEdit(
     if (c == null) CarDraft(null, "", "", "", "petrol", "km", "", null)
-    else CarDraft(c.id, c.make, c.model, c.year, c.engine, c.unit, c.odo.toString(), c.photo))
+    else CarDraft(c.id, c.make, c.model, c.year, c.engine, c.unit, c.odo.toString(), c.photo, c.photoSrc))
 
 @Composable
 fun StartScreen(nav: Nav) {
@@ -284,11 +295,11 @@ fun HomeScreen(nav: Nav, c: Car) {
 fun OdoCard(nav: Nav, c: Car) {
     val ctx = LocalCtx()
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) nav.scope.launch {
-            val n = withContext(Dispatchers.IO) { Photos.import(ctx, uri, 800) }
-            if (n != null) Repo.update { d -> d.copy(cars = d.cars.map { if (it.id == c.id) it.copy(photo = n) else it }) }
+        if (uri != null) nav.pickAndCrop(ctx, uri) { ph, src ->
+            Repo.update { d -> d.copy(cars = d.cars.map { if (it.id == c.id) it.copy(photo = ph, photoSrc = src) else it }) }
         }
     }
+    var menu by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(pal.sf).border(1.dp, pal.line, RoundedCornerShape(22.dp)).padding(18.dp)) {
         Column {
             Mut(ctx.getString(R.string.odo), 13)
@@ -302,8 +313,19 @@ fun OdoCard(nav: Nav, c: Car) {
             }
         }
         Box(Modifier.align(Alignment.TopEnd).size(70.dp).clip(CircleShape).background(pal.sf2).border(2.dp, pal.acc, CircleShape)
-            .clickable { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, contentAlignment = Alignment.Center) {
+            .semantics { contentDescription = ctx.getString(R.string.car_photo) }
+            .clickable { if (c.photo != null) menu = true else pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            contentAlignment = Alignment.Center) {
             val ph = c.photo
+            DropdownMenu(menu, { menu = false }) {
+                DropdownMenuItem(text = { Text(ctx.getString(R.string.adjust_photo)) }, onClick = {
+                    menu = false
+                    val src = c.photoSrc ?: ph ?: return@DropdownMenuItem
+                    nav.crop = CropReq(src) { n -> Repo.update { d -> d.copy(cars = d.cars.map { if (it.id == c.id) it.copy(photo = n, photoSrc = src) else it }) } }
+                })
+                DropdownMenuItem(text = { Text(ctx.getString(R.string.change_photo)) }, onClick = {
+                    menu = false; pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) })
+            }
             if (ph != null) PhotoImg(ph, Modifier.fillMaxSize().clip(CircleShape), 300)
             else Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Ic(R.drawable.ic_camera, ctx.getString(R.string.car_photo), tint = pal.mut)
@@ -439,9 +461,11 @@ fun TemplatesScreen(nav: Nav) {
             }
         }
         item { Btn("+ " + ctx.getString(R.string.new_item), Modifier.fillMaxWidth()) {
-            nav.push(Page.ItemEdit(ItemDraft(null, "", "", "", "", "", true, ENGINES))) } }
+            nav.push(newItemPage()) } }
     }
 }
+
+fun newItemPage(onCreated: ((String) -> Unit)? = null) = Page.ItemEdit(ItemDraft(null, "", "", "", "", "", true, ENGINES), onCreated)
 
 fun itemEditPage(ctx: Context, i: ItemTpl) = Page.ItemEdit(ItemDraft(i.id, ctx.itemName(i), ctx.itemLabel(i), ctx.itemOpts(i).joinToString(", "),
     if (i.km > 0) i.km.toString() else "", if (i.mo > 0) i.mo.toString() else "", i.on, i.eng))

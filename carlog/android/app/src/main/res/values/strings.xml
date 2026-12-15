@@ -181,6 +181,15 @@
     <string name="vt_to">Oil service</string>
     <string name="vt_susp">Suspension service</string>
     <string name="vt_pads">Brake pads replacement</string>
+    <string name="crop_title">Position photo</string>
+    <string name="crop_hint">Drag to move, pinch to zoom</string>
+    <string name="done">Done</string>
+    <string name="adjust_photo">Adjust</string>
+    <string name="change_photo">Change</string>
+    <string name="int_hint_title">Check the intervals</string>
+    <string name="int_hint">Reminder intervals in the app are averages, not figures for your model. Check them against the service book of %1$s and change them in Templates if needed. Intervals are shared by all cars.</string>
+    <string name="open_tpls">Open templates</string>
+    <string name="later">Later</string>
     <plurals name="once_years"><item quantity="one">every %d year</item><item quantity="other">every %d years</item></plurals>
     <string-array name="feats"><item>Records with date, odometer, photos and notes</item><item>Parts and labour priced separately, in ₴, $ or €</item><item>Mileage and time reminders with recommendations</item><item>Editable templates: oil service, suspension service and your own</item><item>Several cars</item><item>Backup to a file</item></string-array>
 </resources>

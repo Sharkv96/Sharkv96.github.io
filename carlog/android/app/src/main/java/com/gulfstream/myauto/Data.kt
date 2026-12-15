@@ -13,6 +13,8 @@ import java.util.UUID
 data class Car(
     val id: String, val make: String, val model: String, val year: String,
     val engine: String, val unit: String, val odo: Long, val odoDate: String, val photo: String? = null,
+    /** Uncropped original of [photo], kept so the crop can be changed later. */
+    val photoSrc: String? = null,
 )
 
 /** A part or job. Built-in ones have a [key]; null name/label/opts mean "use the translated default". */
@@ -94,7 +96,7 @@ fun AppData.toJson(): JSONObject = JSONObject().apply {
     put("carId", carId.orNull())
     put("cars", JSONArray(cars.map {
         JSONObject().put("id", it.id).put("make", it.make).put("model", it.model).put("year", it.year)
-            .put("engine", it.engine).put("unit", it.unit).put("odo", it.odo).put("odoDate", it.odoDate).put("photo", it.photo.orNull())
+            .put("engine", it.engine).put("unit", it.unit).put("odo", it.odo).put("odoDate", it.odoDate).put("photo", it.photo.orNull()).put("photoSrc", it.photoSrc.orNull())
     }))
     put("items", JSONArray(items.map {
         JSONObject().put("id", it.id).put("key", it.key.orNull()).put("name", it.name.orNull()).put("label", it.label.orNull())
@@ -122,7 +124,7 @@ fun parseData(j: JSONObject): AppData {
     return AppData(
         cars = objs(j.optJSONArray("cars")) {
             Car(it.str("id"), it.str("make"), it.str("model"), it.str("year"), it.str("engine", "petrol"),
-                it.str("unit", "km"), it.optLong("odo"), it.str("odoDate", today()), it.strN("photo"))
+                it.str("unit", "km"), it.optLong("odo"), it.str("odoDate", today()), it.strN("photo"), it.strN("photoSrc"))
         },
         carId = j.strN("carId"),
         items = if (j.has("items")) objs(j.optJSONArray("items")) {
@@ -195,7 +197,7 @@ object Repo {
 
     /** Removes photo files that no record or car refers to. */
     fun cleanPhotos() {
-        val used = data.recs.flatMap { it.photos }.toMutableSet().apply { addAll(data.cars.mapNotNull { it.photo }) }
+        val used = data.recs.flatMap { it.photos }.toMutableSet().apply { addAll(data.cars.flatMap { listOfNotNull(it.photo, it.photoSrc) }) }
         val old = System.currentTimeMillis() - 24 * 3600_000L
         photoDir.listFiles()?.forEach { if (it.name !in used && it.lastModified() < old) it.delete() }
     }

@@ -41,6 +41,8 @@ class ScreensTest {
         click("Сохранить")
         rule.waitForIdle()
         assertEquals(1, Repo.data.cars.size)
+        shot("03a-interval-hint")
+        click("Позже")
         shot("03-home-empty")
 
         // New record from the default template.
@@ -80,10 +82,40 @@ class ScreensTest {
         rule.onAllNodesWithText("Ремень ГРМ")[0].performClick(); shot("09-record-view")
         rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         click("Шаблоны"); shot("10-templates")
+        // Visit template: add a brand-new item right from the template screen.
+        click("ТО ходовой")
+        click("+ Новая позиция")
+        field("Название").performTextInput("Стойки стабилизатора")
+        click("Сохранить")
+        rule.waitForIdle()
+        val stab = Repo.data.items.single { it.name == "Стойки стабилизатора" }
+        rule.onNodeWithText("Стойки стабилизатора").assertExists()
+        shot("15-visit-new-item")
+        click("Сохранить")
+        rule.waitForIdle()
+        assert(stab.id in Repo.data.visits.single { it.key == "susp" }.items)
         click("Настройки"); shot("11-settings")
         click("Главная")
         rule.onNodeWithContentDescription("О приложении").performClick(); shot("12-about")
         rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+
+        // Car photo: crop an existing (uncropped) photo.
+        val img = android.graphics.Bitmap.createBitmap(1200, 800, android.graphics.Bitmap.Config.ARGB_8888)
+        android.graphics.Canvas(img).apply {
+            drawColor(0xFF3A6EA5.toInt())
+            drawCircle(900f, 400f, 250f, android.graphics.Paint().apply { color = 0xFFFF5A1F.toInt() })
+        }
+        java.io.File(Repo.photoDir, "car.jpg").outputStream().use { img.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }
+        Repo.update { d -> d.copy(cars = d.cars.map { it.copy(photo = "car.jpg") }) }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Фото автомобиля").performClick()
+        click("Центровать")
+        rule.waitForIdle()
+        shot("16-crop")
+        rule.onNodeWithText("Готово").performClick()
+        rule.waitUntil(5000) { Repo.data.cars[0].photo != "car.jpg" }
+        assertEquals("car.jpg", Repo.data.cars[0].photoSrc)
+        shot("17-home-cropped")
 
         Repo.update { it.copy(s = it.s.copy(theme = "dark")) }
         shot("13-home-dark")

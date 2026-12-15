@@ -115,7 +115,7 @@ fun RecEditPage(p: Page.RecEdit, nav: Nav) {
             val os = ctx.itemOpts(it)
             Box1(Modifier.padding(bottom = 10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    ItemPicker(avail, l.tid, Modifier.weight(1f)) { tid -> setLine(i) { old -> old.copy(tid = tid, oi = 0) } }
+                    ItemPicker(avail, l.tid, Modifier.weight(1f), onNew = { nav.push(newItemPage { id -> setLine(i) { old -> old.copy(tid = id, oi = 0) } }) }) { tid -> setLine(i) { old -> old.copy(tid = tid, oi = 0) } }
                     IconButton({ p.d = p.d.copy(lines = p.d.lines.filterIndexed { j, _ -> j != i }) }) { Ic(R.drawable.ic_close, ctx.getString(R.string.delete)) }
                 }
                 if (os.isNotEmpty()) { Spacer(Modifier.height(8.dp)); Seg(os.indices.map { k -> k to os[k] }, l.oi) { k -> setLine(i) { o -> o.copy(oi = k) } } }
@@ -170,7 +170,7 @@ fun AddTile(icon: Int, text: String, onClick: () -> Unit) =
     }
 
 @Composable
-fun ItemPicker(avail: List<ItemTpl>, cur: String, modifier: Modifier, on: (String) -> Unit) {
+fun ItemPicker(avail: List<ItemTpl>, cur: String, modifier: Modifier, onNew: () -> Unit, on: (String) -> Unit) {
     val ctx = LocalCtx()
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
@@ -181,6 +181,8 @@ fun ItemPicker(avail: List<ItemTpl>, cur: String, modifier: Modifier, on: (Strin
         }
         DropdownMenu(open, { open = false }) {
             avail.forEach { i -> DropdownMenuItem(text = { Text(ctx.itemName(i)) }, onClick = { open = false; on(i.id) }) }
+            HorizontalDivider()
+            DropdownMenuItem(text = { Text("+ " + ctx.getString(R.string.new_item), color = pal.acc, fontWeight = FontWeight.Bold) }, onClick = { open = false; onNew() })
         }
     }
 }
@@ -267,7 +269,7 @@ fun CarEditPage(p: Page.CarEdit, nav: Nav) {
     val ctx = LocalCtx()
     val d = p.d
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) nav.scope.launch { withContext(Dispatchers.IO) { Photos.import(ctx, uri, 800) }?.let { p.d = p.d.copy(photo = it) } }
+        if (uri != null) nav.pickAndCrop(ctx, uri) { ph, src -> p.d = p.d.copy(photo = ph, photoSrc = src) }
     }
     PageScaffold(ctx.getString(if (d.id == null) R.string.add_car else R.string.car), nav, onSave = {
         val x = p.d
@@ -275,9 +277,10 @@ fun CarEditPage(p: Page.CarEdit, nav: Nav) {
         val old = Repo.data.cars.firstOrNull { it.id == x.id }
         val odo = x.odo.toLongOrNull() ?: 0L
         val c = Car(x.id ?: uid(), x.make.trim(), x.model.trim(), x.year.trim(), x.engine, x.unit, odo,
-            if (old == null || old.odo != odo) today() else old.odoDate, x.photo)
+            if (old == null || old.odo != odo) today() else old.odoDate, x.photo, x.photoSrc)
         Repo.update { a -> if (old != null) a.copy(cars = a.cars.map { if (it.id == c.id) c else it }) else a.copy(cars = a.cars + c, carId = c.id) }
         nav.pop()
+        if (old == null) nav.intHint = carName(c)
     }) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Field(d.make, { p.d = p.d.copy(make = it) }, ctx.getString(R.string.make), Modifier.weight(1f), placeholder = "Toyota")
@@ -298,7 +301,11 @@ fun CarEditPage(p: Page.CarEdit, nav: Nav) {
                 val ph = d.photo
                 if (ph != null) PhotoImg(ph, Modifier.fillMaxSize().clip(CircleShape), 300) else Ic(R.drawable.ic_camera, null, tint = pal.mut)
             }
-            if (d.photo != null) TextButton({ p.d = p.d.copy(photo = null) }) { Text(ctx.getString(R.string.remove_photo), color = pal.red) }
+            if (d.photo != null) Column {
+                TextButton({ val src = p.d.photoSrc ?: p.d.photo ?: return@TextButton
+                    nav.crop = CropReq(src) { n -> p.d = p.d.copy(photo = n, photoSrc = src) } }) { Text(ctx.getString(R.string.adjust_photo), color = pal.acc) }
+                TextButton({ p.d = p.d.copy(photo = null, photoSrc = null) }) { Text(ctx.getString(R.string.remove_photo), color = pal.red) }
+            }
         }
         if (d.id != null) {
             Spacer(Modifier.height(26.dp))
@@ -336,6 +343,7 @@ fun ItemEditPage(p: Page.ItemEdit, nav: Nav) {
         )
         Repo.update { a -> if (old != null) a.copy(items = a.items.map { o -> if (o.id == it.id) it else o }) else a.copy(items = a.items + it) }
         nav.pop()
+        if (old == null) p.onCreated?.invoke(it.id)
     }) {
         Field(d.name, { p.d = p.d.copy(name = it) }, ctx.getString(R.string.name))
         Field(d.label, { p.d = p.d.copy(label = it) }, ctx.getString(R.string.field_label), placeholder = ctx.getString(R.string.field_ph))
@@ -393,6 +401,9 @@ fun VisitEditPage(p: Page.VisitEdit, nav: Nav) {
                     Checkbox(i.id in d.items, null); Text(ctx.itemName(i))
                 }
             }
+        }
+        Btn("+ " + ctx.getString(R.string.new_item), Modifier.fillMaxWidth().padding(top = 10.dp)) {
+            nav.push(newItemPage { id -> p.d = p.d.copy(items = p.d.items + id) })
         }
         if (d.id != null) {
             Spacer(Modifier.height(20.dp))

@@ -180,6 +180,15 @@
     <string name="vt_to">ТО по оливі</string>
     <string name="vt_susp">ТО ходової</string>
     <string name="vt_pads">Заміна гальмівних колодок</string>
+    <string name="crop_title">Розташуйте фото</string>
+    <string name="crop_hint">Зсувайте пальцем, масштаб – двома пальцями</string>
+    <string name="done">Готово</string>
+    <string name="adjust_photo">Центрувати</string>
+    <string name="change_photo">Змінити</string>
+    <string name="int_hint_title">Перевірте інтервали</string>
+    <string name="int_hint">Інтервали нагадувань у застосунку усереднені, а не дані для вашої моделі. Звірте їх із сервісною книжкою %1$s і за потреби змініть у розділі \"Шаблони\". Інтервали спільні для всіх авто.</string>
+    <string name="open_tpls">Відкрити шаблони</string>
+    <string name="later">Пізніше</string>
     <plurals name="once_years"><item quantity="one">раз на %d рік</item><item quantity="few">раз на %d роки</item><item quantity="many">раз на %d років</item><item quantity="other">раз на %d року</item></plurals>
     <string-array name="feats"><item>Записи з датою, пробігом, фото та коментарем</item><item>Ціна запчастин і роботи окремо, валюти ₴, $, €</item><item>Нагадування за пробігом і часом з рекомендаціями</item><item>Шаблони, які можна редагувати: ТО по оливі, ТО ходової та власні</item><item>Кілька автомобілів</item><item>Резервна копія у файл</item></string-array>
 </resources>
