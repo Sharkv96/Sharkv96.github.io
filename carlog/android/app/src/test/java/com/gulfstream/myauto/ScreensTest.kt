@@ -49,9 +49,8 @@ class ScreensTest {
         rule.onNodeWithContentDescription("Новая запись").performClick()
         field("Марка и вязкость").performTextInput("Mobil 1 5W-40")
         field("Кол-во").performTextReplacement("4")
-        field("Цена за ед.").performTextInput("525")
+        field("Цена, ").performTextInput("2100")
         field("Цена работы").performTextInput("300")
-        rule.onAllNodes(hasSetTextAction() and hasText("Сумма", substring = true))[0].assert(hasText("2100", substring = true))
         shot("04-record-top")
         field("Цена работы").performScrollTo()
         shot("05-record-items")
@@ -60,6 +59,10 @@ class ScreensTest {
         val r = Repo.data.recs.single()
         assertEquals(2400.0, r.sums().total, 0.01)
         assertEquals("4", r.lines[0].qty)
+        // Two lines: labour is one sum after the list.
+        assertEquals(2, r.lines.size)
+        assertEquals("sum", r.mode)
+        assertEquals("300", r.laborSum)
 
         // Older history so that reminders have something to show.
         val c = Repo.data.cars[0]
@@ -103,6 +106,8 @@ class ScreensTest {
         rule.waitForIdle()
         assert(stab.id in Repo.data.visits.single { it.key == "susp" }.items)
         click("Настройки"); shot("11-settings")
+        rule.onNodeWithText("Время уведомлений").performScrollTo(); shot("20-settings-notif")
+        rule.onAllNodesWithText("Напоминания").onLast().performClick(); shot("19-reminders")
         click("Главная")
         rule.onNodeWithContentDescription("О приложении").performClick(); shot("12-about")
         rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }

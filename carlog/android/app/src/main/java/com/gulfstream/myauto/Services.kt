@@ -23,6 +23,8 @@ import androidx.work.Worker
 import androidx.work.WorkerParameters
 import org.json.JSONObject
 import java.io.File
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import java.util.concurrent.TimeUnit
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
@@ -56,16 +58,18 @@ object Photos {
         }
     }.getOrNull()
 
-    /** Cuts a square around ([cx], [cy]) with side [side] (all as fractions of the bitmap; side of its shorter edge) and saves it. */
-    fun crop(src: String, cx: Float, cy: Float, side: Float, out: Int = 600): String? = runCatching {
+    /**
+     * Renders the photo into a square of side [out]: the photo occupies the rectangle
+     * ([x], [y], [w], [h]) given in fractions of that square; the rest is filled with [bg].
+     */
+    fun crop(src: String, x: Float, y: Float, w: Float, h: Float, bg: Int, out: Int = 600): String? = runCatching {
         val b = ImageDecoder.decodeBitmap(ImageDecoder.createSource(File(Repo.photoDir, src))) { dec, _, _ -> dec.allocator = ImageDecoder.ALLOCATOR_SOFTWARE }
-        val s = side * min(b.width, b.height)
-        val l = cx * b.width - s / 2; val t = cy * b.height - s / 2
-        val r = android.graphics.Rect(l.toInt().coerceAtLeast(0), t.toInt().coerceAtLeast(0),
-            (l + s).toInt().coerceAtMost(b.width), (t + s).toInt().coerceAtMost(b.height))
-        val o = min(out, r.width())
-        val dst = Bitmap.createBitmap(o, o, Bitmap.Config.ARGB_8888)
-        android.graphics.Canvas(dst).drawBitmap(b, r, android.graphics.Rect(0, 0, o, o), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+        val dst = Bitmap.createBitmap(out, out, Bitmap.Config.ARGB_8888)
+        android.graphics.Canvas(dst).apply {
+            drawColor(bg)
+            drawBitmap(b, null, android.graphics.RectF(x * out, y * out, (x + w) * out, (y + h) * out),
+                android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+        }
         val name = uid() + ".jpg"
         File(Repo.photoDir, name).outputStream().use { dst.compress(Bitmap.CompressFormat.JPEG, 88, it) }
         name
@@ -135,16 +139,29 @@ object Notif {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CH_REM, ctx.getString(R.string.ch_rem), NotificationManager.IMPORTANCE_DEFAULT))
         nm.createNotificationChannel(NotificationChannel(CH_ODO, ctx.getString(R.string.ch_odo), NotificationManager.IMPORTANCE_DEFAULT))
+        WorkManager.getInstance(ctx).cancelUniqueWork("daily") // 1.0-1.3 schedule without a fixed time
+        schedule(ctx, replace = false)
+    }
+
+    /** Daily check at the time set in Settings. Android may run it somewhat later. */
+    fun schedule(ctx: Context, replace: Boolean) {
+        val t = Repo.data.s.time
+        val now = java.time.LocalDateTime.now()
+        var next = now.toLocalDate().atTime(t / 60, t % 60)
+        if (!next.isAfter(now)) next = next.plusDays(1)
+        val delay = java.time.Duration.between(now, next).toMillis()
         WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(
-            "daily", ExistingPeriodicWorkPolicy.KEEP,
-            PeriodicWorkRequestBuilder<DailyWorker>(1, TimeUnit.DAYS).build(),
+            "daily2", if (replace) ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE else ExistingPeriodicWorkPolicy.KEEP,
+            PeriodicWorkRequestBuilder<DailyWorker>(1, TimeUnit.DAYS).setInitialDelay(delay, TimeUnit.MILLISECONDS).build(),
         )
     }
 
+    fun odoId(c: Car) = ID_ODO + (c.id.hashCode() and 0xFFFF)
+
     fun allowed(ctx: Context) = ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    private fun openApp(ctx: Context, code: Int, odo: Boolean = false): PendingIntent =
-        PendingIntent.getActivity(ctx, code, Intent(ctx, MainActivity::class.java).putExtra("askOdo", odo)
+    private fun openApp(ctx: Context, code: Int, odoCar: String? = null): PendingIntent =
+        PendingIntent.getActivity(ctx, code, Intent(ctx, MainActivity::class.java).putExtra("askOdo", odoCar)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
     fun run(ctx: Context) {
@@ -181,34 +198,60 @@ object Notif {
         }
         if (newState || seen != d.s.notified) Repo.update { it.copy(s = it.s.copy(notified = seen)) }
 
-        // Mileage request.
-        val days = when (d.s.ask) { "w1" -> 7; "w2" -> 14; "m1" -> 30; else -> 0 }
-        val c = d.car()
-        if (days > 0 && c != null && System.currentTimeMillis() - d.s.lastAsk >= days * 86_400_000L - 3_600_000L) {
-            askOdo(ctx, c)
-            Repo.update { it.copy(s = it.s.copy(lastAsk = System.currentTimeMillis())) }
+        // Mileage request for every car whose mileage is older than the chosen period.
+        val asks = odoPlan(Repo.data, LocalDate.now())
+        for (id in asks.send) Repo.data.cars.firstOrNull { it.id == id }?.let { askOdo(ctx, it) }
+        if (asks.state != Repo.data.s.odoAsk) Repo.update { it.copy(s = it.s.copy(odoAsk = asks.state)) }
+    }
+
+    class OdoPlan(val send: List<String>, val state: Map<String, String>)
+
+    /**
+     * Which cars to ask about today. A car is due when its mileage is [Settings.ask] days old.
+     * An unanswered request is repeated on the following days, 3 requests in all; after that
+     * the next round starts one period after the last request.
+     */
+    fun odoPlan(d: AppData, today: LocalDate): OdoPlan {
+        val days = when (d.s.ask) { "w1" -> 7L; "w2" -> 14L; "m1" -> 30L; else -> 0L }
+        if (days == 0L) return OdoPlan(emptyList(), emptyMap())
+        val send = mutableListOf<String>()
+        val state = mutableMapOf<String, String>()
+        for (c in d.cars) {
+            val since = runCatching { ChronoUnit.DAYS.between(LocalDate.parse(c.odoDate), today) }.getOrDefault(days)
+            if (since < days) continue
+            val e = d.s.odoAsk[c.id]?.split('|')
+            val last = e?.getOrNull(0)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            val n = e?.getOrNull(1)?.toIntOrNull() ?: 0
+            val go = when {
+                last == null -> true
+                n < 3 -> last.isBefore(today)
+                else -> ChronoUnit.DAYS.between(last, today) >= days
+            }
+            if (go) { send += c.id; state[c.id] = "$today|${if (last == null || n >= 3) 1 else n + 1}" }
+            else state[c.id] = d.s.odoAsk[c.id]!!
         }
+        return OdoPlan(send, state)
     }
 
     fun askOdo(ctx: Context, c: Car) {
         if (!allowed(ctx)) return
         val input = RemoteInput.Builder(OdoReceiver.KEY).setLabel(ctx.getString(R.string.odo)).build()
-        val pi = PendingIntent.getBroadcast(ctx, 7, Intent(ctx, OdoReceiver::class.java).putExtra("car", c.id),
+        val pi = PendingIntent.getBroadcast(ctx, odoId(c), Intent(ctx, OdoReceiver::class.java).putExtra("car", c.id),
             PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val action = NotificationCompat.Action.Builder(R.drawable.ic_notif, ctx.getString(R.string.odo), pi)
             .addRemoteInput(input).setAllowGeneratedReplies(false).build()
         @Suppress("MissingPermission")
-        NotificationManagerCompat.from(ctx).notify(ID_ODO, NotificationCompat.Builder(ctx, CH_ODO)
+        NotificationManagerCompat.from(ctx).notify(odoId(c), NotificationCompat.Builder(ctx, CH_ODO)
             .setSmallIcon(R.drawable.ic_notif)
             .setContentTitle(ctx.getString(R.string.n_odo_title))
             .setContentText(ctx.getString(R.string.n_odo_text, carName(c), ctx.fmtDist(carOdo(Repo.data, c), c)))
-            .setContentIntent(openApp(ctx, 2, odo = true)).addAction(action).setAutoCancel(true).build())
+            .setContentIntent(openApp(ctx, odoId(c), odoCar = c.id)).addAction(action).setAutoCancel(true).build())
     }
 
-    fun odoDone(ctx: Context, text: String) {
+    fun odoDone(ctx: Context, c: Car, text: String) {
         if (!allowed(ctx)) return
         @Suppress("MissingPermission")
-        NotificationManagerCompat.from(ctx).notify(ID_ODO, NotificationCompat.Builder(ctx, CH_ODO)
+        NotificationManagerCompat.from(ctx).notify(odoId(c), NotificationCompat.Builder(ctx, CH_ODO)
             .setSmallIcon(R.drawable.ic_notif).setContentTitle(text).setTimeoutAfter(5000).build())
     }
 }
@@ -230,10 +273,10 @@ class OdoReceiver : BroadcastReceiver() {
         val v = RemoteInput.getResultsFromIntent(intent)?.getCharSequence(KEY)?.toString()?.filter { it.isDigit() }?.toLongOrNull()
         val c = Repo.data.cars.firstOrNull { it.id == intent.getStringExtra("car") } ?: return
         if (v == null || v < lastRecOdo(Repo.data, c)) {
-            Notif.odoDone(ctx, ctx.getString(R.string.n_odo_bad, ctx.getString(R.string.odo_less)))
+            Notif.odoDone(ctx, c, ctx.getString(R.string.n_odo_bad, ctx.getString(R.string.odo_less)))
             return
         }
-        Repo.update { d -> d.copy(cars = d.cars.map { if (it.id == c.id) it.copy(odo = v, odoDate = today()) else it }) }
-        Notif.odoDone(ctx, ctx.getString(R.string.n_odo_saved, ctx.fmtDist(v, c)))
+        Repo.update { d -> d.copy(cars = d.cars.map { if (it.id == c.id) it.copy(odo = v, odoDate = today()) else it }, s = d.s.copy(odoAsk = d.s.odoAsk - c.id)) }
+        Notif.odoDone(ctx, c, ctx.getString(R.string.n_odo_saved, ctx.fmtDist(v, c)))
     }
 }

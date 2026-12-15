@@ -12,6 +12,12 @@ import android.os.LocaleList
 import android.provider.CalendarContract
 import android.provider.Settings as AndroidSettings
 import android.widget.Toast
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
+import androidx.core.app.NotificationManagerCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -38,6 +44,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -68,13 +75,14 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 class MainActivity : ComponentActivity() {
-    private val askOdo = mutableStateOf(false)
+    /** Car id whose mileage to ask for ("" = the selected car), or null. */
+    private val askOdo = mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Repo.init(this)
         Notif.setup(this)
-        askOdo.value = intent.getBooleanExtra("askOdo", false)
+        askOdo.value = odoExtra(intent)
         setContent {
             val theme = Repo.data.s.theme
             val dark = when (theme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
@@ -89,7 +97,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.getBooleanExtra("askOdo", false)) askOdo.value = true
+        odoExtra(intent)?.let { askOdo.value = it }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun odoExtra(i: Intent): String? = when (val v = i.extras?.get("askOdo")) {
+        is String -> v
+        true -> ""
+        else -> null
     }
 }
 
@@ -165,21 +180,26 @@ fun Context.setAppLang(tag: String) {
 /* ---------------- root ---------------- */
 
 @Composable
-fun App(askOdo: MutableState<Boolean>) {
+fun App(askOdo: MutableState<String?>) {
     val ctx = LocalCtx()
     val snack = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val nav = remember { Nav(snack, scope) }
     val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     LaunchedEffect(Unit) { if (!Notif.allowed(ctx)) perm.launch(Manifest.permission.POST_NOTIFICATIONS) }
-    LaunchedEffect(askOdo.value) { if (askOdo.value) { if (Repo.data.car() != null) nav.odoDialog = true; askOdo.value = false } }
+    LaunchedEffect(askOdo.value) {
+        val id = askOdo.value ?: return@LaunchedEffect
+        if (id.isNotEmpty() && Repo.data.cars.any { it.id == id }) Repo.update { it.copy(carId = id) }
+        if (Repo.data.car() != null) { nav.stack.clear(); nav.tab = "home"; nav.odoDialog = true }
+        askOdo.value = null
+    }
     BackHandler(nav.stack.isNotEmpty()) { nav.pop() }
     BackHandler(nav.stack.isEmpty() && nav.tab != "home") { nav.tab = "home" }
 
     Box(Modifier.fillMaxSize().background(pal.bg)) {
         val top = nav.stack.lastOrNull()
         if (top == null) Tabs(nav) else key(top) { PageHost(top, nav) }
-        SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = if (top == null) 84.dp else 16.dp))
+        SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = if (top == null) 96.dp else 16.dp))
     }
     if (nav.odoDialog) OdoDialog(nav)
     nav.viewer?.let { PhotoViewer(it) { nav.viewer = null } }
@@ -203,32 +223,58 @@ fun Tabs(nav: Nav) {
     val ctx = LocalCtx()
     val d = Repo.data
     val c = d.car()
+    val haze = remember { HazeState() }
     Column(Modifier.fillMaxSize()) {
         TopBar(if (nav.tab == "home") ctx.getString(R.string.app_name) else ctx.res("nav_" + nav.tab)) {
             if (nav.tab == "home") IconButton({ nav.push(Page.About) }) { Ic(R.drawable.ic_info, ctx.getString(R.string.about)) }
             if (c != null) CarChip(nav, c)
         }
         Box(Modifier.weight(1f)) {
-            when {
-                c == null && nav.tab != "settings" && nav.tab != "templates" -> StartScreen(nav)
-                nav.tab == "home" -> HomeScreen(nav, c!!)
-                nav.tab == "history" -> HistoryScreen(nav, c!!)
-                nav.tab == "templates" -> TemplatesScreen(nav)
-                else -> SettingsScreen(nav)
+            Box(Modifier.fillMaxSize().background(pal.bg).hazeSource(haze)) {
+                when {
+                    c == null && nav.tab != "settings" && nav.tab != "templates" -> StartScreen(nav)
+                    nav.tab == "home" -> HomeScreen(nav, c!!)
+                    nav.tab == "history" -> HistoryScreen(nav, c!!)
+                    nav.tab == "reminders" -> RemindersScreen(nav, c!!)
+                    nav.tab == "templates" -> TemplatesScreen(nav)
+                    else -> SettingsScreen(nav)
+                }
             }
             if (c != null && (nav.tab == "home" || nav.tab == "history")) {
                 FloatingActionButton({ nav.push(Page.RecEdit(ctx.applyVisit(newRecDraft(d, c), d.visits.firstOrNull()?.id ?: "c", d))) },
-                    Modifier.align(Alignment.BottomEnd).padding(16.dp), shape = RoundedCornerShape(18.dp), containerColor = pal.acc, contentColor = Color.White) {
+                    Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 16.dp, bottom = 96.dp),
+                    shape = RoundedCornerShape(18.dp), containerColor = pal.acc, contentColor = Color.White) {
                     Ic(R.drawable.ic_plus, ctx.getString(R.string.new_rec), size = 28.dp)
                 }
             }
+            BottomBar(nav, haze, d.s.bar == "glass", Modifier.align(Alignment.BottomCenter))
         }
-        NavigationBar(containerColor = pal.sf) {
-            listOf("home" to R.drawable.ic_home, "history" to R.drawable.ic_history, "templates" to R.drawable.ic_tools, "settings" to R.drawable.ic_settings).forEach { (k, ic) ->
-                NavigationBarItem(selected = nav.tab == k, onClick = { nav.remSheet = null; nav.tab = k }, icon = { Ic(ic, null) },
-                    label = { Text(ctx.res("nav_$k"), fontWeight = FontWeight.SemiBold, maxLines = 1) },
-                    colors = NavigationBarItemDefaults.colors(selectedIconColor = pal.ink, selectedTextColor = pal.ink, indicatorColor = pal.sf2,
-                        unselectedIconColor = pal.mut, unselectedTextColor = pal.mut))
+    }
+}
+
+val TABS = listOf("home" to R.drawable.ic_home, "history" to R.drawable.ic_history, "reminders" to R.drawable.ic_bell,
+    "templates" to R.drawable.ic_tools, "settings" to R.drawable.ic_settings)
+
+/** Floating rounded bar; in "glass" mode it blurs the content scrolling under it. */
+@Composable
+fun BottomBar(nav: Nav, haze: HazeState, glass: Boolean, modifier: Modifier) {
+    val ctx = LocalCtx()
+    val shape = RoundedCornerShape(30.dp)
+    val surface = if (glass) Modifier.hazeEffect(haze, HazeStyle(backgroundColor = pal.bg, tint = HazeTint(pal.sf.copy(alpha = .55f)), blurRadius = 22.dp))
+        else Modifier.background(pal.sf)
+    Row(modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth().height(66.dp)
+        .shadow(10.dp, shape, ambientColor = Color.Black.copy(alpha = .3f), spotColor = Color.Black.copy(alpha = .3f))
+        .clip(shape).then(surface).border(1.dp, pal.line.copy(alpha = if (glass) .7f else 1f), shape).padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        TABS.forEach { (k, ic) ->
+            val sel = nav.tab == k
+            Column(Modifier.weight(1f).fillMaxHeight().padding(vertical = 6.dp).clip(RoundedCornerShape(22.dp))
+                .background(if (sel) pal.acc.copy(alpha = .16f) else Color.Transparent)
+                .clickable { nav.remSheet = null; nav.tab = k },
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Ic(ic, null, tint = if (sel) pal.acc else pal.mut, size = 22.dp)
+                Text(ctx.res("nav_$k"), fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
+                    fontWeight = if (sel) FontWeight.Bold else FontWeight.SemiBold, color = if (sel) pal.ink else pal.mut)
             }
         }
     }
@@ -279,20 +325,16 @@ fun HomeScreen(nav: Nav, c: Car) {
     val rems = remember(d, c) { ctx.reminders(d, c) }
     val recs = remember(d, c) { recsOf(d, c) }
     val year = LocalDate.now().year.toString()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 100.dp)) {
+    val urgent = rems.filter { it.st == St.OVER || it.st == St.SOON }.take(3)
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = barSpace())) {
         item { OdoCard(nav, c) }
         item { H2(ctx.getString(R.string.remind)) }
-        items(rems, key = { it.key }) { r ->
-            Box1(Modifier.padding(bottom = 8.dp), onClick = { nav.remSheet = r.key }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(r.name, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f)); StChip(r.st)
-                }
-                if (r.st != St.NONE) Meter(r.frac, stColor(pal, r.st)) else Spacer(Modifier.height(6.dp))
-                Mut(ctx.remLine(r, c))
-                Mut(ctx.getString(R.string.recommend, ctx.recText(r.item, c)))
-            }
+        if (urgent.isEmpty()) item { Mut(ctx.getString(R.string.all_ok)) }
+        items(urgent, key = { it.key }) { r -> RemCard(nav, r, c) }
+        item {
+            TextButton({ nav.remSheet = null; nav.tab = "reminders" }, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                Text(ctx.getString(R.string.all_rem) + "  ›", color = pal.acc, fontWeight = FontWeight.Bold) }
         }
-        item { Text(ctx.getString(R.string.disclaimer), color = pal.mut, fontSize = 13.sp, modifier = Modifier.padding(4.dp)) }
         item { H2(ctx.getString(R.string.recent)) }
         if (recs.isEmpty()) item { Mut(ctx.getString(R.string.no_recs)) }
         items(recs.take(3), key = { "r" + it.id }) { RecRow(nav, it, c) }
@@ -301,6 +343,35 @@ fun HomeScreen(nav: Nav, c: Car) {
     }
     RemSheet(nav, c)
 }
+
+@Composable
+fun RemCard(nav: Nav, r: Rem, c: Car) {
+    val ctx = LocalCtx()
+    Box1(Modifier.padding(bottom = 8.dp), onClick = { nav.remSheet = r.key }) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(r.name, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f)); StChip(r.st)
+        }
+        if (r.st != St.NONE) Meter(r.frac, stColor(pal, r.st)) else Spacer(Modifier.height(6.dp))
+        Mut(ctx.remLine(r, c))
+        Mut(ctx.getString(R.string.recommend, ctx.recText(r.item, c)))
+    }
+}
+
+@Composable
+fun RemindersScreen(nav: Nav, c: Car) {
+    val ctx = LocalCtx()
+    val d = Repo.data
+    val rems = remember(d, c) { ctx.reminders(d, c) }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = barSpace())) {
+        items(rems, key = { it.key }) { r -> RemCard(nav, r, c) }
+        item { Text(ctx.getString(R.string.disclaimer), color = pal.mut, fontSize = 13.sp, modifier = Modifier.padding(4.dp)) }
+    }
+    RemSheet(nav, c)
+}
+
+/** Room at the end of a tab's list so its last item can scroll above the floating bar and the + button. */
+@Composable
+fun barSpace() = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 170.dp
 
 @Composable
 fun OdoCard(nav: Nav, c: Car) {
@@ -410,7 +481,8 @@ fun OdoDialog(nav: Nav) {
         confirmButton = { TextButton({
             val n = tv.text.toLongOrNull()
             if (n == null || n < lastRecOdo(Repo.data, c)) { nav.toast(ctx.getString(R.string.odo_less)); return@TextButton }
-            Repo.update { d -> d.copy(cars = d.cars.map { if (it.id == c.id) it.copy(odo = n, odoDate = today()) else it }) }
+            Repo.update { d -> d.copy(cars = d.cars.map { if (it.id == c.id) it.copy(odo = n, odoDate = today()) else it }, s = d.s.copy(odoAsk = d.s.odoAsk - c.id)) }
+            NotificationManagerCompat.from(ctx).cancel(Notif.odoId(c))
             nav.odoDialog = false
         }) { Text(ctx.getString(R.string.save)) } },
         dismissButton = { TextButton({ nav.odoDialog = false }) { Text(ctx.getString(R.string.cancel)) } })
@@ -456,7 +528,7 @@ fun HistoryScreen(nav: Nav, c: Car) {
         (yr == "all" || r.date.startsWith(yr)) && (ql.isEmpty() ||
             (listOf(r.title, r.place, r.note) + r.lines.flatMap { listOf(it.part, ctx.itemName(d.item(it.tid))) }).joinToString(" ").lowercase().contains(ql))
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 100.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = barSpace())) {
         item { Field(q, { q = it }, ctx.getString(R.string.search)) }
         item {
             Box(Modifier.padding(vertical = 10.dp)) {
@@ -476,7 +548,7 @@ fun TemplatesScreen(nav: Nav) {
     val ctx = LocalCtx()
     val d = Repo.data
     val c = d.car()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 40.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = barSpace())) {
         item { H2(ctx.getString(R.string.visit_tpls), 6.dp) }
         items(d.visits, key = { "v" + it.id }) { v ->
             Box1(Modifier.padding(bottom = 8.dp), onClick = { nav.push(Page.VisitEdit(VisitDraft(v.id, ctx.visitName(v), v.items))) }) {
@@ -526,13 +598,16 @@ fun SettingsScreen(nav: Nav) {
         }
     }
     val lang = remember { ctx.appLang() }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 40.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = barSpace())) {
         H2(ctx.getString(R.string.lang), 6.dp)
         Chips { listOf("" to ctx.getString(R.string.lang_system), "ru" to "Русский", "uk" to "Українська", "en" to "English").forEach { (k, l) ->
             Chip(l, lang == k) { ctx.setAppLang(k) } } }
         H2(ctx.getString(R.string.theme))
         Seg(listOf("system" to ctx.getString(R.string.th_sys), "light" to ctx.getString(R.string.th_light), "dark" to ctx.getString(R.string.th_dark)), d.s.theme) { t ->
             Repo.update { it.copy(s = it.s.copy(theme = t)) } }
+        H2(ctx.getString(R.string.bar))
+        Seg(listOf("glass" to ctx.getString(R.string.bar_glass), "solid" to ctx.getString(R.string.bar_solid)), d.s.bar) { b ->
+            Repo.update { it.copy(s = it.s.copy(bar = b)) } }
         H2(ctx.getString(R.string.def_cur))
         Seg(CURRENCIES.map { it to "${CUR_SYM[it]} $it" }, d.s.cur) { cur -> Repo.update { it.copy(s = it.s.copy(cur = cur)) } }
         H2(ctx.getString(R.string.cars))
@@ -547,7 +622,18 @@ fun SettingsScreen(nav: Nav) {
         Box1 {
             Text(ctx.getString(R.string.ask_odo), fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(8.dp))
-            Chips { listOf("off", "w1", "w2", "m1").forEach { k -> Chip(ctx.res(k), d.s.ask == k) { Repo.update { it.copy(s = it.s.copy(ask = k, lastAsk = System.currentTimeMillis())) } } } }
+            Chips { listOf("off", "w1", "w2", "m1").forEach { k -> Chip(ctx.res(k), d.s.ask == k) { Repo.update { it.copy(s = it.s.copy(ask = k, odoAsk = emptyMap())) } } } }
+            Text(ctx.getString(R.string.ask_note), color = pal.mut, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+            Row(Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(10.dp)).clickable {
+                android.app.TimePickerDialog(ctx, { _, h, m ->
+                    Repo.update { it.copy(s = it.s.copy(time = h * 60 + m)) }
+                    Notif.schedule(ctx, replace = true)
+                }, d.s.time / 60, d.s.time % 60, true).show()
+            }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(ctx.getString(R.string.notif_time), Modifier.weight(1f))
+                Text("%02d:%02d".format(d.s.time / 60, d.s.time % 60), color = pal.acc, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            Text(ctx.getString(R.string.notif_time_note), color = pal.mut, fontSize = 13.sp)
             Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(ctx.getString(R.string.push_rem), Modifier.weight(1f))
                 Switch(d.s.push, { p -> Repo.update { it.copy(s = it.s.copy(push = p)) } })

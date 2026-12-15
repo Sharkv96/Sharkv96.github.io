@@ -54,12 +54,25 @@ fun PageScaffold(title: String, nav: Nav, onSave: (() -> Unit)? = null, content:
 }
 
 private fun r2(x: Double): String { val y = (x * 100).roundToLong() / 100.0; return if (y == y.toLong().toDouble()) y.toLong().toString() else y.toString() }
-private fun q1(l: Line) = num(l.qty).takeIf { it > 0 } ?: 1.0
+
+/**
+ * Labour goes inside the line when the record has one line, and as one sum after the list
+ * when it has several (or none). Moves the amount between the two places when that changes.
+ */
+fun RecDraft.norm(): RecDraft = if (lines.size == 1) {
+    if (mode == "item") this
+    else copy(mode = "item", laborSum = "", lines = listOf(lines[0].copy(labor = laborSum.ifBlank { lines[0].labor })))
+} else {
+    if (mode == "sum") this
+    else {
+        val sum = lines.sumOf { num(it.labor) }
+        copy(mode = "sum", laborSum = if (sum > 0) r2(sum) else laborSum, lines = lines.map { it.copy(labor = "") })
+    }
+}
 
 fun Line.edit(k: String, v: String): Line = when (k) {
-    "unit" -> copy(unit = v, price = if (v.isBlank()) price else r2(num(v) * q1(this)))
-    "price" -> copy(price = v, unit = if (v.isBlank()) unit else r2(num(v) / q1(this)))
-    "qty" -> copy(qty = v, price = if (unit.isBlank()) price else r2(num(unit) * (num(v).takeIf { it > 0 } ?: 1.0)))
+    "price" -> copy(price = v, unit = "")
+    "qty" -> copy(qty = v)
     "part" -> copy(part = v)
     "labor" -> copy(labor = v)
     else -> this
@@ -86,7 +99,9 @@ fun RecEditPage(p: Page.RecEdit, nav: Nav) {
     }
     fun setLine(i: Int, f: (Line) -> Line) { p.d = p.d.copy(lines = p.d.lines.toMutableList().also { it[i] = f(it[i]) }) }
 
-    PageScaffold(ctx.getString(if (d.id == null) R.string.new_rec else R.string.edit_rec), nav, onSave = { saveRec(ctx, nav, p.d) }) {
+    val save = { saveRec(ctx, nav, p.d.norm()) }
+    LaunchedEffect(p.d.lines.size) { p.d = p.d.norm() }
+    PageScaffold(ctx.getString(if (d.id == null) R.string.new_rec else R.string.edit_rec), nav, onSave = save) {
         Text(ctx.getString(R.string.tpl), color = pal.mut, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
         Chips {
             data.visits.forEach { v -> Chip(ctx.visitName(v), d.vt == v.id) { p.d = ctx.applyVisit(p.d, v.id, data) } }
@@ -106,8 +121,6 @@ fun RecEditPage(p: Page.RecEdit, nav: Nav) {
         Field(d.place, { p.d = p.d.copy(place = it) }, ctx.getString(R.string.place), placeholder = ctx.getString(R.string.place_ph))
         Label(ctx.getString(R.string.currency))
         Seg(CURRENCIES.map { it to "${CUR_SYM[it]} $it" }, d.cur) { p.d = p.d.copy(cur = it) }
-        Label(ctx.getString(R.string.labor_cost))
-        Seg(listOf("item" to ctx.getString(R.string.per_item), "sum" to ctx.getString(R.string.one_sum)), d.mode) { p.d = p.d.copy(mode = it) }
         H2(ctx.getString(R.string.items), 20.dp)
         val avail = data.items.filter { c.engine in it.eng || d.lines.any { l -> l.tid == it.id } }
         d.lines.forEachIndexed { i, l ->
@@ -124,11 +137,8 @@ fun RecEditPage(p: Page.RecEdit, nav: Nav) {
                     Field(l.qty, { v -> setLine(i) { o -> o.edit("qty", v) } }, ctx.getString(R.string.qty), Modifier.weight(1f), numeric = true)
                     Seg(listOf("pcs" to ctx.getString(R.string.pcs), "l" to ctx.getString(R.string.ltr)), l.qu, Modifier.weight(1f)) { u -> setLine(i) { o -> o.copy(qu = u) } }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Field(l.unit, { v -> setLine(i) { o -> o.edit("unit", v) } }, ctx.getString(R.string.unit_price) + ", " + sym, Modifier.weight(1f), numeric = true)
-                    Field(l.price, { v -> setLine(i) { o -> o.edit("price", v) } }, ctx.getString(R.string.sum_price) + ", " + sym, Modifier.weight(1f), numeric = true)
-                }
-                if (d.mode == "item") Field(l.labor, { v -> setLine(i) { o -> o.edit("labor", v) } }, ctx.getString(R.string.labor_cost) + ", " + sym, numeric = true)
+                Field(l.price, { v -> setLine(i) { o -> o.edit("price", v) } }, ctx.getString(R.string.price) + ", " + sym, numeric = true)
+                if (d.lines.size == 1) Field(l.labor, { v -> setLine(i) { o -> o.edit("labor", v) } }, ctx.getString(R.string.labor_cost) + ", " + sym, numeric = true)
                 if (it != null && (it.km > 0 || it.mo > 0)) Text(ctx.getString(R.string.recommend, ctx.recText(it, c)), color = pal.mut, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
             }
         }
@@ -136,7 +146,7 @@ fun RecEditPage(p: Page.RecEdit, nav: Nav) {
             val f = data.items.firstOrNull { c.engine in it.eng && p.d.lines.none { l -> l.tid == it.id } } ?: data.items.firstOrNull()
             if (f != null) p.d = p.d.copy(lines = p.d.lines + newLine(f.id))
         }
-        if (d.mode == "sum") Field(d.laborSum, { p.d = p.d.copy(laborSum = it) }, ctx.getString(R.string.labor_cost) + ", " + sym, numeric = true)
+        if (d.lines.size != 1) Field(d.laborSum, { p.d = p.d.copy(laborSum = it) }, ctx.getString(R.string.labor_cost) + ", " + sym, numeric = true)
         TotCard(Rec("", "", "", 0, "", "", d.cur, d.mode, d.laborSum, d.lines, emptyList(), "").sums(), d.cur)
         H2(ctx.getString(R.string.photos))
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -152,11 +162,19 @@ fun RecEditPage(p: Page.RecEdit, nav: Nav) {
             AddTile(R.drawable.ic_camera, ctx.getString(R.string.camera)) { cam.launch(camUri) }
         }
         Field(d.note, { p.d = p.d.copy(note = it) }, ctx.getString(R.string.note), single = false)
+        SaveBtn(save)
         if (d.id != null) {
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(10.dp))
             Btn(ctx.getString(R.string.delete), Modifier.fillMaxWidth(), danger = true) { nav.pop(); deleteRec(ctx, nav, d.id) }
         }
     }
+}
+
+@Composable
+fun SaveBtn(onSave: () -> Unit) {
+    val ctx = LocalCtx()
+    Spacer(Modifier.height(20.dp))
+    Btn(ctx.getString(R.string.save), Modifier.fillMaxWidth(), accent = true, onClick = onSave)
 }
 
 @Composable
@@ -271,9 +289,9 @@ fun CarEditPage(p: Page.CarEdit, nav: Nav) {
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) nav.pickAndCrop(ctx, uri) { ph, src -> p.d = p.d.copy(photo = ph, photoSrc = src) }
     }
-    PageScaffold(ctx.getString(if (d.id == null) R.string.add_car else R.string.car), nav, onSave = {
+    val save: () -> Unit = save@{
         val x = p.d
-        if (x.make.isBlank() && x.model.isBlank()) { nav.toast(ctx.getString(R.string.need_car)); return@PageScaffold }
+        if (x.make.isBlank() && x.model.isBlank()) { nav.toast(ctx.getString(R.string.need_car)); return@save }
         val old = Repo.data.cars.firstOrNull { it.id == x.id }
         val odo = x.odo.toLongOrNull() ?: 0L
         val c = Car(x.id ?: uid(), x.make.trim(), x.model.trim(), x.year.trim(), x.engine, x.unit, odo,
@@ -281,7 +299,8 @@ fun CarEditPage(p: Page.CarEdit, nav: Nav) {
         Repo.update { a -> if (old != null) a.copy(cars = a.cars.map { if (it.id == c.id) c else it }) else a.copy(cars = a.cars + c, carId = c.id) }
         nav.pop()
         if (old == null) nav.intHint = carName(c)
-    }) {
+    }
+    PageScaffold(ctx.getString(if (d.id == null) R.string.add_car else R.string.car), nav, onSave = save) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Field(d.make, { p.d = p.d.copy(make = it) }, ctx.getString(R.string.make), Modifier.weight(1f), placeholder = "Toyota")
             Field(d.model, { p.d = p.d.copy(model = it) }, ctx.getString(R.string.model), Modifier.weight(1f), placeholder = "Corolla 1.6")
@@ -307,8 +326,9 @@ fun CarEditPage(p: Page.CarEdit, nav: Nav) {
                 TextButton({ p.d = p.d.copy(photo = null, photoSrc = null) }) { Text(ctx.getString(R.string.remove_photo), color = pal.red) }
             }
         }
+        SaveBtn(save)
         if (d.id != null) {
-            Spacer(Modifier.height(26.dp))
+            Spacer(Modifier.height(10.dp))
             Btn(ctx.getString(R.string.delete), Modifier.fillMaxWidth(), danger = true) {
                 nav.confirm = ctx.getString(R.string.del_car_msg) to {
                     val id = d.id
@@ -329,9 +349,9 @@ fun CarEditPage(p: Page.CarEdit, nav: Nav) {
 fun ItemEditPage(p: Page.ItemEdit, nav: Nav) {
     val ctx = LocalCtx()
     val d = p.d
-    PageScaffold(ctx.getString(R.string.edit_item), nav, onSave = {
+    val save: () -> Unit = save@{
         val x = p.d
-        if (x.name.isBlank()) { nav.toast(ctx.getString(R.string.need_name)); return@PageScaffold }
+        if (x.name.isBlank()) { nav.toast(ctx.getString(R.string.need_name)); return@save }
         val old = Repo.data.items.firstOrNull { it.id == x.id }
         fun keep(v: String, def: String?) = v.trim().takeIf { it != def }
         val it = ItemTpl(
@@ -344,7 +364,8 @@ fun ItemEditPage(p: Page.ItemEdit, nav: Nav) {
         Repo.update { a -> if (old != null) a.copy(items = a.items.map { o -> if (o.id == it.id) it else o }) else a.copy(items = a.items + it) }
         nav.pop()
         if (old == null) p.onCreated?.invoke(it.id)
-    }) {
+    }
+    PageScaffold(ctx.getString(R.string.edit_item), nav, onSave = save) {
         Field(d.name, { p.d = p.d.copy(name = it) }, ctx.getString(R.string.name))
         Field(d.label, { p.d = p.d.copy(label = it) }, ctx.getString(R.string.field_label), placeholder = ctx.getString(R.string.field_ph))
         Field(d.opts, { p.d = p.d.copy(opts = it) }, ctx.getString(R.string.opts), placeholder = ctx.getString(R.string.opts_ph))
@@ -367,8 +388,9 @@ fun ItemEditPage(p: Page.ItemEdit, nav: Nav) {
             }
         }
         Text(ctx.getString(R.string.disclaimer), color = pal.mut, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
+        SaveBtn(save)
         if (d.id != null) {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(10.dp))
             Btn(ctx.getString(R.string.delete), Modifier.fillMaxWidth(), danger = true) {
                 val id = d.id
                 Repo.update { a -> a.copy(items = a.items.filter { it.id != id }, visits = a.visits.map { v -> v.copy(items = v.items - id) }) }
@@ -383,15 +405,16 @@ fun VisitEditPage(p: Page.VisitEdit, nav: Nav) {
     val ctx = LocalCtx()
     val d = p.d
     val data = Repo.data
-    PageScaffold(ctx.getString(R.string.edit_tpl), nav, onSave = {
+    val save: () -> Unit = save@{
         val x = p.d
-        if (x.name.isBlank()) { nav.toast(ctx.getString(R.string.need_name)); return@PageScaffold }
+        if (x.name.isBlank()) { nav.toast(ctx.getString(R.string.need_name)); return@save }
         val old = data.visits.firstOrNull { it.id == x.id }
         val v = VisitTpl(x.id ?: uid(), old?.key, x.name.trim().takeIf { n -> old?.key == null || n != ctx.res("vt_" + old.key) },
             data.items.map { it.id }.filter { it in x.items })
         Repo.update { a -> if (old != null) a.copy(visits = a.visits.map { o -> if (o.id == v.id) v else o }) else a.copy(visits = a.visits + v) }
         nav.pop()
-    }) {
+    }
+    PageScaffold(ctx.getString(R.string.edit_tpl), nav, onSave = save) {
         Field(d.name, { p.d = p.d.copy(name = it) }, ctx.getString(R.string.name), placeholder = ctx.getString(R.string.title_ph))
         Label(ctx.getString(R.string.in_items))
         Box1 {
@@ -405,8 +428,9 @@ fun VisitEditPage(p: Page.VisitEdit, nav: Nav) {
         Btn("+ " + ctx.getString(R.string.new_item), Modifier.fillMaxWidth().padding(top = 10.dp)) {
             nav.push(newItemPage { id -> p.d = p.d.copy(items = p.d.items + id) })
         }
+        SaveBtn(save)
         if (d.id != null) {
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(10.dp))
             Btn(ctx.getString(R.string.delete), Modifier.fillMaxWidth(), danger = true) {
                 Repo.update { a -> a.copy(visits = a.visits.filter { it.id != d.id }) }; nav.pop()
             }

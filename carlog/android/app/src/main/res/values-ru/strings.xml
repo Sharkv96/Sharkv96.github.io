@@ -39,7 +39,7 @@
     <string name="add_item">Добавить позицию</string>
     <string name="qty">Кол-во</string>
     <string name="pcs">шт.</string>
-    <string name="ltr">л</string>
+    <string name="ltr">л.</string>
     <string name="unit_price">Цена за ед.</string>
     <string name="sum_price">Сумма</string>
     <string name="labor_cost">Цена работы</string>
@@ -189,6 +189,16 @@
     <string name="int_hint">Интервалы напоминаний в приложении усреднённые, а не данные для вашей модели. Сверьте их со своей сервисной книжкой и при необходимости измените в разделе \"Шаблоны\". Интервалы общие для всех машин.</string>
     <string name="open_tpls">Открыть шаблоны</string>
     <string name="later">Позже</string>
+    <string name="price">Цена</string>
+    <string name="nav_reminders">Напоминания</string>
+    <string name="all_rem">Все напоминания</string>
+    <string name="all_ok">Сейчас ничего не требует внимания</string>
+    <string name="bar">Нижняя панель</string>
+    <string name="bar_glass">Стекло</string>
+    <string name="bar_solid">Обычная</string>
+    <string name="notif_time">Время уведомлений</string>
+    <string name="notif_time_note">Android может прислать уведомление немного позже этого времени.</string>
+    <string name="ask_note">Запрос приходит по каждой машине. Если пробег не внесён, он повторится на следующий день, до 3 раз.</string>
     <plurals name="once_years"><item quantity="one">раз в %d год</item><item quantity="few">раз в %d года</item><item quantity="many">раз в %d лет</item><item quantity="other">раз в %d года</item></plurals>
     <string-array name="feats"><item>Записи с датой, пробегом, фото и комментарием</item><item>Цена запчастей и работы отдельно, валюты ₴, $, €</item><item>Напоминания по пробегу и времени с рекомендациями</item><item>Редактируемые шаблоны: ТО по маслу, ТО ходовой и свои</item><item>Несколько автомобилей</item><item>Резервная копия в файл</item></string-array>
 </resources>

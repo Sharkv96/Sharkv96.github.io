@@ -40,7 +40,7 @@
     <string name="add_item">Add item</string>
     <string name="qty">Qty</string>
     <string name="pcs">pcs</string>
-    <string name="ltr">L</string>
+    <string name="ltr">l</string>
     <string name="unit_price">Unit price</string>
     <string name="sum_price">Total</string>
     <string name="labor_cost">Labour cost</string>
@@ -190,6 +190,16 @@
     <string name="int_hint">Reminder intervals in the app are averages, not figures for your model. Check them against your service book and change them in Templates if needed. Intervals are shared by all cars.</string>
     <string name="open_tpls">Open templates</string>
     <string name="later">Later</string>
+    <string name="price">Price</string>
+    <string name="nav_reminders">Reminders</string>
+    <string name="all_rem">All reminders</string>
+    <string name="all_ok">Nothing needs attention right now</string>
+    <string name="bar">Bottom bar</string>
+    <string name="bar_glass">Glass</string>
+    <string name="bar_solid">Solid</string>
+    <string name="notif_time">Notification time</string>
+    <string name="notif_time_note">Android may deliver a notification a little later than this time.</string>
+    <string name="ask_note">Asked for every car. If the mileage is not entered, the request is repeated the next day, up to 3 times.</string>
     <plurals name="once_years"><item quantity="one">every %d year</item><item quantity="other">every %d years</item></plurals>
     <string-array name="feats"><item>Records with date, odometer, photos and notes</item><item>Parts and labour priced separately, in ₴, $ or €</item><item>Mileage and time reminders with recommendations</item><item>Editable templates: oil service, suspension service and your own</item><item>Several cars</item><item>Backup to a file</item></string-array>
 </resources>

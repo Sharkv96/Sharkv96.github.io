@@ -38,6 +38,12 @@ data class Rec(
 data class Settings(
     val cur: String = "UAH", val theme: String = "system", val ask: String = "w1", val push: Boolean = true,
     val lastAsk: Long = 0, val notified: Map<String, String> = emptyMap(),
+    /** "glass" or "solid" bottom bar. */
+    val bar: String = "glass",
+    /** Time of day for notifications, in minutes after midnight. */
+    val time: Int = 19 * 60,
+    /** Mileage requests per car: "yyyy-mm-dd|count" of the last unanswered request. */
+    val odoAsk: Map<String, String> = emptyMap(),
 )
 
 data class AppData(
@@ -120,7 +126,8 @@ fun AppData.toJson(): JSONObject = JSONObject().apply {
             }))
     }))
     put("s", JSONObject().put("cur", s.cur).put("theme", s.theme).put("ask", s.ask).put("push", s.push)
-        .put("lastAsk", s.lastAsk).put("notified", JSONObject(s.notified)))
+        .put("lastAsk", s.lastAsk).put("notified", JSONObject(s.notified))
+        .put("bar", s.bar).put("time", s.time).put("odoAsk", JSONObject(s.odoAsk)))
 }
 
 /** v1 -> v2: move built-in items that still have the old defaults to the Qashqai J10 base. */
@@ -166,6 +173,8 @@ private fun parseV(j: JSONObject): AppData {
         s = Settings(
             s.str("cur", "UAH"), s.str("theme", "system"), s.str("ask", "w1"), s.optBoolean("push", true), s.optLong("lastAsk"),
             nt?.keys()?.asSequence()?.associateWith { nt.getString(it) } ?: emptyMap(),
+            s.str("bar", "glass"), s.optInt("time", 19 * 60),
+            s.optJSONObject("odoAsk")?.let { o -> o.keys().asSequence().associateWith { o.getString(it) } } ?: emptyMap(),
         ),
     )
 }

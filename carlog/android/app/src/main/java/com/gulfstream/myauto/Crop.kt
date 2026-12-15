@@ -44,7 +44,8 @@ private class CropGeo(w: Float, h: Float, bw: Int, bh: Int, scale: Float) {
     val d = min(w, h) * 0.82f                       // circle diameter
     val k = d / min(bw, bh) * scale                 // bitmap px -> screen px
     val dw = bw * k; val dh = bh * k
-    val maxX = (dw - d) / 2; val maxY = (dh - d) / 2
+    // The photo may be smaller than the circle and may leave it partly; keep at least a part of it inside.
+    val maxX = kotlin.math.abs(dw - d) / 2 + d * 0.4f; val maxY = kotlin.math.abs(dh - d) / 2 + d * 0.4f
     fun clamp(o: Offset) = Offset(o.x.coerceIn(-maxX, maxX), o.y.coerceIn(-maxY, maxY))
 }
 
@@ -75,12 +76,12 @@ fun CropScreen(req: CropReq, nav: Nav) {
                 if (busy || size == IntSize.Zero) return@Button
                 busy = true
                 val g = CropGeo(size.width.toFloat(), size.height.toFloat(), b.width, b.height, scale)
-                // circle centre in bitmap pixels, then as fractions of the bitmap
-                val cx = (b.width / 2f - off.x / g.k) / b.width
-                val cy = (b.height / 2f - off.y / g.k) / b.height
-                val side = g.d / g.k / min(b.width, b.height)
+                // photo rectangle relative to the circle's bounding square, in circle diameters
+                val x = ((g.d - g.dw) / 2 + off.x) / g.d
+                val y = ((g.d - g.dh) / 2 + off.y) / g.d
+                val bg = android.graphics.Color.rgb(17, 19, 24)
                 nav.scope.launch {
-                    val n = withContext(Dispatchers.IO) { Photos.crop(req.src, cx, cy, side) }
+                    val n = withContext(Dispatchers.IO) { Photos.crop(req.src, x, y, g.dw / g.d, g.dh / g.d, bg) }
                     busy = false
                     if (n == null) nav.toast(ctx.getString(R.string.failed)) else { req.onDone(n); nav.crop = null }
                 }
@@ -92,7 +93,7 @@ fun CropScreen(req: CropReq, nav: Nav) {
             .pointerInput(bmp, size) {
                 val b = bmp ?: return@pointerInput
                 detectTransformGestures { _, pan, zoom, _ ->
-                    val ns = (scale * zoom).coerceIn(1f, 6f)
+                    val ns = (scale * zoom).coerceIn(0.3f, 6f)
                     val g = CropGeo(size.width.toFloat(), size.height.toFloat(), b.width, b.height, ns)
                     off = g.clamp(off * (ns / scale) + pan)
                     scale = ns
@@ -105,6 +106,7 @@ fun CropScreen(req: CropReq, nav: Nav) {
                 Canvas(Modifier.fillMaxSize()) {
                     val g = CropGeo(this.size.width, this.size.height, b.width, b.height, scale)
                     val c = center
+                    drawCircle(Color(0xFF111318), g.d / 2, c)
                     drawImage(img, dstOffset = IntOffset((c.x - g.dw / 2 + off.x).toInt(), (c.y - g.dh / 2 + off.y).toInt()),
                         dstSize = IntSize(g.dw.toInt(), g.dh.toInt()), filterQuality = FilterQuality.Medium)
                     val hole = Path().apply {
