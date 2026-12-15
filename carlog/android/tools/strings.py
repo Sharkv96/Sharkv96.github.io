@@ -187,7 +187,7 @@ S={
 'adjust_photo':('Adjust','Центровать','Центрувати'),
 'change_photo':('Change','Сменить','Змінити'),
 'int_hint_title':('Check the intervals','Проверьте интервалы','Перевірте інтервали'),
-'int_hint':('Reminder intervals in the app are averages, not figures for your model. Check them against the service book of %1$s and change them in Templates if needed. Intervals are shared by all cars.','Интервалы напоминаний в приложении усреднённые, а не данные для вашей модели. Сверьте их с сервисной книжкой %1$s и при необходимости измените в разделе "Шаблоны". Интервалы общие для всех машин.','Інтервали нагадувань у застосунку усереднені, а не дані для вашої моделі. Звірте їх із сервісною книжкою %1$s і за потреби змініть у розділі "Шаблони". Інтервали спільні для всіх авто.'),
+'int_hint':('Reminder intervals in the app are averages, not figures for your model. Check them against your service book and change them in Templates if needed. Intervals are shared by all cars.','Интервалы напоминаний в приложении усреднённые, а не данные для вашей модели. Сверьте их со своей сервисной книжкой и при необходимости измените в разделе "Шаблоны". Интервалы общие для всех машин.','Інтервали нагадувань у застосунку усереднені, а не дані для вашої моделі. Звірте їх зі своєю сервісною книжкою і за потреби змініть у розділі "Шаблони". Інтервали спільні для всіх авто.'),
 'open_tpls':('Open templates','Открыть шаблоны','Відкрити шаблони'),
 'later':('Later','Позже','Пізніше'),
 }

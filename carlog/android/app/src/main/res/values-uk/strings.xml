@@ -186,7 +186,7 @@
     <string name="adjust_photo">Центрувати</string>
     <string name="change_photo">Змінити</string>
     <string name="int_hint_title">Перевірте інтервали</string>
-    <string name="int_hint">Інтервали нагадувань у застосунку усереднені, а не дані для вашої моделі. Звірте їх із сервісною книжкою %1$s і за потреби змініть у розділі \"Шаблони\". Інтервали спільні для всіх авто.</string>
+    <string name="int_hint">Інтервали нагадувань у застосунку усереднені, а не дані для вашої моделі. Звірте їх зі своєю сервісною книжкою і за потреби змініть у розділі \"Шаблони\". Інтервали спільні для всіх авто.</string>
     <string name="open_tpls">Відкрити шаблони</string>
     <string name="later">Пізніше</string>
     <plurals name="once_years"><item quantity="one">раз на %d рік</item><item quantity="few">раз на %d роки</item><item quantity="many">раз на %d років</item><item quantity="other">раз на %d року</item></plurals>

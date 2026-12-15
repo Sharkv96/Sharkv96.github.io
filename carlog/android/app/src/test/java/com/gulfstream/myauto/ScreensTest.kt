@@ -74,6 +74,14 @@ class ScreensTest {
         )) }
         rule.waitForIdle()
         shot("06-home")
+        // A focused text field blinks its cursor forever, so drive the clock by hand here.
+        rule.mainClock.autoAdvance = false
+        click("Обновить пробег")
+        rule.mainClock.advanceTimeBy(600)
+        rule.onRoot().captureRoboImage(out + "18-odo-dialog.png")
+        click("Отмена")
+        rule.mainClock.advanceTimeBy(600)
+        rule.mainClock.autoAdvance = true
         rule.onNodeWithText("Салонный фильтр").performClick()
         shot("07-reminder")
         rule.runOnUiThread { }

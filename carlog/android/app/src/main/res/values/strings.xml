@@ -187,7 +187,7 @@
     <string name="adjust_photo">Adjust</string>
     <string name="change_photo">Change</string>
     <string name="int_hint_title">Check the intervals</string>
-    <string name="int_hint">Reminder intervals in the app are averages, not figures for your model. Check them against the service book of %1$s and change them in Templates if needed. Intervals are shared by all cars.</string>
+    <string name="int_hint">Reminder intervals in the app are averages, not figures for your model. Check them against your service book and change them in Templates if needed. Intervals are shared by all cars.</string>
     <string name="open_tpls">Open templates</string>
     <string name="later">Later</string>
     <plurals name="once_years"><item quantity="one">every %d year</item><item quantity="other">every %d years</item></plurals>

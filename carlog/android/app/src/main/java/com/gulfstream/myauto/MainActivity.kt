@@ -38,11 +38,22 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -178,9 +189,9 @@ fun App(askOdo: MutableState<Boolean>) {
             confirmButton = { TextButton({ nav.confirm = null; act() }) { Text(ctx.getString(R.string.delete), color = pal.red) } },
             dismissButton = { TextButton({ nav.confirm = null }) { Text(ctx.getString(R.string.cancel)) } })
     }
-    nav.intHint?.let { car ->
+    nav.intHint?.let { _ ->
         AlertDialog(onDismissRequest = { nav.intHint = null },
-            title = { Text(ctx.getString(R.string.int_hint_title)) }, text = { Text(ctx.getString(R.string.int_hint, car)) },
+            title = { Text(ctx.getString(R.string.int_hint_title)) }, text = { Text(ctx.getString(R.string.int_hint)) },
             confirmButton = { TextButton({ nav.intHint = null; nav.stack.clear(); nav.tab = "templates" }) { Text(ctx.getString(R.string.open_tpls), color = pal.acc) } },
             dismissButton = { TextButton({ nav.intHint = null }) { Text(ctx.getString(R.string.later)) } })
     }
@@ -383,16 +394,41 @@ fun KV(k: String, v: String) = Row(Modifier.fillMaxWidth().padding(vertical = 3.
 fun OdoDialog(nav: Nav) {
     val ctx = LocalCtx()
     val c = Repo.data.car() ?: run { nav.odoDialog = false; return }
-    var v by remember { mutableStateOf(carOdo(Repo.data, c).toString()) }
+    var tv by remember { carOdo(Repo.data, c).toString().let { mutableStateOf(TextFieldValue(it, TextRange(0, it.length))) } }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
     AlertDialog(onDismissRequest = { nav.odoDialog = false }, title = { Text(ctx.getString(R.string.upd_odo)) },
-        text = { Column { Mut(carName(c)); Field(v, { s -> v = s.filter { it.isDigit() } }, ctx.getString(R.string.odo) + ", " + ctx.unitName(c), numeric = true) } },
+        text = { Column {
+            Mut(carName(c))
+            OutlinedTextField(tv, { t -> tv = t.copy(text = t.text.filter { it.isDigit() }.take(8)) },
+                Modifier.fillMaxWidth().padding(top = 10.dp).focusRequester(focus),
+                label = { Text(ctx.getString(R.string.odo) + ", " + ctx.unitName(c)) }, singleLine = true,
+                textStyle = LocalTextStyle.current.copy(fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center),
+                visualTransformation = DigitGroups,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), shape = RoundedCornerShape(14.dp))
+        } },
         confirmButton = { TextButton({
-            val n = v.toLongOrNull()
+            val n = tv.text.toLongOrNull()
             if (n == null || n < lastRecOdo(Repo.data, c)) { nav.toast(ctx.getString(R.string.odo_less)); return@TextButton }
             Repo.update { d -> d.copy(cars = d.cars.map { if (it.id == c.id) it.copy(odo = n, odoDate = today()) else it }) }
             nav.odoDialog = false
         }) { Text(ctx.getString(R.string.save)) } },
         dismissButton = { TextButton({ nav.odoDialog = false }) { Text(ctx.getString(R.string.cancel)) } })
+}
+
+/** Shows 112193 as "112 193" while the stored text stays digits only. */
+object DigitGroups : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val n = text.length
+        val sb = StringBuilder()
+        for (i in 0 until n) { if (i > 0 && (n - i) % 3 == 0) sb.append('\u00A0'); sb.append(text[i]) }
+        fun o2t(o: Int) = o + (1..minOf(o, n - 1)).count { (n - it) % 3 == 0 }
+        val map = object : OffsetMapping {
+            override fun originalToTransformed(offset: Int) = o2t(offset)
+            override fun transformedToOriginal(offset: Int) = (0..n).last { o2t(it) <= offset }
+        }
+        return TransformedText(AnnotatedString(sb.toString()), map)
+    }
 }
 
 @Composable
