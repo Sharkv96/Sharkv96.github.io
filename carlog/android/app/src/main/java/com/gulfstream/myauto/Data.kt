@@ -56,20 +56,25 @@ val CUR_SYM = mapOf("UAH" to "₴", "USD" to "$", "EUR" to "€")
 fun uid(): String = UUID.randomUUID().toString().replace("-", "").take(10)
 fun today(): String = LocalDate.now().toString()
 
+/**
+ * Default intervals: a base for Nissan Qashqai J10 1.6 (HR16DE, timing chain) with CVT.
+ * There is no official Nissan schedule behind them; they come from third-party service sites
+ * and the user edits them in Templates.
+ */
 fun defaultItems(): List<ItemTpl> {
     val all = ENGINES
     val ice = listOf("petrol", "diesel", "hybrid")
     return listOf(
         ItemTpl("oil", "oil", km = 10000, mo = 12, eng = ice),
         ItemTpl("oilf", "oilf", km = 10000, mo = 12, eng = ice),
-        ItemTpl("airf", "airf", km = 20000, mo = 24, eng = ice),
+        ItemTpl("airf", "airf", km = 15000, mo = 12, eng = ice),
         ItemTpl("cabf", "cabf", km = 15000, mo = 12, eng = all),
         ItemTpl("fuelf", "fuelf", km = 30000, mo = 24, eng = listOf("diesel")),
         ItemTpl("plugs", "plugs", km = 30000, mo = 36, eng = listOf("petrol", "hybrid")),
         ItemTpl("pads", "pads", km = 30000, mo = 0, eng = all),
-        ItemTpl("bfl", "bfl", km = 0, mo = 24, eng = all),
+        ItemTpl("bfl", "bfl", km = 30000, mo = 24, eng = all),
         ItemTpl("cool", "cool", km = 60000, mo = 48, eng = all),
-        ItemTpl("belt", "belt", km = 90000, mo = 60, eng = ice),
+        ItemTpl("belt", "belt", km = 90000, mo = 60, eng = ice, on = false),
         ItemTpl("gear", "gear", km = 60000, mo = 0, eng = ice),
         ItemTpl("susp", "susp", eng = all, on = false),
         ItemTpl("other", "other", eng = all, on = false),
@@ -92,7 +97,7 @@ private fun <T> objs(a: JSONArray?, f: (JSONObject) -> T): List<T> = if (a == nu
 private fun Any?.orNull(): Any = this ?: JSONObject.NULL
 
 fun AppData.toJson(): JSONObject = JSONObject().apply {
-    put("v", 1)
+    put("v", 2)
     put("carId", carId.orNull())
     put("cars", JSONArray(cars.map {
         JSONObject().put("id", it.id).put("make", it.make).put("model", it.model).put("year", it.year)
@@ -118,7 +123,22 @@ fun AppData.toJson(): JSONObject = JSONObject().apply {
         .put("lastAsk", s.lastAsk).put("notified", JSONObject(s.notified)))
 }
 
+/** v1 -> v2: move built-in items that still have the old defaults to the Qashqai J10 base. */
+private fun migrateV2(items: List<ItemTpl>) = items.map {
+    when {
+        it.key == "airf" && it.km == 20000 && it.mo == 24 -> it.copy(km = 15000, mo = 12)
+        it.key == "bfl" && it.km == 0 && it.mo == 24 -> it.copy(km = 30000)
+        it.key == "belt" && it.km == 90000 && it.mo == 60 -> it.copy(on = false)
+        else -> it
+    }
+}
+
 fun parseData(j: JSONObject): AppData {
+    val d = parseV(j)
+    return if (j.optInt("v", 1) < 2) d.copy(items = migrateV2(d.items)) else d
+}
+
+private fun parseV(j: JSONObject): AppData {
     val s = j.optJSONObject("s") ?: JSONObject()
     val nt = s.optJSONObject("notified")
     return AppData(
