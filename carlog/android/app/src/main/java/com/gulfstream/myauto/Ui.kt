@@ -33,12 +33,14 @@ import kotlinx.coroutines.withContext
 data class Pal(
     val bg: Color, val sf: Color, val sf2: Color, val ink: Color, val mut: Color, val line: Color,
     val red: Color, val amb: Color, val grn: Color, val acc: Color = Color(0xFFFF5A1F),
+    /** Date and mileage in lists: a muted warm tone that stands out from grey text. */
+    val meta: Color = Color.Unspecified,
 )
 
 val LightPal = Pal(Color(0xFFF1F2F4), Color.White, Color(0xFFE7E9EC), Color(0xFF15171A), Color(0xFF5A606A), Color(0xFFDCDFE3),
-    Color(0xFFD4321F), Color(0xFFB87800), Color(0xFF1D8A3C))
+    Color(0xFFD4321F), Color(0xFFB87800), Color(0xFF1D8A3C), meta = Color(0xFFA4532E))
 val DarkPal = Pal(Color(0xFF111214), Color(0xFF1B1D20), Color(0xFF25282C), Color(0xFFECEEF1), Color(0xFF9BA2AC), Color(0xFF2E3136),
-    Color(0xFFFF6B57), Color(0xFFF2B33D), Color(0xFF4CC46F))
+    Color(0xFFFF6B57), Color(0xFFF2B33D), Color(0xFF4CC46F), meta = Color(0xFFE2A684))
 
 val LocalPal = staticCompositionLocalOf { LightPal }
 val pal: Pal @Composable get() = LocalPal.current
@@ -52,6 +54,7 @@ fun AppTheme(dark: Boolean, content: @Composable () -> Unit) {
         surfaceVariant = p.sf2, onSurfaceVariant = p.mut, outline = p.line, outlineVariant = p.line,
         surfaceContainer = p.sf, surfaceContainerHigh = p.sf, surfaceContainerHighest = p.sf2, surfaceContainerLow = p.sf,
         surfaceContainerLowest = p.sf, secondaryContainer = p.sf2, onSecondaryContainer = p.ink, error = p.red,
+        inverseSurface = p.ink, inverseOnSurface = p.bg, inversePrimary = p.acc,
     )
     MaterialTheme(colorScheme = scheme) { CompositionLocalProvider(LocalPal provides p, LocalContentColor provides p.ink, content = content) }
 }

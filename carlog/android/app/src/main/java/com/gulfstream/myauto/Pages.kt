@@ -1,6 +1,5 @@
 package com.gulfstream.myauto
 
-import android.app.DatePickerDialog
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,6 +18,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -109,13 +114,7 @@ fun RecEditPage(p: Page.RecEdit, nav: Nav) {
         }
         Field(d.title, { p.d = p.d.copy(title = it) }, ctx.getString(R.string.title), placeholder = ctx.getString(R.string.title_ph))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.weight(1f)) {
-                Field(dmy(d.date), {}, ctx.getString(R.string.date))
-                Box(Modifier.matchParentSize().clickable {
-                    val dt = runCatching { LocalDate.parse(p.d.date) }.getOrDefault(LocalDate.now())
-                    DatePickerDialog(ctx, { _, y, m, dd -> p.d = p.d.copy(date = LocalDate.of(y, m + 1, dd).toString()) }, dt.year, dt.monthValue - 1, dt.dayOfMonth).show()
-                })
-            }
+            DateField(d.date, { p.d = p.d.copy(date = it) }, Modifier.weight(1f))
             Field(d.odo, { s -> p.d = p.d.copy(odo = s.filter { it.isDigit() }) }, ctx.getString(R.string.odo) + ", " + ctx.unitName(c), Modifier.weight(1f), numeric = true)
         }
         Field(d.place, { p.d = p.d.copy(place = it) }, ctx.getString(R.string.place), placeholder = ctx.getString(R.string.place_ph))
@@ -170,6 +169,46 @@ fun RecEditPage(p: Page.RecEdit, nav: Nav) {
     }
 }
 
+/** Digits only; "16122026" becomes 2026-12-16. Null when the date does not exist or is in the future. */
+fun parseDmy(digits: String): LocalDate? {
+    if (digits.length != 8) return null
+    val d = runCatching { LocalDate.of(digits.substring(4).toInt(), digits.substring(2, 4).toInt(), digits.substring(0, 2).toInt()) }.getOrNull() ?: return null
+    return d.takeIf { it.year >= 1950 && !it.isAfter(LocalDate.now()) }
+}
+
+/** Date typed on the number pad as dd.mm.yyyy; the record gets "" until the date is valid. */
+@Composable
+fun DateField(iso: String, onChange: (String) -> Unit, modifier: Modifier) {
+    val ctx = LocalCtx()
+    var t by remember { mutableStateOf(runCatching { LocalDate.parse(iso) }.getOrNull()?.let { "%02d%02d%04d".format(it.dayOfMonth, it.monthValue, it.year) } ?: "") }
+    val ok = parseDmy(t)
+    val err = when {
+        t.length < 8 || ok != null -> null
+        runCatching { LocalDate.of(t.substring(4).toInt(), t.substring(2, 4).toInt(), t.substring(0, 2).toInt()) }.getOrNull()?.isAfter(LocalDate.now()) == true ->
+            ctx.getString(R.string.date_future)
+        else -> ctx.getString(R.string.date_bad)
+    }
+    OutlinedTextField(t, { v -> t = v.filter { it.isDigit() }.take(8); onChange(parseDmy(t)?.toString() ?: "") },
+        modifier.padding(top = 8.dp), label = { Text(ctx.getString(R.string.date)) }, placeholder = { Text("01.01.2026", color = pal.mut) },
+        singleLine = true, isError = err != null,
+        supportingText = err?.let { { Text(it) } }, visualTransformation = DateMask,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), shape = RoundedCornerShape(12.dp))
+}
+
+/** Shows up to 8 digits as dd.mm.yyyy. */
+object DateMask : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val s = text.text
+        val out = buildString { s.forEachIndexed { i, ch -> if (i == 2 || i == 4) append('.'); append(ch) } }
+        val n = s.length
+        val map = object : OffsetMapping {
+            override fun originalToTransformed(offset: Int) = when { offset <= 2 -> offset; offset <= 4 -> offset + 1; else -> offset + 2 }.coerceAtMost(out.length)
+            override fun transformedToOriginal(offset: Int) = when { offset <= 2 -> offset; offset <= 5 -> offset - 1; else -> offset - 2 }.coerceIn(0, n)
+        }
+        return TransformedText(AnnotatedString(out), map)
+    }
+}
+
 @Composable
 fun SaveBtn(onSave: () -> Unit) {
     val ctx = LocalCtx()
@@ -207,7 +246,8 @@ fun ItemPicker(avail: List<ItemTpl>, cur: String, modifier: Modifier, onNew: () 
 
 fun saveRec(ctx: android.content.Context, nav: Nav, d: RecDraft) {
     val odo = d.odo.toLongOrNull()
-    if (d.date.isBlank() || odo == null) { nav.toast(ctx.getString(R.string.need_odo)); return }
+    if (d.date.isBlank()) { nav.toast(ctx.getString(R.string.date_bad)); return }
+    if (odo == null) { nav.toast(ctx.getString(R.string.need_odo)); return }
     if (d.title.isBlank() && d.lines.isEmpty()) { nav.toast(ctx.getString(R.string.need_what)); return }
     val r = Rec(d.id ?: uid(), d.carId, d.date, odo, d.title.trim(), d.place.trim(), d.cur, d.mode, d.laborSum, d.lines, d.photos, d.note.trim())
     Repo.update { a ->

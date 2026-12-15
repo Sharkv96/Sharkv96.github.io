@@ -131,7 +131,7 @@ fun Context.remLine(r: Rem, c: Car): String {
     val p = mutableListOf<String>()
     r.left?.let { p += if (it >= 0) getString(R.string.rem_left, fmtDist(it, c)) else getString(R.string.rem_over, fmtDist(-it, c)) }
     r.due?.let { p += if ((r.daysLeft ?: 0) >= 0) getString(R.string.rem_until, dmy(it)) else getString(R.string.rem_due_was, dmy(it)) }
-    return p.joinToString(" · ")
+    return p.joinToString(" · ").replaceFirstChar { it.uppercase() }
 }
 
 fun Context.stName(s: St) = getString(when (s) { St.OVER -> R.string.st_over; St.SOON -> R.string.st_soon; St.OK -> R.string.st_ok; St.NONE -> R.string.st_none })

@@ -44,6 +44,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.focus.FocusRequester
@@ -142,7 +146,10 @@ class Nav(val snack: SnackbarHostState, val scope: CoroutineScope) {
     fun toast(msg: String, action: String? = null, onAction: () -> Unit = {}) {
         scope.launch {
             snack.currentSnackbarData?.dismiss()
-            val r = snack.showSnackbar(msg, action, duration = if (action != null) SnackbarDuration.Long else SnackbarDuration.Short)
+            // With an action the bar stays 5 s (Long would be 10 s).
+            val timer = if (action != null) scope.launch { kotlinx.coroutines.delay(5000); snack.currentSnackbarData?.dismiss() } else null
+            val r = snack.showSnackbar(msg, action, duration = if (action != null) SnackbarDuration.Indefinite else SnackbarDuration.Short)
+            timer?.cancel()
             if (r == SnackbarResult.ActionPerformed) onAction()
         }
     }
@@ -264,7 +271,7 @@ fun BottomBar(nav: Nav, haze: HazeState, glass: Boolean, modifier: Modifier) {
         else Modifier.background(pal.sf)
     Row(modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth().height(66.dp)
         .shadow(10.dp, shape, ambientColor = Color.Black.copy(alpha = .3f), spotColor = Color.Black.copy(alpha = .3f))
-        .clip(shape).then(surface).border(1.dp, pal.line.copy(alpha = if (glass) .7f else 1f), shape).padding(horizontal = 4.dp),
+        .clip(shape).then(surface).border(1.dp, pal.line.copy(alpha = if (glass) .7f else 1f), shape).padding(horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically) {
         TABS.forEach { (k, ic) ->
             val sel = nav.tab == k
@@ -273,8 +280,9 @@ fun BottomBar(nav: Nav, haze: HazeState, glass: Boolean, modifier: Modifier) {
                 .clickable { nav.remSheet = null; nav.tab = k },
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 Ic(ic, null, tint = if (sel) pal.acc else pal.mut, size = 22.dp)
-                Text(ctx.res("nav_$k"), fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
-                    fontWeight = if (sel) FontWeight.Bold else FontWeight.SemiBold, color = if (sel) pal.ink else pal.mut)
+                BasicText(ctx.res("nav_$k"), Modifier.padding(horizontal = 2.dp), maxLines = 1,
+                    style = TextStyle(fontWeight = if (sel) FontWeight.Bold else FontWeight.SemiBold, color = if (sel) pal.ink else pal.mut, lineHeight = 12.sp),
+                    autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = 10.5.sp, stepSize = 0.25.sp))
             }
         }
     }
@@ -287,7 +295,7 @@ fun CarChip(nav: Nav, c: Car) {
     Box {
         Surface(onClick = { open = true }, shape = CircleShape, color = pal.sf, border = BorderStroke(1.dp, pal.line)) {
             Row(Modifier.padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(carName(c), fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 150.dp))
+                Text(listOf(c.make, c.model).filter { it.isNotBlank() }.joinToString(" "), fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 150.dp))
                 Spacer(Modifier.width(4.dp)); Ic(R.drawable.ic_down, null, size = 16.dp)
             }
         }
@@ -325,7 +333,7 @@ fun HomeScreen(nav: Nav, c: Car) {
     val rems = remember(d, c) { ctx.reminders(d, c) }
     val recs = remember(d, c) { recsOf(d, c) }
     val year = LocalDate.now().year.toString()
-    val urgent = rems.filter { it.st == St.OVER || it.st == St.SOON }.take(3)
+    val urgent = rems.take(4) // already sorted: overdue, soon, ok, no data
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = barSpace())) {
         item { OdoCard(nav, c) }
         item { H2(ctx.getString(R.string.remind)) }
@@ -421,11 +429,14 @@ fun OdoCard(nav: Nav, c: Car) {
 fun RecRow(nav: Nav, r: Rec, c: Car) {
     val ctx = LocalCtx()
     val names = r.lines.joinToString(", ") { ctx.itemName(Repo.data.item(it.tid)) }.trim(',', ' ')
+    val sm = r.sums()
     Box1(Modifier.padding(bottom = 8.dp), onClick = { nav.push(Page.RecView(r.id)) }) {
         Row { Text(r.title.ifBlank { names }, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
-            Text(ctx.fmtMoney(r.sums().total, r.cur), fontWeight = FontWeight.ExtraBold) }
-        Mut(dmy(r.date) + " · " + ctx.fmtDist(r.odo, c) + if (r.photos.isNotEmpty()) " · " + r.photos.size + " " + ctx.getString(R.string.photos).lowercase() else "")
-        if (r.title.isNotBlank() && names.isNotBlank()) Mut(names)
+            Text(ctx.fmtMoney(sm.total, r.cur), fontWeight = FontWeight.ExtraBold) }
+        Text(dmy(r.date) + " · " + ctx.fmtDist(r.odo, c) + if (r.photos.isNotEmpty()) " · " + r.photos.size + " " + ctx.getString(R.string.photos).lowercase() else "",
+            color = pal.meta, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Mut(ctx.getString(R.string.parts) + " " + ctx.fmtMoney(sm.parts, r.cur) + " · " + ctx.getString(R.string.labor) + " " + ctx.fmtMoney(sm.labor, r.cur))
+        if (r.note.isNotBlank()) Text(r.note, color = pal.mut, fontSize = 14.sp, fontStyle = FontStyle.Italic, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -521,7 +532,8 @@ fun HistoryScreen(nav: Nav, c: Car) {
     val d = Repo.data
     var q by rememberSaveable { mutableStateOf("") }
     var yr by rememberSaveable { mutableStateOf("all") }
-    val all = remember(d, c) { recsOf(d, c) }
+    var newFirst by rememberSaveable { mutableStateOf(true) }
+    val all = remember(d, c, newFirst) { recsOf(d, c).let { if (newFirst) it else it.reversed() } }
     val years = all.map { it.date.take(4) }.distinct()
     val ql = q.trim().lowercase()
     val list = all.filter { r ->
@@ -529,7 +541,20 @@ fun HistoryScreen(nav: Nav, c: Car) {
             (listOf(r.title, r.place, r.note) + r.lines.flatMap { listOf(it.part, ctx.itemName(d.item(it.tid))) }).joinToString(" ").lowercase().contains(ql))
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = barSpace())) {
-        item { Field(q, { q = it }, ctx.getString(R.string.search)) }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Field(q, { q = it }, ctx.getString(R.string.search), Modifier.weight(1f))
+                Surface(onClick = { newFirst = !newFirst }, Modifier.padding(top = 8.dp).height(56.dp), shape = RoundedCornerShape(12.dp),
+                    color = pal.sf, border = BorderStroke(1.dp, pal.line)) {
+                    Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (newFirst) "↓" else "↑", color = pal.acc, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                        Spacer(Modifier.width(6.dp))
+                        Text(ctx.getString(if (newFirst) R.string.sort_new else R.string.sort_old), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 15.sp,
+                            modifier = Modifier.widthIn(max = 78.dp))
+                    }
+                }
+            }
+        }
         item {
             Box(Modifier.padding(vertical = 10.dp)) {
                 Chips { (listOf("all") + years).forEach { y -> Chip(if (y == "all") ctx.getString(R.string.all) else y, yr == y) { yr = y } } }

@@ -47,6 +47,13 @@ class ScreensTest {
 
         // New record from the default template.
         rule.onNodeWithContentDescription("Новая запись").performClick()
+        // Typed date: 31.02 does not exist.
+        field("Дата").performTextReplacement("31022026")
+        rule.onNodeWithText("Такой даты нет", substring = true).assertExists()
+        shot("04b-date-error")
+        val t = LocalDate.now()
+        field("Дата").performTextReplacement("%02d%02d%04d".format(t.dayOfMonth, t.monthValue, t.year))
+        rule.onAllNodesWithText("Такой даты нет", substring = true).assertCountEquals(0)
         field("Марка и вязкость").performTextInput("Mobil 1 5W-40")
         field("Кол-во").performTextReplacement("4")
         field("Цена, ").performTextInput("2100")

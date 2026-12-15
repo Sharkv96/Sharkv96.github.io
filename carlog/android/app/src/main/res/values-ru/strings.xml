@@ -6,7 +6,7 @@
     <string name="nav_settings">Настройки</string>
     <string name="odo">Пробег</string>
     <string name="upd_odo">Обновить пробег</string>
-    <string name="updated">обновлён %1$s</string>
+    <string name="updated">Обновлён %1$s</string>
     <string name="remind">Напоминания</string>
     <string name="st_over">Просрочено</string>
     <string name="st_soon">Скоро</string>
@@ -47,7 +47,7 @@
     <string name="one_sum">Одной суммой</string>
     <string name="parts">Запчасти</string>
     <string name="labor">Работа</string>
-    <string name="total">Итого</string>
+    <string name="total">Общая сумма</string>
     <string name="photos">Фото</string>
     <string name="gallery">Галерея</string>
     <string name="camera">Камера</string>
@@ -199,6 +199,11 @@
     <string name="notif_time">Время уведомлений</string>
     <string name="notif_time_note">Android может прислать уведомление немного позже этого времени.</string>
     <string name="ask_note">Запрос приходит по каждой машине. Если пробег не внесён, он повторится на следующий день, до 3 раз.</string>
+    <string name="sort_new">Сначала новые</string>
+    <string name="sort_old">Сначала старые</string>
+    <string name="date_fmt">Дата, дд.мм.гггг</string>
+    <string name="date_bad">Такой даты нет. Формат: дд.мм.гггг</string>
+    <string name="date_future">Эта дата ещё не наступила</string>
     <plurals name="once_years"><item quantity="one">раз в %d год</item><item quantity="few">раз в %d года</item><item quantity="many">раз в %d лет</item><item quantity="other">раз в %d года</item></plurals>
     <string-array name="feats"><item>Записи с датой, пробегом, фото и комментарием</item><item>Цена запчастей и работы отдельно, валюты ₴, $, €</item><item>Напоминания по пробегу и времени с рекомендациями</item><item>Редактируемые шаблоны: ТО по маслу, ТО ходовой и свои</item><item>Несколько автомобилей</item><item>Резервная копия в файл</item></string-array>
 </resources>
