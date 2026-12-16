@@ -34,6 +34,8 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -233,18 +235,31 @@ fun Tabs(nav: Nav) {
     val haze = remember { HazeState() }
     Column(Modifier.fillMaxSize()) {
         TopBar(if (nav.tab == "home") ctx.getString(R.string.app_name) else ctx.res("nav_" + nav.tab)) {
-            if (nav.tab == "home") IconButton({ nav.push(Page.About) }) { Ic(R.drawable.ic_info, ctx.getString(R.string.about)) }
+            if (nav.tab == "home" || nav.tab == "settings") IconButton({ nav.push(Page.About) }) { Ic(R.drawable.ic_info, ctx.getString(R.string.about)) }
             if (c != null) CarChip(nav, c)
         }
         Box(Modifier.weight(1f)) {
-            Box(Modifier.fillMaxSize().background(pal.bg).hazeSource(haze)) {
-                when {
-                    c == null && nav.tab != "settings" && nav.tab != "templates" -> StartScreen(nav)
-                    nav.tab == "home" -> HomeScreen(nav, c!!)
-                    nav.tab == "history" -> HistoryScreen(nav, c!!)
-                    nav.tab == "reminders" -> RemindersScreen(nav, c!!)
-                    nav.tab == "templates" -> TemplatesScreen(nav)
-                    else -> SettingsScreen(nav)
+            val pager = rememberPagerState(TABS.indexOfFirst { it.first == nav.tab }.coerceAtLeast(0)) { TABS.size }
+            // tab tap -> scroll the pager; swipe -> update the tab
+            LaunchedEffect(nav.tab) {
+                val i = TABS.indexOfFirst { it.first == nav.tab }
+                if (i >= 0 && i != pager.currentPage) pager.animateScrollToPage(i)
+            }
+            LaunchedEffect(pager.settledPage) {
+                val k = TABS[pager.settledPage].first
+                if (k != nav.tab) { nav.remSheet = null; nav.tab = k }
+            }
+            HorizontalPager(pager, Modifier.fillMaxSize().background(pal.bg).hazeSource(haze), key = { TABS[it].first }) { i ->
+                val tab = TABS[i].first
+                Box(Modifier.fillMaxSize()) {
+                    when {
+                        c == null && tab != "settings" && tab != "templates" -> StartScreen(nav)
+                        tab == "home" -> HomeScreen(nav, c!!)
+                        tab == "history" -> HistoryScreen(nav, c!!)
+                        tab == "reminders" -> RemindersScreen(nav, c!!)
+                        tab == "templates" -> TemplatesScreen(nav)
+                        else -> SettingsScreen(nav)
+                    }
                 }
             }
             if (c != null && (nav.tab == "home" || nav.tab == "history")) {
@@ -331,8 +346,6 @@ fun HomeScreen(nav: Nav, c: Car) {
     val ctx = LocalCtx()
     val d = Repo.data
     val rems = remember(d, c) { ctx.reminders(d, c) }
-    val recs = remember(d, c) { recsOf(d, c) }
-    val year = LocalDate.now().year.toString()
     val urgent = rems.take(4) // already sorted: overdue, soon, ok, no data
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = barSpace())) {
         item { OdoCard(nav, c) }
@@ -343,11 +356,6 @@ fun HomeScreen(nav: Nav, c: Car) {
             TextButton({ nav.remSheet = null; nav.tab = "reminders" }, contentPadding = PaddingValues(horizontal = 4.dp)) {
                 Text(ctx.getString(R.string.all_rem) + "  ›", color = pal.acc, fontWeight = FontWeight.Bold) }
         }
-        item { H2(ctx.getString(R.string.recent)) }
-        if (recs.isEmpty()) item { Mut(ctx.getString(R.string.no_recs)) }
-        items(recs.take(3), key = { "r" + it.id }) { RecRow(nav, it, c) }
-        item { H2(ctx.getString(R.string.spent_year, year)) }
-        item { MoneyCards(recs.filter { it.date.startsWith(year) }) }
     }
     RemSheet(nav, c)
 }
@@ -431,7 +439,7 @@ fun RecRow(nav: Nav, r: Rec, c: Car) {
     val names = r.lines.joinToString(", ") { ctx.itemName(Repo.data.item(it.tid)) }.trim(',', ' ')
     val sm = r.sums()
     Box1(Modifier.padding(bottom = 8.dp), onClick = { nav.push(Page.RecView(r.id)) }) {
-        Row { Text(r.title.ifBlank { names }, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        Row { Text(ctx.recTitle(r, Repo.data).ifBlank { names }, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
             Text(ctx.fmtMoney(sm.total, r.cur), fontWeight = FontWeight.ExtraBold) }
         Text(dmy(r.date) + " · " + ctx.fmtDist(r.odo, c) + if (r.photos.isNotEmpty()) " · " + r.photos.size + " " + ctx.getString(R.string.photos).lowercase() else "",
             color = pal.meta, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
@@ -542,9 +550,10 @@ fun HistoryScreen(nav: Nav, c: Car) {
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = barSpace())) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Field(q, { q = it }, ctx.getString(R.string.search), Modifier.weight(1f))
-                Surface(onClick = { newFirst = !newFirst }, Modifier.padding(top = 8.dp).height(56.dp), shape = RoundedCornerShape(12.dp),
+            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(q, { q = it }, Modifier.weight(1f).height(56.dp), singleLine = true, shape = RoundedCornerShape(12.dp),
+                    placeholder = { Text(ctx.getString(R.string.search), color = pal.mut) })
+                Surface(onClick = { newFirst = !newFirst }, Modifier.height(56.dp), shape = RoundedCornerShape(12.dp),
                     color = pal.sf, border = BorderStroke(1.dp, pal.line)) {
                     Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(if (newFirst) "↓" else "↑", color = pal.acc, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)

@@ -278,7 +278,7 @@ fun RecViewPage(p: Page.RecView, nav: Nav) {
     val r = data.recs.firstOrNull { it.id == p.id } ?: run { PageScaffold("", nav) {}; return }
     val c = data.cars.firstOrNull { it.id == r.carId }
     val s = r.sums()
-    PageScaffold(r.title.ifBlank { ctx.getString(R.string.details) }, nav) {
+    PageScaffold(ctx.recTitle(r, data).ifBlank { ctx.getString(R.string.details) }, nav) {
         Box1(Modifier.padding(top = 4.dp)) {
             KV(ctx.getString(R.string.date), dmy(r.date))
             KV(ctx.getString(R.string.odo), ctx.fmtDist(r.odo, c))
@@ -299,7 +299,7 @@ fun RecViewPage(p: Page.RecView, nav: Nav) {
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text(ctx.fmtMoney(num(l.price), r.cur))
-                        if (r.mode == "item" && num(l.labor) > 0) Mut("+ " + ctx.fmtMoney(num(l.labor), r.cur))
+                        if (r.mode == "item" && num(l.labor) > 0) Mut(ctx.getString(R.string.labor) + " " + ctx.fmtMoney(num(l.labor), r.cur))
                     }
                 }
             }
@@ -393,6 +393,8 @@ fun ItemEditPage(p: Page.ItemEdit, nav: Nav) {
         val x = p.d
         if (x.name.isBlank()) { nav.toast(ctx.getString(R.string.need_name)); return@save }
         val old = Repo.data.items.firstOrNull { it.id == x.id }
+        if (Repo.data.items.any { o -> o.id != x.id && ctx.itemName(o).trim().equals(x.name.trim(), ignoreCase = true) }) {
+            nav.toast(ctx.getString(R.string.name_dup)); return@save }
         fun keep(v: String, def: String?) = v.trim().takeIf { it != def }
         val it = ItemTpl(
             id = x.id ?: uid(), key = old?.key,

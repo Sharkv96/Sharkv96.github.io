@@ -98,7 +98,7 @@
     <string name="notif_denied">Сповіщення для застосунку вимкнені в налаштуваннях Android.</string>
     <string name="open_settings">Відкрити налаштування</string>
     <string name="backup">Резервна копія</string>
-    <string name="backup_note">Файл .zip з усіма записами та фото. Збережіть його в Google Drive або в інше місце.</string>
+    <string name="backup_note">Файл .zip з усіма записами та фото. Під час експорту виберіть Google Drive або інше місце поза телефоном, щоб не втратити копію разом із телефоном.</string>
     <string name="export">Експорт</string>
     <string name="import_btn">Імпорт</string>
     <string name="failed">Не вдалося</string>
@@ -139,6 +139,7 @@
     <string name="start">Додайте автомобіль, щоб почати</string>
     <string name="need_odo">Вкажіть дату й пробіг</string>
     <string name="need_what">Додайте назву або позицію</string>
+    <string name="name_dup">Позиція з такою назвою вже є</string>
     <string name="need_name">Вкажіть назву</string>
     <string name="need_car">Вкажіть марку або модель</string>
     <string name="odo_less">Пробіг менший за останній записаний</string>

@@ -53,6 +53,14 @@ fun Context.lineName(r: Rec, l: Line, d: AppData): String {
     return itemName(it) + (os.getOrNull(l.oi)?.let { " – " + it.lowercase() } ?: "")
 }
 
+/** Record title; with a single line that has a variant (front/rear…), the variant is added so the list shows which one. */
+fun Context.recTitle(r: Rec, d: AppData): String {
+    val l = r.lines.singleOrNull() ?: return r.title
+    val v = itemOpts(d.item(l.tid)).getOrNull(l.oi)?.lowercase() ?: return r.title
+    if (r.title.isBlank()) return lineName(r, l, d)
+    return if (r.title.lowercase().contains(v)) r.title else r.title + " – " + v
+}
+
 /* ---------------- formatting ---------------- */
 
 fun Context.locale() = resources.configuration.locales[0]

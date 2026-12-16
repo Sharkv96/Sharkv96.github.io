@@ -99,6 +99,11 @@ class ScreensTest {
         click("История"); shot("08-history")
         rule.onAllNodesWithText("Ремень ГРМ")[0].performClick(); shot("09-record-view")
         rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        // swipe from History to the next tab (Reminders)
+        rule.onNodeWithText("Ремень ГРМ").performTouchInput { swipeLeft() }
+        rule.waitForIdle()
+        rule.onNodeWithText("Поиск").assertDoesNotExist()
+        shot("08b-swiped")
         click("Шаблоны"); shot("10-templates")
         // Visit template: add a brand-new item right from the template screen.
         click("ТО ходовой")

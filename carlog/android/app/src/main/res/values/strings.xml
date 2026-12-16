@@ -99,7 +99,7 @@
     <string name="notif_denied">Notifications are turned off for the app in Android settings.</string>
     <string name="open_settings">Open settings</string>
     <string name="backup">Backup</string>
-    <string name="backup_note">A .zip file with all records and photos. Save it to Google Drive or anywhere else.</string>
+    <string name="backup_note">A .zip file with all records and photos. When exporting, choose Google Drive or another place outside the phone so you don\'t lose it along with the phone.</string>
     <string name="export">Export</string>
     <string name="import_btn">Import</string>
     <string name="failed">Something went wrong</string>
@@ -140,6 +140,7 @@
     <string name="start">Add a car to get started</string>
     <string name="need_odo">Enter date and odometer</string>
     <string name="need_what">Add a title or an item</string>
+    <string name="name_dup">An item with this name already exists</string>
     <string name="need_name">Enter a name</string>
     <string name="need_car">Enter make or model</string>
     <string name="odo_less">Odometer is lower than the last record</string>
