@@ -141,6 +141,7 @@
     <string name="need_odo">Enter date and odometer</string>
     <string name="need_what">Add a title or an item</string>
     <string name="name_dup">An item with this name already exists</string>
+    <string name="no_year_recs">No records this year yet</string>
     <string name="need_name">Enter a name</string>
     <string name="need_car">Enter make or model</string>
     <string name="odo_less">Odometer is lower than the last record</string>

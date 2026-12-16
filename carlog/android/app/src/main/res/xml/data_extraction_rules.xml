@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google cloud backup keeps records and settings only (data.json, a few KB),
+     so it stays far below the 25 MB quota. Photos go via the .zip export.
+     Phone-to-phone transfer has no such quota and copies everything. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="photos/" />
+        <exclude domain="file" path="data.json.tmp" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="data.json.tmp" />
+    </device-transfer>
+</data-extraction-rules>

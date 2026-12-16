@@ -140,6 +140,7 @@
     <string name="need_odo">Вкажіть дату й пробіг</string>
     <string name="need_what">Додайте назву або позицію</string>
     <string name="name_dup">Позиція з такою назвою вже є</string>
+    <string name="no_year_recs">Цього року записів поки немає</string>
     <string name="need_name">Вкажіть назву</string>
     <string name="need_car">Вкажіть марку або модель</string>
     <string name="odo_less">Пробіг менший за останній записаний</string>

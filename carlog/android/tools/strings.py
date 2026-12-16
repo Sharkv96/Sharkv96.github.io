@@ -141,6 +141,7 @@ S={
 'need_odo':('Enter date and odometer','Укажите дату и пробег','Вкажіть дату й пробіг'),
 'need_what':('Add a title or an item','Добавьте название или позицию','Додайте назву або позицію'),
 'name_dup':('An item with this name already exists','Позиция с таким названием уже есть','Позиція з такою назвою вже є'),
+'no_year_recs':('No records this year yet','В этом году записей пока нет','Цього року записів поки немає'),
 'need_name':('Enter a name','Укажите название','Вкажіть назву'),
 'need_car':('Enter make or model','Укажите марку или модель','Вкажіть марку або модель'),
 'odo_less':('Odometer is lower than the last record','Пробег меньше последнего записанного','Пробіг менший за останній записаний'),

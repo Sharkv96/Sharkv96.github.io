@@ -346,6 +346,8 @@ fun HomeScreen(nav: Nav, c: Car) {
     val ctx = LocalCtx()
     val d = Repo.data
     val rems = remember(d, c) { ctx.reminders(d, c) }
+    val recs = remember(d, c) { recsOf(d, c) }
+    val year = LocalDate.now().year.toString()
     val urgent = rems.take(4) // already sorted: overdue, soon, ok, no data
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = barSpace())) {
         item { OdoCard(nav, c) }
@@ -356,6 +358,8 @@ fun HomeScreen(nav: Nav, c: Car) {
             TextButton({ nav.remSheet = null; nav.tab = "reminders" }, contentPadding = PaddingValues(horizontal = 4.dp)) {
                 Text(ctx.getString(R.string.all_rem) + "  ›", color = pal.acc, fontWeight = FontWeight.Bold) }
         }
+        item { H2(ctx.getString(R.string.spent_year, year)) }
+        item { recs.filter { it.date.startsWith(year) }.let { y -> if (y.isEmpty()) Mut(ctx.getString(R.string.no_year_recs)) else MoneyCards(y) } }
     }
     RemSheet(nav, c)
 }
