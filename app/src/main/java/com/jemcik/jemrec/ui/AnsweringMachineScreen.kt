@@ -432,14 +432,6 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
                     enabled = state.daemonRunning,
                 )
             }
-            row {
-                SettingsRow(
-                    title = "Copy a report",
-                    summary = "This phone and what the tests found, to paste into a report on GitHub",
-                    icon = Icons.Filled.Share,
-                    onClick = { haptics.tap(); vm.answer.copyReport() },
-                )
-            }
         }
 
         SettingsFooter(

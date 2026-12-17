@@ -1075,3 +1075,81 @@ Everyone but {0} contacts	Все, кроме выбранных ({0})
 Your contacts but {0} contacts, not other numbers	Ваши контакты, кроме выбранных ({0}), не другие номера
 {0} contacts, and numbers not in your contacts	Выбранные контакты ({0}) и номера не из контактов
 Only {0} contacts	Только выбранные контакты ({0})
+[{0}] PASS - {1}	[{0}] ОК — {1}
+[{0}] FAIL - {1}	[{0}] ОШИБКА — {1}
+PASS - {0}	ОК — {0}
+FAIL - {0}	ОШИБКА — {0}
+a call would be recorded	звонок был бы записан
+enabled messenger calls would be recorded	звонки включённых мессенджеров были бы записаны
+you would be asked to record an enabled messenger call	вас спросили бы, записывать ли звонок включённого мессенджера
+you would be asked to record a call	вас спросили бы, записывать ли звонок
+the recorder works; recording is off	модуль записи работает; запись выключена
+the recorder is not answering	модуль записи не отвечает
+the recorder did not answer in time	модуль записи не ответил вовремя
+self-test failed	самопроверка не удалась
+Nothing is listening on 127.0.0.1:{0}.	На 127.0.0.1:{0} никто не слушает.
+Connect to any Wi-Fi - it restarts on its own.	Подключитесь к любому Wi-Fi — он перезапустится сам.
+If a call is in progress this is expected: the	Если идёт звонок, это ожидаемо:
+recording has the audio source, and the call keeps it.	источник звука у записи, и звонок его держит.
+the capture did not start, or was stopped for a call. During a call this is expected: the call keeps the capture	захват не начался или был остановлен звонком. Во время звонка это ожидаемо: звонок держит захват
+no config packet; the capture did not start	нет пакета настройки; захват не начался
+the capture opened but produced no audio	захват открылся, но звука не дал
+the capture stopped after {0} of {1} packets	захват остановился после {0} из {1} пакетов
+a call took the capture	захват забрал звонок
+the capture did not start: a call had just ended. Run the self-test again	захват не начался: звонок только что закончился. Запустите самопроверку снова
+a recording has run since {0} with no call in progress.	запись идёт с {0}, хотя звонка нет.
+the recorder thinks a call is still going on, and none is.	модуль записи считает, что звонок ещё идёт, а его нет.
+the recorder would not say whether it hears calls	модуль записи не сказал, слышит ли он звонки
+this recorder is an older build that can stop noticing calls. RecVoIP replaces it as soon as the phone is on Wi-Fi.	этот модуль записи — старая сборка, которая может перестать замечать звонки. RecVoIP заменит его, как только телефон будет в Wi-Fi.
+the recorder is not watching for calls.	модуль записи не следит за звонками.
+the recorder has stopped handling calls.	модуль записи перестал обрабатывать звонки.
+the recorder is set to "{0}", not "{1}"	модуль записи настроен на «{0}», а не «{1}»
+the recorder would not take RecVoIP's {0}.	модуль записи не принял {0} от RecVoIP.
+the recorder did not notice the call at {0}. It is running, but not hearing calls.	модуль записи не заметил звонок в {0}. Он работает, но не слышит звонки.
+self-test: could not read the call log	самопроверка: не удалось прочитать журнал звонков
+this recorder is too old to record messenger calls.	этот модуль записи слишком старый, чтобы записывать звонки в мессенджерах.
+messenger calls are switched on for {0}, but the recorder is not ready to record them.	звонки в мессенджерах включены для {0}, но модуль записи не готов их записывать.
+exact call tracking is on, but the recorder could not allow it.	точное отслеживание звонков включено, но модуль записи не смог его разрешить.
+exact call tracking is on, but Android has not allowed it for RecVoIP.	точное отслеживание звонков включено, но Android не разрешил его для RecVoIP.
+the answering machine is on, but the recorder does not have it.	автоответчик включён, но у модуля записи его нет.
+recorder:  answering on 127.0.0.1:{0}	модуль:     отвечает на 127.0.0.1:{0}
+build:     {0}, older than this app	сборка:     {0}, старше этого приложения
+codec:     {0}	кодек:      {0}
+capture:   asked for in mono (Phone calls in mono)	захват:     запрошено в моно («Телефонные звонки в моно»)
+capture:   asked for in stereo	захват:     запрошено в стерео
+config:    {0} bytes	настройка:  {0} байт
+audio:     {0} packets, {1} bytes	звук:       {0} пакетов, {1} байт
+watching:  since {0}	слежение:   с {0}
+heard:     1 call	слышал:     1 звонок
+heard:     {0} calls	слышал:     звонков: {0}
+heard:     1 call, last at {0}	слышал:     1 звонок, последний в {0}
+heard:     {0} calls, last at {1}	слышал:     звонков: {0}, последний в {1}
+mode:      automatic	режим:      автоматически
+mode:      messenger calls only	режим:      только мессенджеры
+mode:      messenger calls only, asks first	режим:      только мессенджеры, спрашивать
+mode:      asks first	режим:      спрашивать
+mode:      off	режим:      выкл.
+mode:      {0} (was {1}, corrected)	режим:      {0} (было «{1}», исправлено)
+automatic	автоматически
+messenger calls only	только мессенджеры
+messenger calls only, asks first	только мессенджеры, спрашивать
+asks first	спрашивать
+missed:    not checked (no call log access)	пропущено: не проверено (нет доступа к журналу звонков)
+missed:    not checked during a call	пропущено: не проверяется во время звонка
+missed:    not checked (call log unreadable)	пропущено: не проверено (журнал звонков не читается)
+missed:    none in the call log	пропущено: в журнале звонков нет
+settings:  not compared - the recorder is older than this app	настройки:  не сравнивались — модуль записи старше приложения
+settings:  {0}	настройки:  {0}
+messenger: not possible - Android here does not let the recorder copy call audio	мессенджер: невозможно — Android здесь не даёт модулю записи копировать звук звонка
+messenger: none switched on	мессенджер: ни один не включён
+messenger: armed for {0} (corrected)	мессенджер: готов для {0} (исправлено)
+messenger: armed for {0}	мессенджер: готов для {0}
+names:     from the apps' call notifications	имена:      из уведомлений приложений о звонках
+tracking:  off	отслеж.:    выкл.
+tracking:  on	отслеж.:    вкл.
+tracking:  on (corrected)	отслеж.:    вкл. (исправлено)
+tracking:  not yet - the recorder is older than this app	отслеж.:    ещё нет — модуль записи старше приложения
+answering: off	автоответ:  выкл.
+answering: not yet - the recorder is older than this app	автоответ:  ещё нет — модуль записи старше приложения
+answering: on, after {0} s, greeting in the recorder, paused after an emergency call until {1}	автоответ:  вкл., через {0} с, приветствие в модуле записи, на паузе после экстренного звонка до {1}
+answering: on, after {0} s, greeting in the recorder	автоответ:  вкл., через {0} с, приветствие в модуле записи

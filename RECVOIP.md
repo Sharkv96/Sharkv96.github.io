@@ -22,7 +22,8 @@ The modified sources add a messenger-only recorder mode and separate Android app
 ## 1.18.4-recvoip, Russian (2026-12-17)
 
 - The interface can be shown in Russian: Settings, Look, "Русский язык · Russian". The words stay in the code in English, as in JemRec; each text shown passes through a dictionary (`app/src/main/assets/recvoip-ru.tsv`, i18n/I18n.kt): whole, by template (a number or name inside), line by line, sentence by sentence and part by part (`; `, ` · `, `: `). What it lacks stays in English. The screens use i18n/Text.kt in place of Material's Text (one import line in each file); notifications are translated as they are posted (`localized`), and the two toasts with `tr`.
-- Kept in English: Copy a report, the self-test's lines, logs, app names, and names of notification channels.
+- The self-test's lines are translated too. Kept in English: logs, app names, contact names, and names of notification channels.
+- Copy a report is removed (Diagnostics, Answering machine, setup's cards): its reports are for JemRec's GitHub, and RecVoIP's are not sent there.
 - `-PharvestStrings=<file>` writes every text the tests show; after a JemRec update, `python3 tools/recvoip-i18n-missing.py app/src/main/assets/recvoip-ru.tsv <file>` lists what is left in English; `-PrussianScreens=true -PrecordScreens=true` draws the screen tests in Russian to look at (restore the PNGs afterwards).
 
 ## 1.18.4 (2026-12-17)

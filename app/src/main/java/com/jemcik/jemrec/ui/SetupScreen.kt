@@ -766,8 +766,7 @@ private fun ConnectionCard(state: UiState, vm: MainViewModel) {
  */
 @Composable
 private fun CopySetupReport(vm: MainViewModel) {
-    val haptics = LocalHapticFeedback.current
-    TextButton(onClick = { haptics.tap(); vm.copySetupReport() }) { Text("Copy a report") }
+    // RecVoIP: no Copy a report (its reports are for JemRec's GitHub).
 }
 
 @Composable

@@ -1426,18 +1426,8 @@ fun DiagnosticsScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Mo
             }
         }
 
-        // The answering machine's report row, for the last call: on when the
-        // recorder is not, as that one is, and saying so in the report.
-        SettingsGroup {
-            row {
-                SettingsRow(
-                    title = "Copy a report",
-                    summary = "This phone and how its last call was recorded, for a report on GitHub. No names or numbers",
-                    icon = Icons.Filled.Share,
-                    onClick = { haptics.tap(); vm.copyCallReport() },
-                )
-            }
-        }
+        // RecVoIP: no Copy a report - its reports are for JemRec's GitHub,
+        // and RecVoIP's are not sent there.
 
         if (state.log.isNotEmpty()) {
             // A block of its own: the log is output, set apart on the rows'

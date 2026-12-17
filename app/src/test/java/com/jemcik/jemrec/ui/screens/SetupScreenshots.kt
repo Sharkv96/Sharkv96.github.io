@@ -179,7 +179,7 @@ class SetupScreenshots : ScreenTest() {
     @Test fun developerOptionsStep() {
         step(Fixtures.ready().copy(step = SetupStep.NEEDS_DEVELOPER_OPTIONS))
         compose.onNodeWithText("They are on already").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Copy a report").performScrollTo().assertIsDisplayed()
+        compose.onAllNodes(hasText("Copy a report")).assertCountEquals(0) // RecVoIP: none
         snap("setup-developer-options")
     }
 
@@ -201,7 +201,7 @@ class SetupScreenshots : ScreenTest() {
     @Test fun connectionStepWithBothOn() {
         step(Fixtures.ready().copy(step = SetupStep.NEEDS_CONNECTION))
         compose.onNodeWithText("Both switches are on", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("Copy a report").assertIsDisplayed()
+        compose.onAllNodes(hasText("Copy a report")).assertCountEquals(0) // RecVoIP: none
         snap("setup-connection-both-on")
     }
 
@@ -222,7 +222,7 @@ class SetupScreenshots : ScreenTest() {
         step(Fixtures.ready().copy(step = SetupStep.NEEDS_CONNECTION, connectOutcome = AdbTransport.ConnectOutcome.UNPROVED))
         compose.onNodeWithText("could not confirm it is this phone's own", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Open settings").assertIsDisplayed()
-        compose.onNodeWithText("Copy a report").assertIsDisplayed()
+        compose.onAllNodes(hasText("Copy a report")).assertCountEquals(0) // RecVoIP: none
         compose.onAllNodes(hasText("nothing on this phone answers", substring = true)).assertCountEquals(0)
         snap("setup-connection-unproved")
     }
