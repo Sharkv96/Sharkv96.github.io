@@ -6,6 +6,8 @@ import com.jemcik.jemrec.capture.TestPhone
 import com.jemcik.jemrec.capture.TestPhone.DEV
 import com.jemcik.jemrec.capture.TestPhone.USB
 import com.jemcik.jemrec.capture.TestPhone.WIFI
+import com.jemcik.jemrec.setup.Setup
+import com.jemcik.jemrec.system.GlobalSettings
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -24,8 +26,8 @@ import kotlin.concurrent.thread
 /**
  * Turn all debugging off, and On after it, with a recorder that answers
  * (FakeRecorder): what the app does with each of the recorder's replies to
- * its off (DebugSwitchesOff.switchOff, switchBackOn, finishOffLeftUndone), as
- * it is today. DebugSwitchesOffStateTest has no recorder at all.
+ * its off (DebugSwitchesOff.switchOff, switchBackOn, finishOffLeftUndone).
+ * DebugSwitchesOffStateTest has no recorder at all.
  */
 @RunWith(RobolectricTestRunner::class)
 @ConscryptMode(ConscryptMode.Mode.OFF)
@@ -53,6 +55,17 @@ class DebugSwitchesOffRecorderTest {
     @After fun gone() {
         helpers.forEach { it.join(12_000) }
         recorder.close()
+        GlobalSettings.actAsHidden = false
+        Prefs.of(context).edit().remove(GlobalSettings.KEY_USER_SAYS_ON).commit()
+    }
+
+    /** A phone that hides USB debugging and Developer options from apps
+     *  before Android 17, whose user has said Developer options are on
+     *  (#208): both read UNKNOWN, as on an Android 17 Pixel. */
+    private fun hidesThem() {
+        GlobalSettings.actAsHidden = true
+        Setup.confirmDeveloperOptions(context)
+        assertEquals(GlobalSettings.Reading.UNKNOWN, GlobalSettings.read(context, USB))
     }
 
     private fun pending() = Prefs.of(context).getBoolean("debug_off_pending", false)
@@ -234,6 +247,177 @@ class DebugSwitchesOffRecorderTest {
         assertFalse(recorder.isOpen)
         assertEquals(listOf(1, 1, 1), listOf(get(USB), get(WIFI), get(DEV)))
         assertTrue(DebugSwitchesOff.switchedOff(context).isEmpty())
+    }
+
+    /** Where USB debugging may be hidden, whether the recorder's writes
+     *  landed cannot be read: the app waits for the recorder to go, then
+     *  writes them itself, and nothing is left pending. Before the user's
+     *  word made it UNKNOWN on such a phone, its hidden 0 read as off at
+     *  once, and the off was called done with the recorder still up. */
+    @Test fun offNowWherePhoneHidesUsbDebuggingWaitsForTheRecorderToGo() = runBlocking {
+        hidesThem()
+        recorder.replies["O"] = "OFF NOW"
+        // The recorder goes once the app has asked whether it is still
+        // there; it writes nothing the app could see.
+        recorder.stall = { key ->
+            if (key == "O") {
+                helpers += thread(isDaemon = true) {
+                    val deadline = System.nanoTime() + 10_000_000_000L
+                    while (recorder.heard.none { it.key == "P" }) {
+                        if (System.nanoTime() > deadline) return@thread
+                        Thread.sleep(10)
+                    }
+                    recorder.close()
+                }
+            }
+        }
+
+        DebugSwitchesOff.switchOff(context)
+
+        assertEquals("O" to listOf<Byte>(1), heard().first())
+        assertTrue(heard().toString(), heard().size > 1 && heard().drop(1).all { it.first == "P" })
+        assertFalse(pending())
+        assertEquals(listOf(0, 0, 0), listOf(get(DEV), get(WIFI), get(USB)))
+    }
+
+    /** The same, with the recorder never seen to go within the wait: nothing
+     *  is written under it - its own writes may yet land - and the note stays
+     *  for the next look, which asks it again. */
+    @Test fun offNowWherePhoneHidesUsbDebuggingAndTheRecorderStaysKeepsTheNote() = runBlocking {
+        hidesThem()
+        recorder.replies["O"] = "OFF NOW"
+        val writes = TestPhone.Writes(context)
+
+        DebugSwitchesOff.switchOff(context)
+
+        assertEquals("O" to listOf<Byte>(1), heard().first())
+        assertTrue(pending())
+        assertEquals(listOf(DEV), writes.seen())
+        assertEquals(listOf(1, 1), listOf(get(WIFI), get(USB)))
+        assertEquals(
+            listOf(
+                "debugging off: the recorder says OFF NOW",
+                "debugging off: the recorder was not seen to go within the wait, and USB debugging cannot be read; the note stays",
+            ),
+            TestPhone.reviveLog(context),
+        )
+        writes.close()
+    }
+
+    /** And an off the recorder is to finish after a call is asked again, as
+     *  where USB debugging reads on: a recorder waiting out the call says so
+     *  again, and keeps it. Before 1.18.4 it was left alone, not asked. */
+    @Test fun anOffLeftUndoneWherePhoneHidesUsbDebuggingIsAskedAgain() = runBlocking {
+        hidesThem()
+        recorder.replies["O"] = "OFF AFTER CALL"
+        DebugSwitchesOff.switchOff(context)
+        assertTrue(pending())
+        val writes = TestPhone.Writes(context)
+
+        DebugSwitchesOff.finishOffLeftUndone(context)
+
+        assertEquals(listOf(listOf<Byte>(1), listOf<Byte>(1)), recorder.heard.filter { it.key == "O" }.map { it.payload.toList() })
+        assertTrue(pending())
+        assertEquals(emptyList<String>(), writes.seen())
+        assertEquals(listOf(1, 1), listOf(get(WIFI), get(USB)))
+        writes.close()
+    }
+
+    /** A look that finds the recorder up where USB debugging cannot be read,
+     *  and it goes now: Off was cut short before it heard, or the look came
+     *  as it was writing (it answers OFF NOW even then). The look waits for
+     *  it to be gone, as Off does, then writes the off too, and the note
+     *  goes. */
+    @Test fun anOffNowToALookWherePhoneHidesUsbDebuggingIsWaitedOutAndFinished() = runBlocking {
+        hidesThem()
+        recorder.replies["O"] = "OFF AFTER CALL"
+        DebugSwitchesOff.switchOff(context)
+        // The call is over: asked again, it goes, once the app has asked
+        // whether it is still there - a second ping, the first being the
+        // look's own; it writes nothing the app could see.
+        recorder.replies["O"] = "OFF NOW"
+        recorder.heard.clear()
+        TestPhone.clearReviveLog(context)
+        recorder.stall = { key ->
+            if (key == "O") {
+                helpers += thread(isDaemon = true) {
+                    val deadline = System.nanoTime() + 10_000_000_000L
+                    while (recorder.heard.count { it.key == "P" } < 2) {
+                        if (System.nanoTime() > deadline) return@thread
+                        Thread.sleep(10)
+                    }
+                    recorder.close()
+                }
+            }
+        }
+        val writes = TestPhone.Writes(context)
+
+        DebugSwitchesOff.finishOffLeftUndone(context)
+
+        assertEquals(listOf("P", "O"), heard().take(2).map { it.first })
+        assertEquals(listOf<Byte>(1), heard()[1].second)
+        assertTrue(heard().toString(), heard().drop(2).isNotEmpty() && heard().drop(2).all { it.first == "P" })
+        assertFalse(pending())
+        assertEquals(listOf(WIFI, USB), writes.seen())
+        assertEquals(listOf(0, 0, 0), listOf(get(DEV), get(WIFI), get(USB)))
+        assertEquals(
+            listOf(
+                "debugging off: asked the recorder again, it says OFF NOW",
+                "debugging off: the recorder is gone, and USB debugging cannot be read; the app wrote the off too",
+            ),
+            TestPhone.reviveLog(context),
+        )
+        writes.close()
+    }
+
+    /** Still up when the wait is over: nothing is written under it - its own
+     *  writes may yet land - and the note stays for the next look. */
+    @Test fun aRecorderStillUpAfterItsOffNowKeepsTheNote() = runBlocking {
+        hidesThem()
+        recorder.replies["O"] = "OFF AFTER CALL"
+        DebugSwitchesOff.switchOff(context)
+        recorder.replies["O"] = "OFF NOW"
+        TestPhone.clearReviveLog(context)
+        val writes = TestPhone.Writes(context)
+
+        DebugSwitchesOff.finishOffLeftUndone(context)
+
+        assertTrue(pending())
+        assertEquals(emptyList<String>(), writes.seen())
+        assertEquals(listOf(1, 1), listOf(get(WIFI), get(USB)))
+        assertEquals(
+            listOf(
+                "debugging off: asked the recorder again, it says OFF NOW",
+                "debugging off: the recorder was not seen to go within the wait, and USB debugging cannot be read; the note stays",
+            ),
+            TestPhone.reviveLog(context),
+        )
+        writes.close()
+    }
+
+    /** No recorder where USB debugging cannot be read: the off is taken as
+     *  done, and nothing is written. Here the phone hides a USB debugging
+     *  that is on: the recorder died while it waited out the call (row 8 of
+     *  1.18.4's plan) - left undone, the one cost - or the user switched it
+     *  on themselves after the off landed (row 7) - theirs, and kept. */
+    @Test fun noRecorderWherePhoneHidesUsbDebuggingTheNoteGoesAndNothingIsWritten() = runBlocking {
+        hidesThem()
+        recorder.replies["O"] = "OFF AFTER CALL"
+        DebugSwitchesOff.switchOff(context)
+        recorder.close()
+        TestPhone.clearReviveLog(context)
+        val writes = TestPhone.Writes(context)
+
+        DebugSwitchesOff.finishOffLeftUndone(context)
+
+        assertFalse(pending())
+        assertEquals(emptyList<String>(), writes.seen())
+        assertEquals(listOf(1, 1), listOf(get(WIFI), get(USB)))
+        assertEquals(
+            listOf("debugging off: USB debugging cannot be read and no recorder answers; the off is taken as done"),
+            TestPhone.reviveLog(context),
+        )
+        writes.close()
     }
 
     @Test fun anOffLeftUndoneWaitsWhileTheRecorderAnswers() = runBlocking {
