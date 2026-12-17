@@ -257,7 +257,7 @@ internal class SettingsActions(
             // Said over Android's list, which names every app, not just
             // JemRec: a snackbar would wait under it.
             if (CallButton.openSettings(app)) {
-                Toast.makeText(app, "Choose RecVoIP and allow it", Toast.LENGTH_LONG).show()
+                Toast.makeText(app, com.jemcik.jemrec.i18n.tr("Choose RecVoIP and allow it"), Toast.LENGTH_LONG).show()
             } else {
                 log.tell("This phone has no page to allow it on")
             }

@@ -218,6 +218,11 @@ android {
             val record = project.findProperty("recordScreens") == "true"
             test.systemProperty("roborazzi.test.record", record.toString())
             test.systemProperty("roborazzi.test.verify", (!record).toString())
+            // RecVoIP: `-PharvestStrings=<file>` writes every text the
+            // screens show to that file, for the Russian dictionary.
+            project.findProperty("harvestStrings")?.let { test.systemProperty("recvoip.harvest", it.toString()) }
+            // `-PrussianScreens=true` draws them in Russian (with -PrecordScreens=true, to look at).
+            if (project.findProperty("russianScreens") == "true") test.systemProperty("recvoip.russian", "true")
             // Robolectric's Android 16 sets up a file descriptor through a
             // JDK internal that Java 21 keeps closed unless asked.
             test.jvmArgs("--add-opens=java.base/jdk.internal.access=ALL-UNNAMED")

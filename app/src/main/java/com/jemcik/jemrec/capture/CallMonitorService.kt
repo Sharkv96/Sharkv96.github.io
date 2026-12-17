@@ -55,6 +55,7 @@ import kotlinx.coroutines.launch
 import java.util.Date
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
+import com.jemcik.jemrec.i18n.localized
 
 /**
  * The app's presence during a call: a foreground service that exists for the
@@ -1560,10 +1561,10 @@ class CallMonitorService : Service() {
             // holding a permission the app has no use for, to describe work it
             // does not do.
             startForeground(
-                NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
+                NOTIFICATION_ID, localized(notification), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
             )
         } else {
-            startForeground(NOTIFICATION_ID, notification)
+            startForeground(NOTIFICATION_ID, localized(notification))
         }
         if (from - postedAt.getAndSet(SystemClock.uptimeMillis()) < QUICK_MS) {
             main.removeCallbacks(again)

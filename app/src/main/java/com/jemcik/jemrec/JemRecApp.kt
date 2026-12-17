@@ -75,6 +75,7 @@ class JemRecApp : Application(), Configuration.Provider {
         // relaunch.
         ComposeFoundationFlags.isTextFieldWaitWindowFocusForInputSessionEnabled = false
         super.onCreate()
+        com.jemcik.jemrec.i18n.I18n.load(this) // RecVoIP: the language chosen
         // WorkManager, begun at every start as its own initializer did until
         // 1.17.2 (the manifest takes that out): its first step puts JemRec's
         // jobs back where Android has lost them. With the configuration

@@ -170,7 +170,7 @@ class PreferencesInventoryTest {
             // RecVoIP: whether regular calls are recorded as well.
             "record_regular_calls",
             // RecVoIP: when this app was paired, and the checks home's card was put away over.
-            "recvoip_checks_seen_bad", "recvoip_paired_at",
+            "recvoip_checks_seen_bad", "recvoip_paired_at", "recvoip_language",
             "recordings_tree_uri", "rules_chosen", "rules_contacts", "rules_other_numbers", "save_failing", "save_journal", "save_write_failed",
             "select_hint_seen", "setup_background_asked", "setup_complete", "setup_dev_options_confirmed", "setup_paired",
             "start_without_wifi", "tracked_calls", "usb_default_dismissed", "usb_default_functions", "usb_default_set_from",

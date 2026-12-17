@@ -36,7 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.jemcik.jemrec.i18n.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -379,6 +379,17 @@ fun SettingsScreen(
                     summary = LocalLookChoice.current.let { "${lookName(it.look)} · ${lightDarkSummary(it.lightDark)}" },
                     icon = SettingsIcons.Palette,
                     onClick = { vm.showScreen(Screen.THEME) },
+                )
+            }
+            // RecVoIP: the interface in Russian (i18n/I18n). Its title in
+            // both languages, so it is found whichever is on.
+            row {
+                SwitchRow(
+                    title = "Русский язык · Russian",
+                    summary = if (com.jemcik.jemrec.i18n.I18n.russian) "Интерфейс на русском" else "Interface in English",
+                    icon = SettingsIcons.Translate,
+                    checked = com.jemcik.jemrec.i18n.I18n.russian,
+                    onCheckedChange = { com.jemcik.jemrec.i18n.I18n.set(context, it) },
                 )
             }
         }

@@ -1,0 +1,1077 @@
+# RecVoIP: the interface in Russian (i18n/I18n.kt). English, a tab, Russian;
+# \n is a line break, {0} {1}... a number or name carried over.
+Only calls with favourite contacts	Только звонки с избранными контактами
+Only calls whose recording is kept	Только звонки, запись которых сохранена
+Only recordings marked to keep	Только записи, отмеченные для хранения
+Only messages	Только сообщения
+Only calls not recorded	Только незаписанные звонки
+Search calls	Поиск звонков
+Search recordings	Поиск записей
+{0} · {1} of {2}	{0} · {1} из {2}
+Show all	Показать все
+Search by name or number	Поиск по имени или номеру
+Only phone calls	Только телефонные звонки
+Only {0} calls	Только звонки {0}
+Clear search	Очистить поиск
+Share as	Поделиться как
+Converts first - plays on iPhone, Mac, Windows, anything	Сначала конвертируется — играет на iPhone, Mac, Windows, везде
+Any device (.m4a)	Любое устройство (.m4a)
+No conversion, smaller - best for Android and desktop	Без конвертации, меньше — лучше для Android и компьютера
+Original (.ogg)	Оригинал (.ogg)
+Cancel	Отмена
+Converting to .m4a…	Конвертация в .m4a…
+No matches	Ничего не найдено
+CALL	ЗВОНОК
+CLIP	КЛИП
+Incoming	Входящий
+Outgoing	Исходящий
+See every call here	Все звонки здесь
+This tab is your phone's call log, with each call's recording beside it - and, for a call that was not recorded, why. It needs permission to read your call log, and your contacts for names and photos. Nothing leaves the phone.	Эта вкладка — журнал звонков телефона, рядом с каждым звонком его запись, а для незаписанного звонка — причина. Нужно разрешение на чтение журнала звонков, а для имён и фото — контактов. Ничего не покидает телефон.
+Allow	Разрешить
+No calls in the call log yet.	В журнале звонков пока нет звонков.
+No unrecorded calls match.	Нет подходящих незаписанных звонков.
+No messages match.	Нет подходящих сообщений.
+No calls with a kept recording match.	Нет подходящих звонков с сохранённой записью.
+No calls with favourite contacts match.	Нет подходящих звонков с избранными контактами.
+No calls match your search.	Нет звонков, подходящих под поиск.
+TAP THE BUTTON TO RECORD CALLS	НАЖМИТЕ КНОПКУ, ЧТОБЫ ЗАПИСЫВАТЬ ЗВОНКИ
+DEBUGGING OFF · ON NEEDS WI-FI	ОТЛАДКА ВЫКЛ · ДЛЯ ВКЛ НУЖЕН WI-FI
+TAP TO ALLOW THIS WI-FI	НАЖМИТЕ, ЧТОБЫ РАЗРЕШИТЬ ЭТОТ WI-FI
+JOIN ANY WI-FI · RESUMES ITSELF	ПОДКЛЮЧИТЕСЬ К ЛЮБОМУ WI-FI · ВОЗОБНОВИТСЯ САМО
+TAP TO PAIR AGAIN	НАЖМИТЕ, ЧТОБЫ СОПРЯЧЬ СНОВА
+TAP TO START IT AGAIN	НАЖМИТЕ, ЧТОБЫ ЗАПУСТИТЬ СНОВА
+TAP TO TURN ON NOTIFICATIONS	НАЖМИТЕ, ЧТОБЫ ВКЛЮЧИТЬ УВЕДОМЛЕНИЯ
+TAP TO ALLOW BACKGROUND USE	НАЖМИТЕ, ЧТОБЫ РАЗРЕШИТЬ РАБОТУ В ФОНЕ
+ARMED	ВЗВЕДЁН
+ARMING	ВЗВОДИТСЯ
+CHECKING	ПРОВЕРКА
+DISARMED	ВЫКЛЮЧЕН
+CAN'T ASK	НЕ МОЖЕТ СПРОСИТЬ
+NO LINK	НЕТ СВЯЗИ
+Search	Поиск
+Favourites	Избранные
+Phone	Телефон
+Kept	Сохранённые
+Messages	Сообщения
+Not recorded	Не записаны
+System	Системная
+Light	Светлая
+Dark	Тёмная
+system default	как в системе
+Calm and simple, one big record button	Спокойный и простой, одна большая кнопка записи
+A pocket recorder, an LCD and a REC key	Карманный диктофон: ЖК-экран и кнопка REC
+A sound editor, a colour for each caller	Звуковой редактор, у каждого собеседника свой цвет
+All three work the same; only the look changes.	Все три работают одинаково; меняется только вид.
+Light or dark	Светлая или тёмная
+Notifications and the tile always follow the phone.	Уведомления и плитка всегда следуют за телефоном.
+Recording	Запись
+RecVoIP is switched off	RecVoIP выключен
+On, and the recorder is running	Включено, модуль записи работает
+The recorder is not running	Модуль записи не запущен
+Battery	Батарея
+Restricted: Android stops RecVoIP in the background	Ограничено: Android останавливает RecVoIP в фоне
+Unrestricted	Без ограничений
+Optimised: set it to Unrestricted, so Android does not stop RecVoIP	Оптимизировано: поставьте «Без ограничений», чтобы Android не останавливал RecVoIP
+Not read yet	Ещё не прочитано
+Notifications	Уведомления
+Off for RecVoIP	Выключены для RecVoIP
+Ask first's question is off: no call can be asked about	Вопрос режима «Спрашивать» выключен: ни о каком звонке нельзя спросить
+Some of RecVoIP's notifications are off or quiet	Часть уведомлений RecVoIP выключена или без звука
+Allowed	Разрешено
+Display over other apps	Поверх других приложений
+Not needed: Record button over calls is off	Не нужно: кнопка записи поверх звонков выключена
+Allowed, for the button over calls	Разрешено, для кнопки поверх звонков
+Not allowed: the button over calls cannot show	Не разрешено: кнопка поверх звонков не может показаться
+Recordings folder	Папка записей
+The chosen folder can no longer be reached	Выбранная папка больше недоступна
+Reachable	Доступна
+Music and audio	Музыка и аудио
+Allowed: older recordings are listed	Разрешено: старые записи показываются
+Not allowed: recordings from before a reinstall are not listed	Не разрешено: записи, сделанные до переустановки, не показываются
+Who called	Кто звонил
+Show who called is off: messenger calls are not named	«Показывать, кто звонил» выключено: звонки в мессенджерах без имён
+Reading the messengers' call notifications	Читаются уведомления мессенджеров о звонках
+On, but Android is not passing RecVoIP the notifications: tap to reconnect	Включено, но Android не передаёт RecVoIP уведомления: нажмите, чтобы переподключить
+Messengers	Мессенджеры
+No messenger switched on is installed	Ни один включённый мессенджер не установлен
+Pairing	Сопряжение
+Kept: Android does not forget it	Сохраняется: Android его не забудет
+Android forgets it {0} days after it is made. Turn on Keep RecVoIP paired	Android забывает его через {0} дн. после создания. Включите «Держать RecVoIP сопряжённым»
+Android forgets it within a day. Turn on Keep RecVoIP paired	Android забудет его в течение суток. Включите «Держать RecVoIP сопряжённым»
+Android forgets it in {0} days. Turn on Keep RecVoIP paired	Android забудет его через {0} дн. Включите «Держать RecVoIP сопряжённым»
+Call log and contacts	Журнал звонков и контакты
+Not allowed: regular calls are not named	Не разрешено: у обычных звонков нет имён
+Something is switched off	Что-то выключено
+{0} things are switched off	Выключено пунктов: {0}
+\n\nCalls may go unrecorded until they are put right.	\n\nЗвонки могут не записываться, пока это не исправлено.
+Checks	Проверки
+restored {0}	восстановлено: {0}
+could not restore {0}: {1}	не удалось восстановить {0}: {1}
+deleted for good	удалено навсегда
+deleted for good {0}	удалено навсегда: {0}
+could not do {0}	не удалось: {0}
+asking Android about {0}	запрос к Android: {0}
+deletion cancelled	удаление отменено
+restore cancelled	восстановление отменено
+No browser on this phone to open it	На телефоне нет браузера, чтобы открыть это
+the recorder will pick up regular calls on or off {0}	модуль записи учтёт обычные звонки {0}
+Could not keep access to that folder. Choose another folder.	Не удалось сохранить доступ к этой папке. Выберите другую папку.
+Choose RecVoIP and allow it	Выберите RecVoIP и разрешите
+This phone has no page to allow it on	На этом телефоне нет страницы, где это разрешить
+Android still lets RecVoIP display over other apps. You can take that back in its settings.	Android всё ещё разрешает RecVoIP показываться поверх других приложений. Это можно отозвать в его настройках.
+auto-delete moved {0} recording(s) to Recently deleted	автоудаление переместило записей в «Недавно удалённые»: {0}
+could not add that contact	не удалось добавить этот контакт
+the answering machine is off too: it needs exact call tracking	автоответчик тоже выключен: ему нужно точное отслеживание звонков
+the recorder will pick up exact call tracking {0}	модуль записи учтёт точное отслеживание звонков {0}
+the recorder will pick up the messenger apps {0}	модуль записи учтёт мессенджеры {0}
+the recorder will pick up the quality {0}	модуль записи учтёт качество {0}
+the recorder will pick up mono or stereo {0}	модуль записи учтёт моно или стерео {0}
+recordings will go to the standard Recordings folder	записи будут сохраняться в стандартную папку Recordings
+recordings will be saved to the folder you chose	записи будут сохраняться в выбранную папку
+Android did not let RecVoIP keep that folder. Recordings still go where they went.	Android не дал RecVoIP сохранить доступ к этой папке. Записи сохраняются туда же, куда и раньше.
+it is in your Quick Settings panel already	она уже есть в панели быстрых настроек
+self test	самопроверка
+check setup	проверка настройки
+pair from the shade	сопряжение из шторки
+finish setup	завершение настройки
+start recorder	запуск модуля записи
+restore all	восстановить все
+messenger caller names	имена в мессенджерах
+use default folder	папка по умолчанию
+start fresh	начать заново
+turn on	включить
+turn off	выключить
+debugging notification	уведомление об отладке
+keep paired	держать сопряжённым
+set the USB default	USB по умолчанию
+the button over calls	кнопка поверх звонков
+delete for good	удалить навсегда
+delete recordings	удаление записей
+add a contact	добавить контакт
+choose a folder	выбор папки
+remove a contact	убрать контакт
+copy a report	копировать отчёт
+tell the recorder	передать модулю записи
+allow this Wi-Fi	разрешить этот Wi-Fi
+{0} failed: {1}: {2}	{0} — ошибка: {1}: {2}
+that recording is no longer there	этой записи больше нет
+Recording calls	Звонки записываются
+Off, debugging off	Выкл., отладка выкл.
+Off	Выкл.
+RecVoIP, recording calls	RecVoIP, звонки записываются
+RecVoIP, off, with debugging off	RecVoIP, выключен, отладка выключена
+RecVoIP, off	RecVoIP, выключен
+REC READY	REC ГОТОВ
+STARTING	ЗАПУСК
+OFF	ВЫКЛ
+CAN'T REC	НЕ ПИШЕТ
+PRESS REC TO RECORD CALLS	НАЖМИТЕ REC, ЧТОБЫ ЗАПИСЫВАТЬ ЗВОНКИ
+DEBUGGING OFF · REC NEEDS WI-FI	ОТЛАДКА ВЫКЛ · ДЛЯ REC НУЖЕН WI-FI
+Report copied	Отчёт скопирован
+Run the checks below first	Сначала пройдите проверки ниже
+This phone failed the checks below	Телефон не прошёл проверки ниже
+Needs exact call tracking, in Settings	Нужно точное отслеживание звонков, в Настройках
+Record a greeting first	Сначала запишите приветствие
+the recorder will pick up the answering machine {0}	модуль записи учтёт автоответчик {0}
+The recorder could not start recording. Is it running?	Не удалось начать запись. Модуль записи запущен?
+Not during a call: the call keeps the microphone. Record it after the call.	Не во время звонка: звонок занимает микрофон. Запишите после звонка.
+The recorder thinks a call is still going on, and none is. Run Diagnostics' Self-test.	Модуль записи считает, что звонок ещё идёт, а его нет. Запустите самопроверку в Диагностике.
+the greeting's take was stopped as its screen was left, and not kept	запись приветствия остановлена при выходе с экрана и не сохранена
+The take stopped for a call, and was not kept. Record it again after the call.	Запись остановилась из-за звонка и не сохранена. Запишите снова после звонка.
+the greeting's take was stopped by a call, and not kept	запись приветствия остановлена звонком и не сохранена
+Nothing was recorded. Try again.	Ничего не записалось. Попробуйте снова.
+The greeting could not be saved. Is the phone's storage full?	Не удалось сохранить приветствие. Память телефона заполнена?
+once the answering machine is on	когда автоответчик включится
+the recorder will get the new greeting {0}	модуль записи получит новое приветствие {0}
+The recorder did not send the take. Try again.	Модуль записи не передал дубль. Попробуйте снова.
+Nothing was heard. Hold the phone as for a call, and speak.	Ничего не слышно. Держите телефон как при звонке и говорите.
+That was too short for a greeting. Try again.	Слишком коротко для приветствия. Попробуйте снова.
+the recorder will drop the greeting {0}	модуль записи удалит приветствие {0}
+the answering machine's checks need the recorder running	для проверок автоответчика нужен работающий модуль записи
+no test call for a day after an emergency call - unless you answer again now	сутки после экстренного звонка тестовых звонков нет — если только не включить ответ снова сейчас
+an emergency number is never called for a test	на экстренный номер тестовый звонок не делается никогда
+a test call is being armed already	тестовый звонок уже готовится
+the last test call is read first; start the next one when it is	сначала читается результат прошлого тестового звонка; запустите следующий, когда он будет прочитан
+that number cannot be dialled	на этот номер нельзя позвонить
+the recorder does not have your greeting yet - try again in a moment	у модуля записи ещё нет вашего приветствия — попробуйте через минуту
+the last test call is still going on	прошлый тестовый звонок ещё идёт
+the recorder did not answer, and may have armed the test all the same: a call in the next three minutes may be answered with your greeting, unread	модуль записи не ответил, но мог всё равно подготовить тест: звонок в ближайшие три минуты может быть отвечен вашим приветствием без проверки
+the recorder did not answer, and may be placing the call all the same; how it goes is not read	модуль записи не ответил, но может всё равно звонить; результат не будет прочитан
+the recorder could not arm a test call	модуль записи не смог подготовить тестовый звонок
+the recorder restarted, so no test call is armed now	модуль записи перезапустился, поэтому тестовый звонок сейчас не подготовлен
+the recorder no longer has this test call	у модуля записи больше нет этого тестового звонка
+no test call came	тестовый звонок не поступил
+the test call is still going on; how it went is read when this screen next opens	тестовый звонок ещё идёт; результат прочитается, когда этот экран откроется снова
+the recorder could not be asked how the test call went; it is asked again when this screen next opens	не удалось спросить модуль записи о результате тестового звонка; спросим снова, когда этот экран откроется
+the recording stopped during the test call, so a message could be cut short or lost	запись остановилась во время тестового звонка, поэтому сообщение могло обрезаться или потеряться
+the microphone did not stay muted, so the caller would hear the room	микрофон не остался выключенным, поэтому звонящий слышал бы комнату
+the greeting did not reach the call; the next test tries the other way	приветствие не дошло до звонка; следующий тест попробует другой способ
+no answer came from the recorder; ask your carrier again to see if it took	модуль записи не ответил; спросите оператора снова, сработало ли
+your carrier's voicemail is off, so there was nothing to change	голосовая почта оператора выключена, менять было нечего
+the phone's forwarding could not be read, so nothing was changed	не удалось прочитать переадресацию телефона, поэтому ничего не изменено
+your carrier did not say when its voicemail answers, so nothing was changed	оператор не сообщил, когда отвечает его голосовая почта, поэтому ничего не изменено
+no answer came in time	ответ не пришёл вовремя
+the phone's fixed dialing numbers did not allow the change	разрешённые номера (FDN) телефона не позволили изменение
+this phone or carrier does not take this change	этот телефон или оператор не принимает такое изменение
+the change did not go through, and no reason was given	изменение не прошло, причина не сообщена
+the recorder could not make the change on this phone	модуль записи не смог сделать изменение на этом телефоне
+Keep debugging on	Оставить отладку включённой
+Hide Developer options	Скрыть «Для разработчиков»
+Turn all debugging off	Выключить всю отладку
+Switches off:	Выключает:
+nothing else	больше ничего
+Back on:	Включается снова:
+instantly, anywhere	мгновенно, где угодно
+Developer options	«Для разработчиков»
+Developer options, USB debugging	«Для разработчиков», отладку по USB
+{0}, about 15 s	{0}, около 15 с
+Some banking apps won't open while Developer options or debugging is on. Try Hide Developer options first; if your bank still refuses, Turn all debugging off. Turning RecVoIP back on switches back on what it switched off.	Некоторые банковские приложения не открываются, пока включены «Для разработчиков» или отладка. Сначала попробуйте «Скрыть „Для разработчиков“»; если банк всё равно отказывает — «Выключить всю отладку». При включении RecVoIP снова включает то, что выключил.
+Wireless debugging is off while RecVoIP runs: RecVoIP switches it on only for the few seconds it takes to start its recorder. If you switch it on yourself, the last two choices switch it off too.	Отладка по Wi-Fi выключена, пока работает RecVoIP: RecVoIP включает её только на несколько секунд, чтобы запустить модуль записи. Если вы включите её сами, два последних варианта тоже её выключат.
+{0} stays open until the phone restarts - while RecVoIP is off too, unless Turn all debugging off goes with it.	{0} остаётся открытым до перезагрузки телефона — и когда RecVoIP выключен тоже, если только вместе с ним не выбрано «Выключить всю отладку».
+With Start without Wi-Fi on, {0} stays open while RecVoIP is off, unless Turn all debugging off goes with it.	При включённом «Запуск без Wi-Fi» {0} остаётся открытым, пока RecVoIP выключен, если только вместе с ним не выбрано «Выключить всю отладку».
+To turn back on away from Wi-Fi after Turn all debugging off, switch on Start without Wi-Fi in Settings, under Debugging.	Чтобы включаться вдали от Wi-Fi после «Выключить всю отладку», включите «Запуск без Wi-Fi» в Настройках, в разделе «Отладка».
+RecVoIP is off now, so a new choice applies the next time you turn it off.	RecVoIP сейчас выключен, поэтому новый выбор применится при следующем выключении.
+Hung up during the greeting	Положили трубку во время приветствия
+You hung up at the greeting	Вы положили трубку на приветствии
+Greeting could not play	Не удалось проиграть приветствие
+Answering machine test	Проверка автоответчика
+In Recently deleted	В «Недавно удалённых»
+Recording deleted	Запись удалена
+Left out by your settings	Пропущено по вашим настройкам
+Too short	Слишком короткий
+Recorded, not saved yet	Записан, ещё не сохранён
+Recording was off	Запись была выключена
+Ask first, not recorded	«Спрашивать», не записан
+No recording	Нет записи
+No answer	Без ответа
+Missed	Пропущенный
+Declined	Отклонён
+Blocked	Заблокирован
+Voicemail	Голосовая почта
+Answered elsewhere	Принят на другом устройстве
+could not prepare that recording to share	не удалось подготовить запись для отправки
+Share recording	Поделиться записью
+could not share that recording	не удалось поделиться записью
+Ready to record	Готов к записи
+Starting...	Запуск...
+Checking...	Проверка...
+Cannot record	Не может записывать
+Tap the button to record calls	Нажмите кнопку, чтобы записывать звонки
+Debugging off · turn on over Wi-Fi	Отладка выкл. · включение по Wi-Fi
+Tap to allow this Wi-Fi	Нажмите, чтобы разрешить этот Wi-Fi
+Join any Wi-Fi to resume	Подключитесь к любому Wi-Fi, чтобы продолжить
+Tap to pair again	Нажмите, чтобы выполнить сопряжение снова
+Tap to start it again	Нажмите, чтобы запустить снова
+Tap to turn on notifications	Нажмите, чтобы включить уведомления
+Battery Restricted · tap to allow	Батарея ограничена · нажмите, чтобы разрешить
+Answering machine on	Автоответчик включён
+Messenger calls on	Звонки в мессенджерах включены
+Auto-delete after {0}	Автоудаление через {0}
+Messengers, ask first	Мессенджеры, спрашивать
+Automatic	Автоматически
+Asks each call	Спрашивать при каждом звонке
+Whose calls to record	Чьи звонки записывать
+Messenger calls	Звонки в мессенджерах
+Diagnostics	Диагностика
+Answering machine	Автоответчик
+Recently deleted	Недавно удалённые
+Theme	Тема
+When RecVoIP is off	Когда RecVoIP выключен
+Settings	Настройки
+Record this call?	Записать этот звонок?
+Record	Записать
+Not now	Не сейчас
+No pairing dialog found. Open it in Settings and tap Enter code again.	Окно сопряжения не найдено. Откройте его в Настройках и снова нажмите «Ввести код».
+Pairing failed. Reopen the dialog for a fresh code and try again.	Сопряжение не удалось. Откройте окно заново для нового кода и попробуйте снова.
+Paired. Starting the recorder…	Сопряжено. Запускаю модуль записи…
+Paired, but the recorder did not start. Reopen RecVoIP - it will finish on its own.	Сопряжено, но модуль записи не запустился. Откройте RecVoIP снова — он закончит сам.
+Paired! In Developer options turn on USB debugging and Wireless debugging - any order. I connect the moment both are on.	Сопряжено! В «Для разработчиков» включите «Отладку по USB» и «Отладку по Wi-Fi» — в любом порядке. Подключусь, как только обе включатся.
+Paired! USB debugging switched itself off - turn it on again (a couple of rows above Wireless debugging). Connecting meanwhile…	Сопряжено! Отладка по USB выключилась сама — включите её снова (на пару строк выше «Отладки по Wi-Fi»). Пока подключаюсь…
+Paired! Wireless debugging is off - turn it on again, and USB debugging too if it is not on. I connect the moment it is on.	Сопряжено! Отладка по Wi-Fi выключена — включите её снова, и «Отладку по USB» тоже, если она выключена. Подключусь, как только она включится.
+Paired! Wireless debugging switched itself off - turn it on again. I connect the moment it is on.	Сопряжено! Отладка по Wi-Fi выключилась сама — включите её снова. Подключусь, как только она включится.
+Paired. Connecting… If this takes long, check that USB debugging is on too.	Сопряжено. Подключаюсь… Если это долго, проверьте, что «Отладка по USB» тоже включена.
+Paired. Connecting…	Сопряжено. Подключаюсь…
+Pairing…	Сопряжение…
+That was not six digits. Try again.	Это не шесть цифр. Попробуйте снова.
+Pairing did not finish in time. Reopen the dialog for a fresh code and try again.	Сопряжение не завершилось вовремя. Откройте окно заново для нового кода и попробуйте снова.
+Paired! I could not connect in time. Reopen RecVoIP to finish - it will say which switch to turn on. No need to pair again.	Сопряжено! Не успел подключиться. Откройте RecVoIP, чтобы закончить, — он скажет, какой переключатель включить. Сопрягать заново не нужно.
+Paired, but setup did not finish in time. Reopen RecVoIP - it will finish on its own. No need to pair again.	Сопряжено, но настройка не завершилась вовремя. Откройте RecVoIP снова — он закончит сам. Сопрягать заново не нужно.
+Something went wrong: {0}	Что-то пошло не так: {0}
+Keep	Оставить
+Loudspeaker	Громкоговоритель
+Earpiece	Динамик у уха
+Today	Сегодня
+Yesterday	Вчера
+Earlier	Раньше
+Other recordings	Другие записи
+Play	Воспроизвести
+Selected	Выбрано
+Not selected	Не выбрано
+Deselect	Снять выбор
+Select	Выбрать
+Start selecting	Начать выбор
+Favourite contact	Избранный контакт
+{0} call	Звонок {0}
+Part {0} of {1}	Часть {0} из {1}
+Phone call	Телефонный звонок
+Message	Сообщение
+Kept - tap to stop keeping	Сохраняется — нажмите, чтобы не сохранять
+Keep: never auto-delete	Сохранить: не удалять автоматически
+Share	Поделиться
+Playing through the earpiece - tap for the loudspeaker	Играет через динамик у уха — нажмите для громкоговорителя
+Playing through the loudspeaker - tap for the earpiece	Играет через громкоговоритель — нажмите для динамика у уха
+Pause	Пауза
+Collapse player	Свернуть плеер
+Start fresh?	Начать заново?
+Start fresh	Начать заново
+Quality	Качество
+For calls recorded from now on. Recordings already made keep theirs.	Для звонков, записанных с этого момента. Уже сделанные записи сохраняют своё.
+Auto-delete old recordings	Автоудаление старых записей
+Auto-delete short calls	Автоудаление коротких звонков
+Shorter than {0} seconds	Короче {0} секунд
+Play recordings	Воспроизведение записей
+Headphones or Bluetooth, when they are in, always come first. The player's button moves the recording playing, until the next.	Наушники или Bluetooth, когда подключены, всегда в приоритете. Кнопка плеера переключает играющую запись до следующей.
+Turn off the answering machine too?	Выключить и автоответчик?
+The answering machine needs exact call tracking to answer calls, so it goes off with it. Turning tracking back on leaves the machine off: switch it on again in Answering machine.	Автоответчику нужно точное отслеживание звонков, чтобы отвечать, поэтому он выключается вместе с ним. Если снова включить отслеживание, автоответчик останется выключенным: включите его снова в разделе «Автоответчик».
+Turn both off	Выключить оба
+Show who called	Показывать, кто звонил
+Each recording labelled with the contact's name and photo, or the number, and a warning if a call ever goes by unrecorded. Needs your call log and contacts. Applies to recordings you already have.	Каждая запись подписана именем и фото контакта или номером, и предупреждение, если звонок прошёл без записи. Нужны журнал звонков и контакты. Применяется и к уже сделанным записям.
+Record regular calls	Записывать обычные звонки
+Phone calls are recorded as well as messenger calls	Записываются и телефонные звонки, и звонки в мессенджерах
+Off: only the messenger calls you enable are recorded	Выкл.: записываются только включённые звонки в мессенджерах
+Automatic recording	Автоматическая запись
+Without asking	Не спрашивая
+Asks with a notification as a call starts. Its first seconds are lost	Спрашивает уведомлением в начале звонка. Первые секунды теряются
+Record button over calls	Кнопка записи поверх звонков
+Asks with a button on the call screen instead of a pop-up	Спрашивает кнопкой на экране звонка вместо всплывающего окна
+Only while Automatic recording is off	Только когда автоматическая запись выключена
+Not shown: needs Display over other apps. Switch off and on to allow it	Не показывается: нужно «Поверх других приложений». Выключите и включите, чтобы разрешить
+Stays on the call screen until you answer it or the call ends	Остаётся на экране звонка, пока вы не ответите или звонок не закончится
+Whose regular calls to record	Чьи обычные звонки записывать
+Exact call tracking	Точное отслеживание звонков
+Starts each recording at the answer, and skips calls nobody answered	Начинает каждую запись с момента ответа и пропускает звонки без ответа
+Recordings start when a call does, ringing included	Запись начинается вместе со звонком, включая гудки
+Look	Вид
+Playing	Воспроизведение
+Both sides in both ears	Обе стороны в обоих ушах
+Each ear hears the whole call	Каждое ухо слышит весь звонок
+Each side of the call in its own ear, as recorded	Каждая сторона звонка в своём ухе, как записано
+Saving	Сохранение
+Saving to	Сохранять в
+File names	Имена файлов
+{0}, about {1} MB an hour	{0}, около {1} МБ в час
+Never	Никогда
+Older than {0}	Старше {0}
+Empty	Пусто
+1 recording, restorable for {0} days	1 запись, можно восстановить в течение {0} дн.
+{0} recordings, restorable for {1} days	Записей: {0}, можно восстановить в течение {1} дн.
+Notifications and shortcuts	Уведомления и ярлыки
+Show each call when it ends	Показывать каждый звонок после окончания
+A notification with Play, Share and Delete	Уведомление с кнопками «Воспроизвести», «Поделиться» и «Удалить»
+Only when a recording comes out silent	Только если запись вышла без звука
+Quick Settings tile	Плитка быстрых настроек
+In your Quick Settings panel	В вашей панели быстрых настроек
+Turn recording on and off from the panel. Tap to add it.	Включайте и выключайте запись из панели. Нажмите, чтобы добавить.
+Edit the Quick Settings panel and drag RecVoIP into place	Отредактируйте панель быстрых настроек и перетащите RecVoIP на место
+Debugging	Отладка
+Start without Wi-Fi	Запуск без Wi-Fi
+Hide the debugging notification	Скрывать уведомление об отладке
+USB debugging stays on to record: an allowed computer can connect	Отладка по USB остаётся включённой для записи: разрешённый компьютер может подключиться
+Keep RecVoIP paired	Держать RecVoIP сопряжённым
+Troubleshooting	Устранение неполадок
+Survive a restart	Переживать перезагрузку
+Phone calls in mono	Телефонные звонки в моно
+Both sides in one channel. Turn off if calls come out silent	Обе стороны в одном канале. Выключите, если звонки записываются без звука
+Turn on if phone calls have only your voice	Включите, если в телефонных звонках слышен только ваш голос
+Recorder running	Запись работает
+Recorder not running	Запись не работает
+Set RecVoIP up again from the first step. Your recordings are kept.	Настроить RecVoIP заново с первого шага. Ваши записи сохранятся.
+About	О приложении
+RecVoIP version	Версия RecVoIP
+Newest version	Новейшая версия
+On GitHub, in your browser	На GitHub, в браузере
+Recordings you mark to keep are never removed. Anything removed waits in Recently deleted for {0} days first.	Записи, отмеченные для хранения, никогда не удаляются. Всё удалённое сначала ждёт в «Недавно удалённых» {0} дн.
+Loudspeaker, earpiece at your ear	Громкоговоритель, динамик у уха — когда телефон у уха
+Holding the phone to your ear changes nothing	Если поднести телефон к уху, ничего не меняется
+Hold the phone to your ear for the earpiece, lower it for the loudspeaker	Поднесите телефон к уху — динамик у уха, опустите — громкоговоритель
+Never moves to the loudspeaker by itself	Никогда не переключается на громкоговоритель сам
+Allow RecVoIP in {0}, so it starts after a reboot and keeps running	Разрешите RecVoIP в «{0}», чтобы он запускался после перезагрузки и продолжал работать
+Not turned on: the recorder did not answer. Try again once it runs	Не включено: модуль записи не ответил. Попробуйте снова, когда он запустится
+Not turned on: Android refused it	Не включено: Android отказал
+Could not change this: Android refused it	Не удалось изменить: Android отказал
+Turns on when the recorder is running again	Включится, когда модуль записи снова заработает
+Turns off when the recorder is running again	Выключится, когда модуль записи снова заработает
+Keeps every pairing and allowed computer. Off drops old ones at once	Хранит все сопряжения и разрешённые компьютеры. Если выключить — старые сразу удаляются
+Android forgets the pairing {0} after it is made: pair again	Android забывает сопряжение через {0} после создания: выполните сопряжение снова
+Smallest	Минимальное
+Standard	Стандартное
+High	Высокое
+Highest	Наивысшее
+{0} kbps, about {1} MB an hour	{0} кбит/с, около {1} МБ в час
+{0} The two sides of a call may blend into one.	{0} Две стороны звонка могут слиться в одну.
+{0}, as every recording was before RecVoIP 1.2.	{0}, как все записи до RecVoIP 1.2.
+Date and time	Дата и время
+With the caller	С собеседником
+With the phone number	С номером телефона
+For Honor's Phone app	Для приложения «Телефон» Honor
+Needs your call log. Named by date and time until then.	Нужен журнал звонков. До тех пор — по дате и времени.
+Not saving to {0} yet	Пока не сохраняет в {0}
+1 contact	1 контакт
+{0} contacts	контакты ({0})
+Not used for recording while Automatic recording is off	Не используется для записи, пока автоматическая запись выключена
+Every call	Все звонки
+Your contacts, not other numbers	Ваши контакты, не другие номера
+Everyone but {0}	Все, кроме {0}
+Your contacts but {0}, not other numbers	Ваши контакты, кроме {0}, не другие номера
+Only numbers not in your contacts	Только номера не из контактов
+{0}, and numbers not in your contacts	{0} и номера не из контактов
+Only {0}	Только {0}
+No call will be recorded	Ни один звонок не будет записан
+RecVoIP asks about each call, so for now this decides only whom the answering machine answers, if it is on.	RecVoIP спрашивает о каждом звонке, поэтому сейчас это определяет только, кому отвечает автоответчик, если он включён.
+Every call is recorded.	Записывается каждый звонок.
+Calls with your contacts are recorded. Other numbers are not.	Записываются звонки с вашими контактами. Другие номера — нет.
+Every call is recorded, except calls with {0}	Записывается каждый звонок, кроме звонков с {0}
+Calls with your contacts are recorded, except {0} Other numbers are not.	Записываются звонки с вашими контактами, кроме {0} Другие номера — нет.
+Only calls with numbers not in your contacts are recorded.	Записываются только звонки с номерами не из контактов.
+Calls with {0}, and with numbers not in your contacts, are recorded.	Записываются звонки с {0} и с номерами не из контактов.
+Only calls with {0} are recorded.	Записываются только звонки с {0}.
+As set, no call will be recorded.	При таких настройках ни один звонок не будет записан.
+Add the contacts the answering machine should not answer.	Добавьте контакты, которым автоответчик не должен отвечать.
+Add the contacts the answering machine should answer.	Добавьте контакты, которым автоответчик должен отвечать.
+The answering machine should not answer these contacts	Автоответчик не должен отвечать этим контактам
+The answering machine should answer these contacts	Автоответчик должен отвечать этим контактам
+Add the contacts whose calls to leave out.	Добавьте контакты, чьи звонки не записывать.
+Add the contacts whose calls to record.	Добавьте контакты, чьи звонки записывать.
+Calls with these contacts are not recorded	Звонки с этими контактами не записываются
+Calls with these contacts are recorded	Звонки с этими контактами записываются
+With Automatic recording on, this also decides which calls are recorded.	При включённой автоматической записи это также определяет, какие звонки записываются.
+RecVoIP looks up who a call is with as it rings, and one left out here leaves no recording. If the lookup fails, the call is recorded.	RecVoIP определяет, с кем звонок, пока он звонит, и исключённый здесь не оставляет записи. Если определить не удалось, звонок записывается.
+Who a call was with is only known once it ends, from the call log. So one left out here is recorded all the same, and deleted as it ends, before it is saved. If the call log has no entry for it, or another call came during it, the recording stays.	С кем был звонок, известно только после его окончания, из журнала звонков. Поэтому исключённый здесь всё равно записывается и удаляется по окончании, до сохранения. Если в журнале нет записи о нём или во время него был другой звонок, запись остаётся.
+No call is left out. To leave some out - record only your contacts' calls, say, or everyone's but a few people's - RecVoIP needs to read your call log and contacts, to tell who a call was with.	Никакие звонки не исключены. Чтобы исключить часть — например, записывать только звонки контактов или всех, кроме нескольких человек, — RecVoIP нужно читать журнал звонков и контакты, чтобы знать, с кем звонок.
+ For that, RecVoIP needs to read your call log and contacts, to tell who is calling.	 Для этого RecVoIP нужно читать журнал звонков и контакты, чтобы знать, кто звонит.
+{0} Until it can, the answering machine answers nobody.	{0} Пока это невозможно, автоответчик никому не отвечает.
+{0} would not close. Debugging opens it until a restart	{0} не закрылся. Отладка открывает его до перезагрузки
+{0} would not close. It stays open until a restart	{0} не закрылся. Он открыт до перезагрузки
+{0} opens with debugging until RecVoIP is next on Wi-Fi	{0} открывается с отладкой, пока RecVoIP снова не окажется в Wi-Fi
+{0} stays open until RecVoIP is next on Wi-Fi, or a restart	{0} открыт, пока RecVoIP снова не окажется в Wi-Fi или до перезагрузки
+{0} is not RecVoIP's. Debugging opens it until a restart	{0} не от RecVoIP. Отладка открывает его до перезагрузки
+{0} is not RecVoIP's: open to any network until a restart	{0} не от RecVoIP: открыт для любой сети до перезагрузки
+Turn RecVoIP on with no Wi-Fi. Opens a debugging port to any network	Включать RecVoIP без Wi-Fi. Открывает порт отладки для любой сети
+{0} opens again as RecVoIP turns on, with or without Wi-Fi	{0} снова открывается при включении RecVoIP, с Wi-Fi или без
+{0} is open to any network. Each restart needs Wi-Fi once	{0} открыт для любой сети. После каждой перезагрузки нужен Wi-Fi один раз
+{0} would not open. RecVoIP asks again after a restart	{0} не открылся. RecVoIP попробует снова после перезагрузки
+Opens a debugging port the next time RecVoIP starts on Wi-Fi	Открывает порт отладки при следующем запуске RecVoIP в Wi-Fi
+Port {0}	Порт {0}
+The port	Порт
+debugging port {0}	порт отладки {0}
+the debugging port	порт отладки
+Needs Android 14 or later	Нужен Android 14 или новее
+None of the supported apps is installed	Ни одно из поддерживаемых приложений не установлено
+The phone's standard Recordings folder. Any file manager or music app can open these.	Стандартная папка Recordings телефона. Их откроет любой файловый менеджер или музыкальное приложение.
+A folder you chose - but RecVoIP can no longer reach it: {0}. Until you choose it again, new recordings go to the standard Recordings folder, and the ones in it do not show.	Выбранная вами папка — но RecVoIP больше не может до неё добраться: {0}. Пока вы не выберете её снова, новые записи идут в стандартную папку Recordings, а записи в ней не показываются.
+A folder you chose.	Выбранная вами папка.
+Change	Изменить
+Use default	По умолчанию
+When the call began, and which way it went.	Когда начался звонок и в какую сторону.
+The same, then the contact's name or the number - easier to find in a file manager or on a computer.	То же, затем имя контакта или номер — проще найти в файловом менеджере или на компьютере.
+The same, then the number with its country code, even a contact's - for a program that sorts recordings by number. A hidden number leaves the date and time; a messenger call has no number, so its name ends with the app.	То же, затем номер с кодом страны, даже у контакта, — для программы, которая сортирует записи по номеру. Скрытый номер оставляет дату и время; у звонка в мессенджере нет номера, поэтому его имя заканчивается названием приложения.
+The name Honor's own recorder uses. Honor's Phone app then shows a play button on the call in its history - as long as the recordings are in {0}.	Имя, которое использует собственный диктофон Honor. Тогда приложение «Телефон» Honor показывает кнопку воспроизведения у звонка в истории — если записи лежат в {0}.
+ New recordings only: the ones you have keep their names.	 Только новые записи: уже сделанные сохраняют свои имена.
+Needs your call log, to know who each call was with. Until then, recordings are named by date and time.	Нужен журнал звонков, чтобы знать, с кем был каждый звонок. До тех пор записи называются по дате и времени.
+Recordings are not going to {0} yet. Choose it, then tap Use this folder and Allow.	Записи пока не сохраняются в {0}. Выберите её, затем нажмите «Использовать эту папку» и «Разрешить».
+Choose the folder	Выбрать папку
+Your contacts	Ваши контакты
+All	Все
+All but	Кроме
+Only	Только
+None	Никто
+Remove {0}	Убрать {0}
+Add a contact	Добавить контакт
+Everyone else	Все остальные
+Numbers not in your contacts	Номера не из контактов
+And hidden numbers	И скрытые номера
+{0} calls cannot be recorded on this phone: its Android does not let the recorder copy another app's call audio. Android allows it from version 14.	Звонки {0} нельзя записывать на этом телефоне: его Android не позволяет модулю записи копировать звук звонка другого приложения. Android разрешает это с версии 14.
+None of {0} is on this phone.	На этом телефоне нет ни одного из: {0}.
+Record calls in	Записывать звонки в
+Caller names	Имена звонящих
+From each app's call notification	Из уведомления о звонке каждого приложения
+Enabled apps are recorded as Automatic recording says: at once, or after asking. An app can refuse to let its calls be recorded, and Android honours that. Their recordings are in Recordings, marked with the app's icon; Whose calls to record does not apply to them - the switch for each app is the rule.	Звонки включённых приложений записываются так, как задано в «Автоматической записи»: сразу или после вопроса. Приложение может запретить запись своих звонков, и Android это соблюдает. Их записи лежат в «Записях», отмеченные значком приложения; «Чьи звонки записывать» к ним не применяется — правило задаёт переключатель каждого приложения.
+These are not phone calls, so RecVoIP does not look them up in the call log; only the app's own call notification says who it was. Reading it takes notification access, which Android grants to all notifications - RecVoIP keeps just the caller's name, from these apps' call notifications.	Это не телефонные звонки, поэтому RecVoIP не ищет их в журнале звонков; кто звонил, говорит только собственное уведомление приложения о звонке. Для его чтения нужен доступ к уведомлениям, который Android даёт ко всем уведомлениям, — RecVoIP берёт только имя звонящего из уведомлений этих приложений о звонках.
+ADB session open. Only needed to start the recorder.	ADB-сеанс открыт. Нужен только для запуска модуля записи.
+No ADB session. Normal - it is only needed to start the recorder, which then runs without it.	Нет ADB-сеанса. Это нормально — он нужен только для запуска модуля записи, который дальше работает без него.
+Self-test	Самопроверка
+Start recorder	Запустить модуль записи
+This phone and how its last call was recorded, for a report on GitHub. No names or numbers	Этот телефон и как был записан его последний звонок — для отчёта на GitHub. Без имён и номеров
+RecVoIP will hand back the permissions you allowed, turn Wireless debugging off, 	RecVoIP вернёт разрешения, которые вы дали, выключит отладку по Wi-Fi, 
+RecVoIP will turn Wireless debugging off, 	RecVoIP выключит отладку по Wi-Fi, 
+Android 12 does not let an app hand back the permissions you allowed: take them back in Android's settings, App info, Permissions, if you want them gone. 	Android 12 не позволяет приложению вернуть данные разрешения: отзовите их в настройках Android, «О приложении», «Разрешения», если хотите. 
+forget its pairing and stop the recorder. Setup starts again from the first step.\n\n	забудет своё сопряжение и остановит модуль записи. Настройка начнётся заново с первого шага.\n\n
+What setup granted over debugging - changing settings, and notification access - stays until you uninstall RecVoIP, which does not use it until you set it up again.\n\nThe app will close. Open it again to set it up.\n\nYour recordings are NOT deleted.	То, что настройка выдала через отладку, — изменение настроек и доступ к уведомлениям, — остаётся до удаления RecVoIP, который не использует это, пока вы не настроите его снова.\n\nПриложение закроется. Откройте его снова, чтобы настроить.\n\nВаши записи НЕ удаляются.
+Record calls	Записывать звонки
+1 recording	1 запись
+{0} recordings	Записей: {0}
+Recordings	Записи
+Calls	Звонки
+One question	Один вопрос
+Set up RecVoIP	Настройка RecVoIP
+RecVoIP now asks this once of everyone.	Теперь RecVoIP спрашивает это один раз у всех.
+A few short steps, all on this phone.	Несколько коротких шагов, все на этом телефоне.
+Choose a recordings folder	Выберите папку для записей
+RecVoIP saves recordings automatically in this folder. You can change it later in Settings.	RecVoIP автоматически сохраняет записи в эту папку. Её можно изменить позже в Настройках.
+Choose folder	Выбрать папку
+Allow permissions	Дайте разрешения
+Tap Allow below, then Allow to each question Android asks.	Нажмите «Разрешить» ниже, затем «Разрешить» на каждый вопрос Android.
+They let RecVoIP show you when a call is being recorded, and find recordings it made before. It never uses your microphone.	Они позволяют RecVoIP показывать, когда звонок записывается, и находить сделанные раньше записи. Ваш микрофон он никогда не использует.
+USB debugging stays on	Отладка по USB остаётся включённой
+RecVoIP records through Android's debugging tools, so USB debugging stays on for as long as it is installed. If it is turned off, RecVoIP turns it back on. Wireless debugging is on only for the few seconds RecVoIP takes to start its recorder; if you switch it on yourself, RecVoIP leaves it on.	RecVoIP записывает через средства отладки Android, поэтому отладка по USB остаётся включённой, пока он установлен. Если её выключить, RecVoIP включит её снова. Отладка по Wi-Fi включена только на несколько секунд, пока RecVoIP запускает модуль записи; если вы включите её сами, RecVoIP оставит её включённой.
+While USB debugging is on, a computer you have allowed before can connect over a cable; while Wireless debugging is on, a computer paired with this phone can connect on the same Wi-Fi. To switch debugging off for good, uninstall RecVoIP first.	Пока включена отладка по USB, компьютер, которому вы раньше разрешили доступ, может подключиться по кабелю; пока включена отладка по Wi-Fi, сопряжённый с телефоном компьютер может подключиться в той же сети Wi-Fi. Чтобы выключить отладку насовсем, сначала удалите RecVoIP.
+Android shows a notification each time RecVoIP connects to start its recorder, and while a computer's cable is in. Should RecVoIP hide it?	Android показывает уведомление каждый раз, когда RecVoIP подключается для запуска модуля записи, и пока вставлен кабель компьютера. Скрывать его?
+Hidden, nothing on screen reminds you that debugging is on. You can change this later in Settings.	Если скрыть, ничто на экране не напомнит, что отладка включена. Это можно изменить позже в Настройках.
+Keep it	Оставить
+Hide it	Скрыть
+1 day	1 день
+{0} days	{0} дн.
+Android forgets RecVoIP's pairing {0} after it is made. Calls are still recorded, but the next time the recorder has to start again - after the phone restarts, say - you would have to pair again.	Android забывает сопряжение RecVoIP через {0} после создания. Звонки по-прежнему записываются, но в следующий раз, когда записи придётся запуститься заново — например, после перезагрузки телефона, — нужно будет выполнить сопряжение снова.
+RecVoIP can turn Android's pairing timeout off - Disable adb authorization timeout, in Developer options on phones that show it - so no pairing is forgotten, nor a computer you allowed for USB debugging. You can change this later in Settings.	RecVoIP может отключить тайм-аут сопряжения Android — «Отключить тайм-аут авторизации adb» в «Для разработчиков» на телефонах, где он есть, — тогда ни одно сопряжение не забудется, как и компьютер, которому вы разрешили отладку по USB. Это можно изменить позже в Настройках.
+Leave it	Не надо
+Keep it paired	Держать сопряжённым
+Let RecVoIP keep running	Дайте RecVoIP работать
+This phone can stop apps in the background to save power. If it stops RecVoIP, a call can go unrecorded until you open the app again.	Этот телефон может останавливать приложения в фоне ради экономии энергии. Если он остановит RecVoIP, звонок может не записаться, пока вы снова не откроете приложение.
+Tap {0} below.	Нажмите «{0}» ниже.
+Come back to RecVoIP - it moves on by itself.	Вернитесь в RecVoIP — он продолжит сам.
+RecVoIP cannot check this setting, so it only asks once. You can change it later from Settings.	RecVoIP не может проверить эту настройку, поэтому спрашивает только один раз. Её можно изменить позже в Настройках.
+Turn on Developer options	Включите «Для разработчиков»
+This sounds technical. It is not, and nothing about your phone changes.	Звучит технически. Это не так, и ничего в телефоне не изменится.
+Tap About phone below.	Нажмите «О телефоне» ниже.
+Find Build number and tap it seven times. On some phones it sits inside Software information or Version, or the row itself is called OS version.	Найдите «Номер сборки» и нажмите на него семь раз. На некоторых телефонах он находится в «Сведениях о ПО» или «Версии», или сама строка называется «Версия ОС».
+Type your PIN if asked.	Введите PIN-код, если попросят.
+Come back to RecVoIP - it notices on its own.	Вернитесь в RecVoIP — он заметит сам.
+A message saying you are now a developer means it worked.	Сообщение, что вы стали разработчиком, значит, всё получилось.
+About phone	О телефоне
+Some phones do not tell RecVoIP when Developer options are on. If yours are on and this card is still here, carry on.	Некоторые телефоны не сообщают RecVoIP, что «Для разработчиков» включено. Если у вас включено, а эта карточка всё ещё здесь, продолжайте.
+They are on already	Уже включено
+Pair with this phone	Сопряжение с этим телефоном
+Turn on debugging and pair	Включите отладку и выполните сопряжение
+ Android deletes it {0} after it is made, unless Keep RecVoIP paired is on in Settings.	 Android удаляет его через {0} после создания, если в Настройках не включено «Держать RecVoIP сопряжённым».
+Wireless debugging no longer lets RecVoIP in, as happens once its pairing is deleted.{0} Pair again to record calls; your recordings and settings stay as they are.	Отладка по Wi-Fi больше не пускает RecVoIP — так бывает, когда его сопряжение удалено.{0} Выполните сопряжение снова, чтобы записывать звонки; записи и настройки останутся как есть.
+Android shows the pairing code in a small window that closes if you leave Settings, so you type it into the RecVoIP notification instead.	Android показывает код сопряжения в маленьком окне, которое закрывается, если выйти из Настроек, поэтому код вводится в уведомлении RecVoIP.
+Be on Wi-Fi first: Wireless debugging only stays on with Wi-Fi.	Сначала подключитесь к Wi-Fi: отладка по Wi-Fi работает только с Wi-Fi.
+This phone will not let RecVoIP finish setting up until one more switch is on, in Developer options too: {0}. Leave it that way afterwards.	Этот телефон не даст RecVoIP завершить настройку, пока не включён ещё один переключатель, тоже в «Для разработчиков»: {0}. Потом оставьте его так.
+RecVoIP's notifications are turned off, so the code box cannot appear. Turn them on first.	Уведомления RecVoIP выключены, поэтому поле для кода не появится. Сначала включите их.
+Turn on notifications	Включить уведомления
+Tap Open settings below, open Wireless debugging (search Settings for it if needed) and tap Pair device with pairing code. Leave the code window open.	Нажмите «Открыть настройки» ниже, откройте «Отладку по Wi-Fi» (при необходимости найдите её поиском в Настройках) и нажмите «Подключить устройство с помощью кода подключения». Не закрывайте окно с кодом.
+Open Wireless debugging and tap Pair device with pairing code. Leave the code window open.	Откройте «Отладку по Wi-Fi» и нажмите «Подключить устройство с помощью кода подключения». Не закрывайте окно с кодом.
+Swipe down from the top of the screen, tap Enter code on the RecVoIP notification, type the six digits and send.	Проведите вниз от верхнего края экрана, нажмите «Ввести код» в уведомлении RecVoIP, введите шесть цифр и отправьте.
+The notification says what happens next. If a switch went off, turn it back on - it connects by itself, no new code needed. When it says done, come back here.	Уведомление скажет, что дальше. Если какой-то переключатель выключился, включите его снова — подключится само, новый код не нужен. Когда будет сказано «готово», вернитесь сюда.
+ You only do this once; the phone remembers it after restarts.	 Это делается один раз; телефон помнит его после перезагрузок.
+ The phone remembers it after restarts, for {0} - unless Keep RecVoIP paired is on in Settings.	 Телефон помнит его после перезагрузок в течение {0} — если в Настройках не включено «Держать RecVoIP сопряжённым».
+The RecVoIP notification is already waiting for you - if it slides away, swipe down again.{0}	Уведомление RecVoIP уже ждёт вас — если оно уедет, проведите вниз снова.{0}
+Open settings	Открыть настройки
+Show the code field again	Снова показать поле для кода
+Finish connecting	Завершить подключение
+Already paired - RecVoIP only needs to reach this phone once. You will not pair again.	Уже сопряжено — RecVoIP нужно дотянуться до телефона только один раз. Сопрягать снова не придётся.
+Stay on that screen a few seconds so RecVoIP connects, then come back here.	Побудьте на том экране несколько секунд, чтобы RecVoIP подключился, затем вернитесь сюда.
+Wireless debugging answers, but turns RecVoIP away, as it does once a pairing is deleted. Pair again; nothing else is lost.	Отладка по Wi-Fi отвечает, но не пускает RecVoIP, как бывает после удаления сопряжения. Выполните сопряжение снова; больше ничего не потеряется.
+Pair again	Сопрячь снова
+Wireless debugging is on	Отладка по Wi-Fi включена
+Both switches are on	Оба переключателя включены
+, and something answers for Wireless debugging, but RecVoIP could not confirm it is this phone's own.	, и на отладку по Wi-Fi что-то отвечает, но RecVoIP не смог подтвердить, что это сам телефон.
+, but nothing on this phone answers for Wireless debugging.	, но на этом телефоне на отладку по Wi-Fi ничего не отвечает.
+ In Settings, turn Wireless debugging off and on again	 В Настройках выключите и снова включите «Отладку по Wi-Fi»
+, and check that USB debugging is on	, и проверьте, что «Отладка по USB» включена
+ - RecVoIP connects while you are there - then come back.	 — RecVoIP подключится, пока вы там, — затем вернитесь.
+Wireless debugging is on, but RecVoIP could not reach this phone just now. Check that USB debugging is on too, then tap Try again.	Отладка по Wi-Fi включена, но RecVoIP сейчас не смог дотянуться до телефона. Проверьте, что «Отладка по USB» тоже включена, затем нажмите «Попробовать снова».
+Both switches are on, but RecVoIP could not reach this phone just now. Tap Try again.	Оба переключателя включены, но RecVoIP сейчас не смог дотянуться до телефона. Нажмите «Попробовать снова».
+Try again	Попробовать снова
+Almost done	Почти готово
+Paired. RecVoIP is starting the recorder now. This takes a few seconds, and there is nothing left for you to do.	Сопряжено. RecVoIP запускает модуль записи. Это займёт несколько секунд, от вас больше ничего не нужно.
+Paired, but starting the recorder did not work: {0}	Сопряжено, но запустить модуль записи не удалось: {0}
+Tap Open settings below and search for Developer options - usually {0}.	Нажмите «Открыть настройки» ниже и найдите «Для разработчиков» — обычно {0}.
+ Not there? Turn them on first: About phone, then tap Build number seven times.	 Нет там? Сначала включите их: «О телефоне», затем семь раз нажмите «Номер сборки».
+Turn on USB debugging and Wireless debugging - both, in any order. No cable needed.	Включите «Отладку по USB» и «Отладку по Wi-Fi» — обе, в любом порядке. Кабель не нужен.
+Turn on USB debugging too - Wireless debugging is already on. No cable needed.	Включите и «Отладку по USB» — «Отладка по Wi-Fi» уже включена. Кабель не нужен.
+Turn on Wireless debugging, and USB debugging if it is not on yet - in any order. No cable needed.	Включите «Отладку по Wi-Fi» и «Отладку по USB», если она ещё не включена, — в любом порядке. Кабель не нужен.
+Check that USB debugging is on too - Wireless debugging is. No cable needed.	Проверьте, что «Отладка по USB» тоже включена — «Отладка по Wi-Fi» включена. Кабель не нужен.
+Turn on Wireless debugging too - USB debugging is already on.	Включите и «Отладку по Wi-Fi» — «Отладка по USB» уже включена.
+ If a switch already looks on, turn it off and on once.	 Если переключатель уже выглядит включённым, выключите и включите его один раз.
+ Some phones switch USB debugging off each time Developer options opens - if it is off again when you come back to that screen, turn it on again.	 Некоторые телефоны выключают отладку по USB при каждом открытии «Для разработчиков» — если, вернувшись на тот экран, увидите её выключенной, включите снова.
+ If asked to allow this network, tick Always allow.	 Если спросят, разрешить ли эту сеть, отметьте «Всегда разрешать».
+Answer after	Отвечать через
+How long it rings before RecVoIP answers. Your carrier's own voicemail, if you have it, must wait longer.	Сколько звонит телефон, прежде чем RecVoIP ответит. Голосовая почта оператора, если она есть, должна ждать дольше.
+{0} seconds	{0} секунд
+With Do Not Disturb on	При режиме «Не беспокоить»
+For callers Do Not Disturb would silence. Callers it lets through ring as usual.	Для звонящих, которых «Не беспокоить» заглушил бы. Те, кого он пропускает, звонят как обычно.
+After 2 rings (about {0} seconds)	После 2 гудков (около {0} секунд)
+The same delay	Та же задержка
+Longest message	Самое длинное сообщение
+How long a caller can speak after the beep before RecVoIP hangs up and saves the message. No limit waits for the caller to hang up, or to fall silent.	Сколько звонящий может говорить после сигнала, прежде чем RecVoIP положит трубку и сохранит сообщение. «Без ограничения» ждёт, пока звонящий положит трубку или замолчит.
+No limit?	Без ограничения?
+The message runs until the caller hangs up, or until they have been silent for {0} seconds. Until then your phone is in that call: you cannot make a call without ending it, and other calls wait. A caller somewhere noisy may never count as silent, and then it lasts until they hang up.	Сообщение длится, пока звонящий не положит трубку или не помолчит {0} секунд. До тех пор ваш телефон занят этим звонком: вы не можете позвонить, не завершив его, и другие звонки ждут. Звонящий в шумном месте может так и не «замолчать», и тогда сообщение длится, пока он не положит трубку.
+No limit	Без ограничения
+Answer on	Отвечать на
+Both SIMs	Обе SIM
+Answer calls again?	Снова отвечать на звонки?
+You called an emergency number. If they call you back while you cannot pick up, the answering machine would answer them with your greeting, instead of letting your phone ring until you can.	Вы звонили на экстренный номер. Если вам перезвонят, пока вы не можете взять трубку, автоответчик ответил бы им вашим приветствием, вместо того чтобы дать телефону звонить, пока вы не сможете ответить.
+ The pause ends by itself on {0}.	 Пауза закончится сама {0}.
+Answer again	Снова отвечать
+Keep paused	Оставить паузу
+Did the caller hear your greeting?	Звонящий услышал ваше приветствие?
+All of it, from the start, and no sound from around this phone.	Полностью, с начала, и без звуков вокруг телефона.
+Yes	Да
+No	Нет
+Paused after an emergency call, until {0}	На паузе после экстренного звонка, до {0}
+Answers the phone calls you don't take, after {0} seconds	Отвечает на телефонные звонки, которые вы не взяли, через {0} секунд
+Answer again now	Снова отвечать сейчас
+It stands down for a day after you call an emergency number	Отключается на сутки после звонка на экстренный номер
+When it answers	Когда отвечает
+Which callers it answers is set by Whose calls to record, in Settings.	Каким звонящим он отвечает, задаётся в «Чьи звонки записывать», в Настройках.
+ - your carrier's voicemail answers first, at {0}	 — голосовая почта оператора отвечает раньше, через {0}
+After 2 rings	После 2 гудков
+No limit - it hangs up after {0} seconds of silence	Без ограничения — кладёт трубку после {0} секунд тишины
+{0}, then it hangs up	{0}, затем кладёт трубку
+Greeting	Приветствие
+Recording your greeting	Запись приветствия
+Your greeting	Ваше приветствие
+No greeting yet	Приветствия пока нет
+Speak now. Tap Stop when you are done ({0} seconds at most).	Говорите. Нажмите «Стоп», когда закончите (не больше {0} секунд).
+Waiting for the recorder...	Ожидание модуля записи...
+Playing - tap to stop	Играет — нажмите, чтобы остановить
+Tap to play it	Нажмите, чтобы прослушать
+Record what callers hear before the beep	Запишите, что звонящие слышат до сигнала
+Record again	Записать заново
+Stop	Стоп
+Delete	Удалить
+Test on this phone	Проверка на этом телефоне
+Not run yet - tap to run	Ещё не запускалась — нажмите, чтобы запустить
+Passed: this phone can play a greeting into a call. A test call tells for sure.	Пройдена: этот телефон может проигрывать приветствие в звонок. Точно покажет тестовый звонок.
+Test call	Тестовый звонок
+Getting the recorder ready...	Подготовка модуля записи...
+Calling...	Звоню...
+Asking the recorder how it went...	Спрашиваю у модуля записи результат...
+Waiting for someone to call, until {0}	Жду, когда кто-нибудь позвонит, до {0}
+Testing - your greeting is playing to the call	Проверка — ваше приветствие проигрывается в звонок
+Carrier voicemail	Голосовая почта оператора
+Asking your carrier... this takes a few seconds	Спрашиваю оператора... это займёт несколько секунд
+Tap to ask your carrier when its voicemail answers	Нажмите, чтобы спросить оператора, когда отвечает его голосовая почта
+Off: nothing answers before RecVoIP	Выключена: до RecVoIP ничего не отвечает
+Answers unanswered calls after {0} seconds	Отвечает на неотвеченные звонки через {0} секунд
+Your carrier did not say	Оператор не сообщил
+This phone and what the tests found, to paste into a report on GitHub	Этот телефон и результаты проверок — чтобы вставить в отчёт на GitHub
+When it answers, your microphone is muted and your greeting plays to the caller, then a beep. Their message is saved like any recording, marked as a message, and a notification tells you. While they speak you can still take the call: Talk to them in the notification, or unmute on the call screen.	Когда он отвечает, ваш микрофон выключается и звонящему проигрывается ваше приветствие, затем сигнал. Его сообщение сохраняется как обычная запись, с пометкой «сообщение», и приходит уведомление. Пока он говорит, вы всё ещё можете взять звонок: «Поговорить» в уведомлении или включить микрофон на экране звонка.
+It answers phone calls only - not WhatsApp, Telegram, Viber or Google Meet calls - and never while you are on another call, a messenger call or in a meeting, or roaming, or for a day after you call an emergency number. If RecVoIP cannot tell who is calling, it lets the phone ring.	Он отвечает только на телефонные звонки — не на звонки WhatsApp, Telegram, Viber или Google Meet — и никогда во время другого звонка, звонка в мессенджере или встречи, в роуминге, а также сутки после звонка на экстренный номер. Если RecVoIP не может определить, кто звонит, телефон просто звонит.
+RecVoIP records your greeting the way it records calls, through its recorder, so it never needs permission to use the microphone. Experimental: tested on two phones, an Honor on 2G calls and a Galaxy S23 over Wi-Fi Calling. The test call here is how to know it works on yours.	RecVoIP записывает ваше приветствие так же, как звонки, через свой модуль записи, поэтому ему никогда не нужно разрешение на микрофон. Экспериментально: проверено на двух телефонах — Honor на 2G-звонках и Galaxy S23 через Wi-Fi Calling. Тестовый звонок здесь — способ узнать, работает ли он на вашем.
+Best: someone calls you. The next call in three minutes is answered with a short tone, your greeting and a beep, whoever is calling - then you are asked whether they heard the greeting. Ask them to say a few words after the beep at the end, not the tone before your greeting: that checks a message would be recorded.	Лучше всего: вам кто-то звонит. Следующий звонок в течение трёх минут будет отвечен коротким тоном, вашим приветствием и сигналом, кто бы ни звонил, — затем вас спросят, услышал ли он приветствие. Попросите сказать несколько слов после сигнала в конце, а не после тона перед приветствием: так проверяется, что сообщение запишется.
+Someone calling you is a test again from {0}, a day after your emergency call: until then, the caller may be them calling back.	Звонок вам снова станет тестом с {0}, через сутки после экстренного звонка: до тех пор звонящим может быть перезванивающая служба.
+Or RecVoIP calls a number that answers by itself, such as your carrier's information line, and measures what it can.	Или RecVoIP звонит на номер, который отвечает сам, например на справочную линию оператора, и измеряет, что может.
+Number to call	Номер для звонка
+A code ending in # is not a call	Код, заканчивающийся на #, — не звонок
+Never an emergency number	Никогда не экстренный номер
+Someone calls me	Мне кто-то позвонит
+Call the number	Позвонить на номер
+Your carrier's own voicemail takes calls nobody answers, after its own timer. RecVoIP has to answer first. RecVoIP can ask your carrier for the timer	Голосовая почта оператора принимает звонки, на которые никто не ответил, по своему таймеру. RecVoIP должен ответить раньше. RecVoIP может спросить у оператора этот таймер
+, and make it wait the longest it allows, 30 seconds - your carrier's voicemail then still takes calls RecVoIP does not. It is your carrier's setting, so it stays if RecVoIP goes.	, и выставить самое долгое ожидание, которое он позволяет, — 30 секунд; тогда голосовая почта оператора по-прежнему принимает звонки, на которые RecVoIP не ответил. Это настройка оператора, поэтому она остаётся, даже если удалить RecVoIP.
+Wait 30 seconds	Ждать 30 секунд
+Ask the carrier	Спросить оператора
+Close	Закрыть
+1 minute	1 минута
+{0} minutes	{0} мин.
+Your VoLTE test was cleared by an update: test it again	Ваш тест VoLTE сброшен обновлением: проверьте снова
+Your tests were cleared by an update: test again	Ваши тесты сброшены обновлением: проверьте снова
+Not tested on this phone yet	На этом телефоне ещё не проверялся
+Paused after an emergency call	На паузе после экстренного звонка
+After {0} seconds	Через {0} секунд
+ - test again after the update	 — проверьте снова после обновления
+ - not tested on this phone yet	 — на этом телефоне ещё не проверялся
+Not available on this phone	Недоступно на этом телефоне
+Off - needs exact call tracking	Выкл. — нужно точное отслеживание звонков
+could not play that recording	не удалось воспроизвести эту запись
+a recording does not play during a call	запись не воспроизводится во время звонка
+a recording does not play while your greeting is recorded	запись не воспроизводится, пока записывается приветствие
+Delete this recording?	Удалить эту запись?
+Delete {0} recordings?	Удалить записи ({0})?
+It goes to Recently deleted, in Settings, where it can be restored for {0} days.	Она попадёт в «Недавно удалённые», в Настройках, где её можно восстановить в течение {0} дн.
+All {0} of them go to Recently deleted, in Settings, where they can be restored for {1} days.	Все {0} попадут в «Недавно удалённые», в Настройках, где их можно восстановить в течение {1} дн.
+RecVoIP can label each recording with the contact's name and photo, or the number if they are not in your contacts. That means permission to read your call log, which holds the name, and your contacts, which hold the photo. The call log also lets RecVoIP tell you if a call ever goes by unrecorded.\n\nNothing else changes, and you can say no to either.	RecVoIP может подписывать каждую запись именем и фото контакта или номером, если его нет в контактах. Для этого нужно разрешение читать журнал звонков, где хранится имя, и контакты, где хранится фото. Журнал звонков также позволяет RecVoIP сообщить, если звонок прошёл без записи.\n\nБольше ничего не меняется, и можно отказать в любом из них.
+Cancel selection	Отменить выбор
+Select recordings	Выбрать записи
+{0} selected	Выбрано: {0}
+Select all	Выбрать все
+Stop keeping selected	Не сохранять выбранные
+Keep selected	Сохранять выбранные
+Delete selected	Удалить выбранные
+No recordings yet	Записей пока нет
+If RecVoIP was installed on this phone before, the calls it recorded then are still here. 	Если RecVoIP уже был установлен на этом телефоне, записанные тогда звонки всё ещё здесь. 
+No kept recordings match.	Нет подходящих сохраняемых записей.
+No starred recordings match.	Нет подходящих отмеченных записей.
+No recordings match your search or filter.	Нет записей, подходящих под поиск или фильтр.
+Tap a photo, or press and hold a call, to select recordings	Нажмите на фото или удерживайте звонок, чтобы выбрать записи
+Notifications are off	Уведомления выключены
+Ask first asks whether to record each call in a notification, so while RecVoIP's notifications are off, no call is recorded. Nor can it tell you when something stops it recording.	«Спрашивать» спрашивает, записывать ли каждый звонок, в уведомлении, поэтому пока уведомления RecVoIP выключены, ни один звонок не записывается. И он не сможет сообщить, если что-то мешает записи.
+RecVoIP still asks with its button over calls, but cannot tell you anything: not that a call was recorded, and not when something stops it recording.	RecVoIP по-прежнему спрашивает кнопкой поверх звонков, но не может ничего сообщить: ни о записи звонка, ни о том, что что-то мешает записывать.
+RecVoIP still records your calls, but cannot tell you anything: not that a call was recorded, and not when something stops it recording.	RecVoIP по-прежнему записывает звонки, но не может ничего сообщить: ни о записи звонка, ни о том, что что-то мешает записывать.
+Ask first cannot ask	«Спрашивать» не может спросить
+Its question, "Record this call?", comes as a notification, and that notification is off in Android's settings - so no call is being recorded.	Его вопрос «Записать этот звонок?» приходит уведомлением, а это уведомление выключено в настройках Android, — поэтому ни один звонок не записывается.
+Ask first's question will not pop up	Вопрос «Спрашивать» не будет всплывать
+"Record this call?" is set not to pop up in Android's settings, so during a call it waits in the notification shade, easy to miss - and a call it is not answered for is not recorded.	«Записать этот звонок?» в настройках Android не всплывает, поэтому во время звонка он ждёт в шторке уведомлений, где его легко пропустить, — а звонок без ответа на вопрос не записывается.
+Ask first's question will not stay up	Вопрос «Спрашивать» не задержится на экране
+RecVoIP's full-screen notifications are off in Android's settings, so during a call "Record this call?" stays on screen for a minute rather than until you answer it, then waits in the notification shade, easy to miss.	Полноэкранные уведомления RecVoIP выключены в настройках Android, поэтому во время звонка «Записать этот звонок?» держится на экране минуту, а не до ответа, затем ждёт в шторке, где его легко пропустить.
+Problem alerts are off	Оповещения о проблемах выключены
+If a call goes unrecorded, or something stops RecVoIP recording, it cannot tell you: its "Recording problems" notifications are off in Android's settings.	Если звонок не записался или что-то мешает RecVoIP записывать, он не сможет сообщить: его уведомления «Проблемы записи» выключены в настройках Android.
+ Honor's Phone app plays only recordings in Sounds/CallRecord.	 Приложение «Телефон» Honor воспроизводит только записи в Sounds/CallRecord.
+Your recordings folder cannot be reached	Папка записей недоступна
+RecVoIP can no longer reach {0} - {1}. New recordings go to the standard Recordings folder until you choose it again, and the ones in it do not show here.{2}	RecVoIP больше не может добраться до {0} — {1}. Новые записи идут в стандартную папку Recordings, пока вы не выберете её снова, а записи в ней здесь не показываются.{2}
+Use the standard folder	Использовать стандартную папку
+Back	Назад
+Turn off away from Wi-Fi?	Выключить вдали от Wi-Fi?
+RecVoIP can only turn back on over Wi-Fi. Until you join one, calls aren't recorded and the answering machine is off.	RecVoIP может снова включиться только через Wi-Fi. Пока вы не подключитесь к сети, звонки не записываются и автоответчик выключен.
+Turn off	Выключить
+Nothing here. Deleted recordings wait here for {0} days, and can be restored until then.	Здесь пусто. Удалённые записи ждут здесь {0} дн., и до тех пор их можно восстановить.
+Each recording here is removed for good {0} days after it was deleted. Until then, Restore puts it back in the list.	Каждая запись здесь удаляется навсегда через {0} дн. после удаления. До тех пор «Восстановить» вернёт её в список.
+Restore all	Восстановить все
+Delete all for good	Удалить все навсегда
+Restore	Восстановить
+Delete it for good?	Удалить навсегда?
+Delete all {0} for good?	Удалить все {0} навсегда?
+The recording in Recently deleted is deleted now, and cannot be restored.	Запись в «Недавно удалённых» удаляется сейчас, и её нельзя будет восстановить.
+All {0} recordings in Recently deleted are deleted now, and cannot be restored.	Все {0} записей в «Недавно удалённых» удаляются сейчас, и их нельзя будет восстановить.
+Delete for good	Удалить навсегда
+goes today	удалится сегодня
+goes tomorrow	удалится завтра
+goes in {0} days	удалится через {0} дн.
+it needs Wi-Fi for a few seconds, or Start without Wi-Fi's port	нужен Wi-Fi на несколько секунд или порт «Запуска без Wi-Fi»
+Android has not allowed Wireless debugging on this Wi-Fi	Android не разрешил отладку по Wi-Fi в этой сети
+RecVoIP cannot connect to Wireless debugging - the pairing may be gone	RecVoIP не может подключиться к отладке по Wi-Fi — возможно, сопряжение пропало
+it would not start on this network	в этой сети не запускается
+RecVoIP is off, or setup has not finished	RecVoIP выключен или настройка не завершена
+could not start the recorder: {0}	не удалось запустить модуль записи: {0}
+could not reset: {0}	не удалось сбросить: {0}
+could not switch Wireless debugging - open it in Developer options and allow this network	не удалось переключить отладку по Wi-Fi — откройте её в «Для разработчиков» и разрешите эту сеть
+allow this Wi-Fi failed: {0}: {1}	разрешить этот Wi-Fi не удалось: {0}: {1}
+check your notifications - you can type the code there	проверьте уведомления — код можно ввести там
+recorder started	модуль записи запущен
+could not finish setup: {0}	не удалось завершить настройку: {0}
+something went wrong	что-то пошло не так
+recorder running on 127.0.0.1:{0}	модуль записи работает на 127.0.0.1:{0}
+Position in the recording	Позиция в записи
+{0} of {1}	{0} из {1}
+Unknown caller	Неизвестный абонент
+6 mo	6 мес
+1 yr	1 год
+6 months	6 месяцев
+1 year	1 год
+AUTO	АВТО
+ASK	СПР
+ANS	АОТ
+MSG	СООБ
+DEL {0}	УД {0}
+DEL	УД
+Allow this Wi-Fi	Разрешить этот Wi-Fi
+Start the recorder again	Запустить модуль записи снова
+Open App info	Открыть «О приложении»
+messenger calls	звонки в мессенджерах
+Off, with debugging off. Calls are not recorded; turning on needs Wi-Fi.	Выключен, отладка выключена. Звонки не записываются; для включения нужен Wi-Fi.
+Off, with debugging off. Calls are not recorded.	Выключен, отладка выключена. Звонки не записываются.
+Off. Calls are not recorded.	Выключен. Звонки не записываются.
+Starting.	Запуск.
+Checking.	Проверка.
+Ready to record. Records messenger calls.	Готов к записи. Записывает звонки в мессенджерах.
+Ready to record. Asks before each messenger call.	Готов к записи. Спрашивает перед каждым звонком в мессенджере.
+Ready to record. Records automatically.	Готов к записи. Записывает автоматически.
+Ready to record. Asks before each call.	Готов к записи. Спрашивает перед каждым звонком.
+Cannot record. Android has not allowed this Wi-Fi.	Не может записывать. Android не разрешил этот Wi-Fi.
+Cannot record. Wireless debugging turns RecVoIP away; pair again.	Не может записывать. Отладка по Wi-Fi не пускает RecVoIP; выполните сопряжение снова.
+Cannot record. The recorder did not start; start it again.	Не может записывать. Модуль записи не запустился; запустите его снова.
+Cannot record. Ask first asks in a notification, and it is off.	Не может записывать. «Спрашивать» спрашивает в уведомлении, а оно выключено.
+Cannot record. With the battery use Restricted, Ask first cannot ask.	Не может записывать. При ограниченной батарее «Спрашивать» не может спросить.
+Cannot record. Join any Wi-Fi; it resumes on its own.	Не может записывать. Подключитесь к любому Wi-Fi; продолжит сам.
+answering machine	автоответчик
+auto-delete after {0}	автоудаление через {0}
+ON	ВКЛ
+Done	Готово
+moved {0} to Recently deleted	перемещено в «Недавно удалённые»: {0}
+could not move {0}	не удалось переместить {0}
+Record this call	Записать этот звонок
+Starting	Запуск
+Dismiss tip	Скрыть совет
+the user	пользователь
+the caller	звонящий
+the folder you chose	выбранная вами папка
+RecVoIP's own storage	собственное хранилище RecVoIP
+moved, deleted, its drive taken out, or its access taken back	перемещена, удалена, её накопитель извлечён или доступ к ней отозван
+RecVoIP can no longer reach {0} - {1} - so this call was saved in {2} Choose the folder again in RecVoIP.	RecVoIP больше не может добраться до {0} — {1} — поэтому этот звонок сохранён в {2} Выберите папку снова в RecVoIP.
+Recording saved elsewhere	Запись сохранена в другом месте
+Choose again	Выбрать снова
+saving it again	сохраняется снова
+given up	отказано
+The recorder could not be reached.	Не удалось связаться с модулем записи.
+There was nowhere to save it.	Некуда было сохранить.
+Something went wrong while saving it.	При сохранении что-то пошло не так.
+The recording could not be written. Is the storage full?	Не удалось записать запись. Память заполнена?
+The recording could not be written.	Не удалось записать запись.
+a recording	запись
+your last call	вашего последнего звонка
+The recording of {0} stopped about {1} s before the call ended, so its last part was not recorded: the recorder was ended, or the call's sound could not be taken.	Запись {0} остановилась примерно за {1} с до конца звонка, поэтому последняя часть не записана: модуль записи был завершён или звук звонка не удалось получить.
+Recording stopped early	Запись остановилась раньше
+Today {0}	Сегодня {0}
+Incoming call	Входящий звонок
+Outgoing call	Исходящий звонок
+ in {0} parts	 в {0} частях
+A call recording needs a look	Запись звонка требует внимания
+New message	Новое сообщение
+Call recorded	Звонок записан
+{0} message, cut short: the recording stopped about {1} s before the caller hung up	Сообщение {0}, обрезано: запись остановилась примерно за {1} с до того, как звонящий положил трубку
+{0} message	Сообщение {0}
+Message from {0}	Сообщение от {0}
+ No sound came through in what was recorded.	 В записанном нет звука.
+Call recorded, but silent	Звонок записан, но без звука
+Recorded, {0}	Записано, {0}
+Delete the recording of this call? It goes to Recently deleted, where it can be restored for {0} days.	Удалить запись этого звонка? Она попадёт в «Недавно удалённые», где её можно восстановить в течение {0} дн.
+Delete both parts of this call's recording? They go to Recently deleted, where they can be restored for {0} days.	Удалить обе части записи этого звонка? Они попадут в «Недавно удалённые», где их можно восстановить в течение {0} дн.
+Delete all {0} parts of this call's recording? They go to Recently deleted, where they can be restored for {1} days.	Удалить все {0} части записи этого звонка? Они попадут в «Недавно удалённые», где их можно восстановить в течение {1} дн.
+Open RecVoIP to delete this recording.	Откройте RecVoIP, чтобы удалить эту запись.
+Could not delete the recording.	Не удалось удалить запись.
+The answering machine answered a call, but could not play your greeting, so it hung up. Run the test call in Settings, Answering machine.	Автоответчик ответил на звонок, но не смог проиграть ваше приветствие, поэтому положил трубку. Запустите тестовый звонок в Настройках, «Автоответчик».
+No call audio came through. Some phones do not allow calls to be recorded.	Звук звонка не поступал. Некоторые телефоны не позволяют записывать звонки.
+Part of a call not saved	Часть звонка не сохранена
+Call not recorded	Звонок не записан
+After a call	После звонка
+The recording of the call that just ended, with Play, Share and Delete	Запись только что закончившегося звонка, с кнопками «Воспроизвести», «Поделиться» и «Удалить»
+Missed calls	Пропущенные звонки
+A call the answering machine took, where the caller hung up during the greeting	Звонок, принятый автоответчиком, где звонящий положил трубку во время приветствия
+Recording problems	Проблемы записи
+When a call goes unrecorded, or something stops RecVoIP recording	Когда звонок не записан или что-то мешает RecVoIP записывать
+A message the answering machine took, with Play, Share and Delete	Сообщение, принятое автоответчиком, с кнопками «Воспроизвести», «Поделиться» и «Удалить»
+Messages from before RecVoIP 1.16, until they are dismissed	Сообщения до RecVoIP 1.16, пока их не закроют
+Earlier messages	Прежние сообщения
+imo may play a call as media with Bluetooth headphones: not recorded	imo может проигрывать звонок как медиа при Bluetooth-наушниках: не записывается
+imo Lite may play a call as media: not recorded	imo Lite может проигрывать звонок как медиа: не записывается
+May not be recorded with Original sound for musicians on	Может не записываться при включённом «Оригинальном звуке для музыкантов»
+After a WeChat stream or screen share: only your side, until a restart	После трансляции или показа экрана в WeChat: только ваша сторона, до перезагрузки
+Other app	Другое приложение
+Unknown number	Неизвестный номер
+Hung up during the greeting. No message.	Положили трубку во время приветствия. Сообщения нет.
+Missed call from {0}	Пропущенный звонок от {0}
+Missed call	Пропущенный звонок
+Call back	Перезвонить
+, Call back	, Перезвонить
+, notifications off: not shown	, уведомления выключены: не показано
+A call was not recorded	Звонок не был записан
+{0} calls were not recorded	Не записано звонков: {0}
+\n…and {0} more	\n…и ещё {0}
+\n\nRun the self-test to see why.	\n\nЗапустите самопроверку, чтобы узнать причину.
+{0} call in progress.	Идёт звонок {0}.
+Incoming call in progress.	Идёт входящий звонок.
+Outgoing call in progress.	Идёт исходящий звонок.
+Asked at the start of a call when automatic recording is off	Спрашивается в начале звонка, когда автоматическая запись выключена
+Call recording	Запись звонков
+Wireless debugging's port not taken	Порт отладки по Wi-Fi не занят
+RecVoIP was stopped in the background	RecVoIP был остановлен в фоне
+This phone stopped RecVoIP in the background, so a call could go unrecorded.	Этот телефон остановил RecVoIP в фоне, поэтому звонок мог не записаться.
+RecVoIP was held back in the background	RecVoIP был задержан в фоне
+This phone kept RecVoIP from restarting the recorder for about {0} min, so a call could go unrecorded.	Этот телефон не давал RecVoIP перезапустить модуль записи около {0} мин, поэтому звонок мог не записаться.
+Calls are not being recorded until the phone is on Wi-Fi for a few seconds. Any network will do - it does not need internet. RecVoIP restarts on its own.	Звонки не записываются, пока телефон не побудет в Wi-Fi несколько секунд. Подойдёт любая сеть — интернет не нужен. RecVoIP перезапустится сам.
+Android has not allowed Wireless debugging on this Wi-Fi, and RecVoIP needs it for a few seconds to restart the recorder. Tap Allow this Wi-Fi, tick Always allow on this network, and tap Allow.	Android не разрешил отладку по Wi-Fi в этой сети, а RecVoIP она нужна на несколько секунд, чтобы перезапустить модуль записи. Нажмите «Разрешить этот Wi-Fi», отметьте «Всегда разрешать в этой сети» и нажмите «Разрешить».
+RecVoIP cannot connect to Wireless debugging. The phone may have forgotten its pairing. Pairing again takes a minute.	RecVoIP не может подключиться к отладке по Wi-Fi. Возможно, телефон забыл сопряжение. Новое сопряжение займёт минуту.
+RecVoIP could not restart the recorder on this network. Open RecVoIP, or try another Wi-Fi network.	RecVoIP не смог перезапустить модуль записи в этой сети. Откройте RecVoIP или попробуйте другую сеть Wi-Fi.
+RecVoIP is not recording calls	RecVoIP не записывает звонки
+Restart the phone, then open RecVoIP on Wi-Fi.	Перезагрузите телефон, затем откройте RecVoIP в Wi-Fi.
+Show who called is on, but RecVoIP no longer has notification access, so messenger callers will not be named. Turn Show who called off and on again.	«Показывать, кто звонил» включено, но у RecVoIP больше нет доступа к уведомлениям, поэтому звонящие в мессенджерах будут без имён. Выключите и снова включите «Показывать, кто звонил».
+In Developer options, turn on {0}. {1}	В «Для разработчиков» включите {0}. {1}
+switched off	выключен
+no greeting recorded	приветствие не записано
+recording is switched off	запись выключена
+exact call tracking is off	точное отслеживание звонков выключено
+another call is up	идёт другой звонок
+a messenger or meeting call is up	идёт звонок в мессенджере или встреча
+an emergency service may be calling back	может перезванивать экстренная служба
+paused after an emergency call	на паузе после экстренного звонка
+not a SIM it answers on	не та SIM, на которой он отвечает
+the caller could not be identified	звонящего не удалось определить
+whose calls to record leaves this caller out	«Чьи звонки записывать» исключает этого звонящего
+Recording stopped in the {0} test	Запись остановилась в тесте {0}
+Silent after the beep in the {0} test	Тишина после сигнала в тесте {0}
+{0} Phone calls in mono is not used for these calls.	{0} «Телефонные звонки в моно» для этих звонков не используется.
+{0}, and this phone would not record it in mono.	{0}, и этот телефон не записал бы его в моно.
+{0} Switch {1} Phone calls in mono, then test again.	{0} Переключите {1} «Телефонные звонки в моно», затем проверьте снова.
+{0} If the caller spoke, switch {1} Phone calls in mono.	{0} Если звонящий говорил, переключите {1} «Телефонные звонки в моно».
+caller's side after the beep recorded	сторона звонящего после сигнала записана
+nothing from the caller after the beep	от звонящего после сигнала ничего
+recording stopped	запись остановилась
+This phone does not let the recorder mute your microphone, so a caller would hear the room.	Этот телефон не позволяет модулю записи выключить ваш микрофон, поэтому звонящий слышал бы комнату.
+The recorder cannot tell when another app is in a call here, so it would never answer.	Модуль записи не может определить, когда другое приложение в звонке, поэтому никогда бы не ответил.
+The recorder lacks a permission it needs here.	Модулю записи не хватает нужного здесь разрешения.
+This phone has no way to play a greeting into a call: its audio has no in-call music output.	Этот телефон не может проигрывать приветствие в звонок: в его звуке нет вывода музыки в звонок.
+an unknown call type	неизвестный тип звонка
+asking {0}	спрашиваю {0}
+Works on {0}	Работает на {0}
+Very likely works on {0}	Скорее всего работает на {0}
+Does not work on {0}	Не работает на {0}
+Test on {0} did not finish	Тест на {0} не завершился
+Tests on {0} did not finish	Тесты на {0} не завершились
+Test call on {0}: {1}	Тестовый звонок на {0}: {1}
+ (through the mixer)	 (через микшер)
+Checking RecVoIP	Проверка RecVoIP
+Making sure it keeps running	Проверяю, что он продолжает работать
+Checking the recorder	Проверка модуля записи
+Testing the answering machine	Проверка автоответчика
+Your greeting is playing to the caller	Звонящему проигрывается ваше приветствие
+Taking a message	Принимаю сообщение
+Your greeting is playing; your microphone is muted	Играет ваше приветствие; ваш микрофон выключен
+Recording stopped	Запись остановилась
+Trying again - this part of the call is not recorded	Пробую снова — эта часть звонка не записывается
+The rest of this call is not recorded	Остаток этого звонка не записан
+Recording call	Звонок записывается
+Saving this call	Звонок сохраняется
+Not recording this call	Этот звонок не записывается
+Tap Record to record it from now on	Нажмите «Записать», чтобы записывать с этого момента
+Tap to see why	Нажмите, чтобы узнать причину
+Call in progress	Идёт звонок
+RecVoIP is handling this call	RecVoIP обрабатывает этот звонок
+Talk to them	Поговорить
+Hang up	Положить трубку
+Allow access to audio files to show them.	Разрешите доступ к аудиофайлам, чтобы показать их.
+Allow access to photos and media to show them: Android 12 has no choice for audio alone.	Разрешите доступ к фото и медиа, чтобы показать их: в Android 12 нет отдельного выбора для аудио.
+Wireless debugging is off	Отладка по Wi-Fi выключена
+Disable system optimization, at the end of the Apps section (on older phones: Disable permission monitoring; where it says just Permission monitoring, turn that off instead). Not there? Set the phone's language to English, turn it on, then set the language back	«Отключить оптимизацию системы», в конце раздела «Приложения» (на старых телефонах: «Отключить мониторинг разрешений»; где написано просто «Мониторинг разрешений», выключите его). Нет там? Переключите язык телефона на английский, включите, затем верните язык
+Android would not let RecVoIP change debugging settings.	Android не дал RecVoIP менять настройки отладки.
+Android did not give RecVoIP the permission to change debugging settings, and did not say why.	Android не дал RecVoIP разрешение менять настройки отладки и не сообщил почему.
+This phone needs one more switch on first. In Developer options, turn on {0} Then tap Try again, and leave it that way afterwards.	Этому телефону сначала нужен ещё один переключатель. В «Для разработчиков» включите {0} Затем нажмите «Попробовать снова» и потом оставьте так.
+The switch for it in Developer options is already set, so restart the phone, then open RecVoIP on Wi-Fi and tap Try again.	Переключатель для этого в «Для разработчиков» уже включён, поэтому перезагрузите телефон, затем откройте RecVoIP в Wi-Fi и нажмите «Попробовать снова».
+Turn on "USB debugging (Security settings)" in Developer options, then tap Try again.	Включите «Отладка по USB (настройки безопасности)» в «Для разработчиков», затем нажмите «Попробовать снова».
+Some phones keep a switch for it in Developer options: Disable system optimization or Disable permission monitoring on OPPO, OnePlus and realme, "USB debugging (Security settings)" on Xiaomi. Turn on the one this phone has, then tap Try again.	На некоторых телефонах для этого есть переключатель в «Для разработчиков»: «Отключить оптимизацию системы» или «Отключить мониторинг разрешений» на OPPO, OnePlus и realme, «Отладка по USB (настройки безопасности)» на Xiaomi. Включите тот, что есть на этом телефоне, затем нажмите «Попробовать снова».
+Battery use is Restricted	Батарея ограничена
+Android does not let a Restricted app run in the background: a recorder that stops may stay stopped until you open RecVoIP, missing calls meanwhile, and {0} Allow its background use on App info's battery page.	Android не даёт ограниченному приложению работать в фоне: остановившийся модуль записи может не запуститься, пока вы не откроете RecVoIP, и звонки тем временем пропадут, а {0} Разрешите работу в фоне на странице батареи в «О приложении».
+Locking your phone stops the recorder	Блокировка телефона останавливает модуль записи
+Set to No data transfer	Поставить «Без передачи данных»
+File transfer	Передача файлов
+Webcam	Веб-камера
+No data transfer	Без передачи данных
+Default USB configuration is {0}: calls while the phone is locked can go unrecorded.	Конфигурация USB по умолчанию — {0}: звонки при заблокированном телефоне могут не записаться.
+Setting Default USB configuration to No data transfer	Ставлю конфигурацию USB по умолчанию «Без передачи данных»
+Default USB configuration is No data transfer already	Конфигурация USB по умолчанию уже «Без передачи данных»
+Not during a call, or while a recording is saved: try again in a moment	Не во время звонка и не пока сохраняется запись: попробуйте через минуту
+RecVoIP could not change it: set it in Developer options, Default USB configuration	RecVoIP не смог это изменить: установите в «Для разработчиков», «Конфигурация USB по умолчанию»
+RecVoIP's recorder did not answer: try again in a moment	Модуль записи RecVoIP не ответил: попробуйте через минуту
+App launch	Запуск приложений
+Startup manager	Диспетчер автозапуска
+Background start-up	Запуск в фоне
+Start-up settings	Настройки запуска
+Find RecVoIP and switch it on, so it is protected.	Найдите RecVoIP и включите его, чтобы он был защищён.
+Find RecVoIP, switch it to Manage manually, and leave its switches on.	Найдите RecVoIP, переключите на «Управлять вручную» и оставьте его переключатели включёнными.
+Find RecVoIP and turn its switch on.	Найдите RecVoIP и включите его переключатель.
+Open Background usage limits, then Never sleeping apps, and add RecVoIP.	Откройте «Ограничения фонового использования», затем «Приложения без спящего режима», и добавьте RecVoIP.
+Find RecVoIP and allow it to start and run in the background.	Найдите RecVoIP и разрешите ему запускаться и работать в фоне.
+Additional settings	Дополнительные настройки
+System & updates	Система и обновления
+RecVoIP — pairing	RecVoIP — сопряжение
+Open the pairing dialog, then type the code here.	Откройте окно сопряжения, затем введите код здесь.
+In Settings, open Wireless debugging and tap "Pair device with pairing code". Then swipe this shade down over it and type the six digits here — you never have to leave the dialog.	В Настройках откройте «Отладку по Wi-Fi» и нажмите «Подключить устройство с помощью кода подключения». Затем потяните эту шторку вниз поверх окна и введите шесть цифр здесь — выходить из окна не нужно.
+6-digit code	6-значный код
+Enter code	Ввести код
+RecVoIP lost its connection to this phone ({0}). Check that Wireless debugging is still on, then tap Try again.	RecVoIP потерял соединение с этим телефоном ({0}). Проверьте, что отладка по Wi-Fi всё ещё включена, затем нажмите «Попробовать снова».
+your call of {0}	вашего звонка {0}
+{0} s	{0} с
+{0}, {1} recorded in {2} parts.	{0}: записано {1}, в {2} частях.
+{0}, {1} recorded.	{0}: записано {1}.
+{0}, {1}.	{0}, {1}.
+It stopped about {0} s before the call ended: the recorder was ended, or the call's sound could not be taken.	Запись остановилась примерно за {0} с до конца звонка: модуль записи был завершён или звук звонка не удалось получить.
+No sound came through in what was recorded.	В записанном нет звука.
+No sound came through.	Звук не поступал.
+This happens on calls over Wi-Fi calling, and on some phones always; there, Phone calls in mono (Settings, Troubleshooting) may bring it back.	Так бывает при звонках через Wi-Fi Calling, а на некоторых телефонах всегда; там может помочь «Телефонные звонки в моно» (Настройки, Устранение неполадок).
+This happens on calls over Wi-Fi calling, and on some phones always.	Так бывает при звонках через Wi-Fi Calling, а на некоторых телефонах всегда.
+Run the self-test to check this phone.	Запустите самопроверку, чтобы проверить этот телефон.
+Recorded in {0} parts, {1}; about {2} s between them not recorded	Записано в {0} частях, {1}; около {2} с между ними не записано
+Recorded{0}, {1}	Записано{0}, {1}
+, {0} parts	, частей: {0}
+, stopped early	, остановлена раньше
+{0} is on.	{0}: включено.
+{0} are on.	{0}: включены.
+{0} and {1}	{0} и {1}
+Developer options' Default USB configuration is {0}. With your screen lock, Android switches USB at every lock and unlock, and each switch stops RecVoIP's recorder, which may stay stopped until you open RecVoIP. Calls while the phone is locked can go unrecorded, and locking it during a call cuts the recording. With No data transfer, a computer only charges the phone until you choose File transfer in the USB notification.{1}	В «Для разработчиков» конфигурация USB по умолчанию — {0}. При вашей блокировке экрана Android переключает USB при каждой блокировке и разблокировке, и каждое переключение останавливает модуль записи RecVoIP, который может не запуститься, пока вы не откроете RecVoIP. Звонки при заблокированном телефоне могут не записаться, а блокировка во время звонка обрывает запись. При «Без передачи данных» компьютер только заряжает телефон, пока вы не выберете «Передачу файлов» в уведомлении USB.{1}
+Incoming call, {0}.	Входящий звонок, {0}.
+Outgoing call, {0}.	Исходящий звонок, {0}.
+Incoming call, {0} recorded.	Входящий звонок: записано {0}.
+Outgoing call, {0} recorded.	Исходящий звонок: записано {0}.
+Incoming call, {0} recorded in {1} parts.	Входящий звонок: записано {0}, в {1} частях.
+Outgoing call, {0} recorded in {1} parts.	Исходящий звонок: записано {0}, в {1} частях.
+Is the storage full?	Память заполнена?
+A USB cable went in or came out	Кабель USB подключили или отключили
+built before the lock	собрано до блокировки
+{0}, the folder you chose	{0}, выбранная вами папка
+some calls are saved only when you open it.	некоторые звонки сохраняются, только когда вы его открываете.
+no call can be asked about, so none is recorded.	ни о каком звонке нельзя спросить, поэтому ни один не записывается.
+Recording stopped in the {0} test.	Запись остановилась в тесте {0}.
+Silent after the beep in the {0} test.	Тишина после сигнала в тесте {0}.
+{0} Switch on Phone calls in mono, then test again.	{0} Включите «Телефонные звонки в моно», затем проверьте снова.
+{0} Switch off Phone calls in mono, then test again.	{0} Выключите «Телефонные звонки в моно», затем проверьте снова.
+{0} If the caller spoke, switch on Phone calls in mono.	{0} Если звонящий говорил, включите «Телефонные звонки в моно».
+{0} If the caller spoke, switch off Phone calls in mono.	{0} Если звонящий говорил, выключите «Телефонные звонки в моно».
+Switch on Phone calls in mono, then test again.	Включите «Телефонные звонки в моно», затем проверьте снова.
+Switch off Phone calls in mono, then test again.	Выключите «Телефонные звонки в моно», затем проверьте снова.
+If the caller spoke, switch on Phone calls in mono.	Если звонящий говорил, включите «Телефонные звонки в моно».
+If the caller spoke, switch off Phone calls in mono.	Если звонящий говорил, выключите «Телефонные звонки в моно».
+Phone calls in mono is not used for these calls.	«Телефонные звонки в моно» для этих звонков не используется.
+{0} - not tested on this phone yet	{0} — на этом телефоне ещё не проверялся
+{0} - test again after the update	{0} — проверьте снова после обновления
+{0} kbps, about {1} MB an hour.	{0} кбит/с, около {1} МБ в час.
+The two sides of a call may blend into one.	Две стороны звонка могут слиться в одну.
+the app's start-up settings	настройках автозапуска приложения
+Calls may go unrecorded until they are put right.	Звонки могут не записываться, пока это не исправлено.
+Both switches are on, but nothing on this phone answers for Wireless debugging.	Оба переключателя включены, но на этом телефоне на отладку по Wi-Fi ничего не отвечает.
+Wireless debugging is on, but nothing on this phone answers for Wireless debugging.	Отладка по Wi-Fi включена, но на этом телефоне на неё ничего не отвечает.
+Both switches are on, and something answers for Wireless debugging, but RecVoIP could not confirm it is this phone's own.	Оба переключателя включены, и на отладку по Wi-Fi что-то отвечает, но RecVoIP не смог подтвердить, что это сам телефон.
+Wireless debugging is on, and something answers for Wireless debugging, but RecVoIP could not confirm it is this phone's own.	Отладка по Wi-Fi включена, и на неё что-то отвечает, но RecVoIP не смог подтвердить, что это сам телефон.
+In Settings, turn Wireless debugging off and on again - RecVoIP connects while you are there - then come back.	В Настройках выключите и снова включите «Отладку по Wi-Fi» — RecVoIP подключится, пока вы там, — затем вернитесь.
+In Settings, turn Wireless debugging off and on again, and check that USB debugging is on - RecVoIP connects while you are there - then come back.	В Настройках выключите и снова включите «Отладку по Wi-Fi» и проверьте, что «Отладка по USB» включена, — RecVoIP подключится, пока вы там, — затем вернитесь.
+RecVoIP will hand back the permissions you allowed, turn Wireless debugging off, forget its pairing and stop the recorder.	RecVoIP вернёт данные вами разрешения, выключит отладку по Wi-Fi, забудет своё сопряжение и остановит модуль записи.
+RecVoIP will turn Wireless debugging off, forget its pairing and stop the recorder.	RecVoIP выключит отладку по Wi-Fi, забудет своё сопряжение и остановит модуль записи.
+Setup starts again from the first step.	Настройка начнётся заново с первого шага.
+What setup granted over debugging - changing settings, and notification access - stays until you uninstall RecVoIP, which does not use it until you set it up again.	То, что настройка выдала через отладку, — изменение настроек и доступ к уведомлениям, — остаётся до удаления RecVoIP, который не использует это, пока вы не настроите его снова.
+The app will close. Open it again to set it up.	Приложение закроется. Откройте его снова, чтобы настроить.
+The app will close.	Приложение закроется.
+Open it again to set it up.	Откройте его снова, чтобы настроить.
+Your recordings are NOT deleted.	Ваши записи НЕ удаляются.
+This phone will not let RecVoIP finish setting up until one more switch is on, in Developer options too: Disable system optimization, at the end of the Apps section (on older phones: Disable permission monitoring; where it says just Permission monitoring, turn that off instead).	Этот телефон не даст RecVoIP завершить настройку, пока не включён ещё один переключатель, тоже в «Для разработчиков»: «Отключить оптимизацию системы», в конце раздела «Приложения» (на старых телефонах: «Отключить мониторинг разрешений»; где написано просто «Мониторинг разрешений», выключите его).
+In Developer options, turn on Disable system optimization, at the end of the Apps section (on older phones: Disable permission monitoring; where it says just Permission monitoring, turn that off instead).	В «Для разработчиков» включите «Отключить оптимизацию системы», в конце раздела «Приложения» (на старых телефонах: «Отключить мониторинг разрешений»; где написано просто «Мониторинг разрешений», выключите его).
+This phone needs one more switch on first.	Этому телефону сначала нужен ещё один переключатель.
+Not there?	Нет там?
+Set the phone's language to English, turn it on, then set the language back.	Переключите язык телефона на английский, включите, затем верните язык.
+Then tap Try again, and leave it that way afterwards.	Затем нажмите «Попробовать снова» и потом оставьте так.
+Leave it that way afterwards.	Потом оставьте так.
+{0} Jan, {1}	{0} янв., {1}
+{0} Jan at {1}	{0} янв. в {1}
+{0} Feb, {1}	{0} февр., {1}
+{0} Feb at {1}	{0} февр. в {1}
+{0} Mar, {1}	{0} мар., {1}
+{0} Mar at {1}	{0} мар. в {1}
+{0} Apr, {1}	{0} апр., {1}
+{0} Apr at {1}	{0} апр. в {1}
+{0} May, {1}	{0} мая, {1}
+{0} May at {1}	{0} мая в {1}
+{0} Jun, {1}	{0} июн., {1}
+{0} Jun at {1}	{0} июн. в {1}
+{0} Jul, {1}	{0} июл., {1}
+{0} Jul at {1}	{0} июл. в {1}
+{0} Aug, {1}	{0} авг., {1}
+{0} Aug at {1}	{0} авг. в {1}
+{0} Sep, {1}	{0} сент., {1}
+{0} Sep at {1}	{0} сент. в {1}
+{0} Oct, {1}	{0} окт., {1}
+{0} Oct at {1}	{0} окт. в {1}
+{0} Nov, {1}	{0} нояб., {1}
+{0} Nov at {1}	{0} нояб. в {1}
+{0} Dec, {1}	{0} дек., {1}
+{0} Dec at {1}	{0} дек. в {1}
+{0} d	{0} дн.
+1 CLIP	1 КЛИП
+{0} CLIPS	КЛИПОВ: {0}
+1 CALL	1 ЗВОНОК
+{0} CALLS	ЗВОНКОВ: {0}
+Every call is recorded, except calls with {0} contacts.	Записывается каждый звонок, кроме звонков с контактами ({0}).
+Calls with your contacts are recorded, except {0} contacts. Other numbers are not.	Записываются звонки с вашими контактами, кроме выбранных ({0}). Другие номера — нет.
+Calls with {0} contacts, and with numbers not in your contacts, are recorded.	Записываются звонки с выбранными контактами ({0}) и с номерами не из контактов.
+Only calls with {0} contacts are recorded.	Записываются только звонки с выбранными контактами ({0}).
+Everyone but {0} contacts	Все, кроме выбранных ({0})
+Your contacts but {0} contacts, not other numbers	Ваши контакты, кроме выбранных ({0}), не другие номера
+{0} contacts, and numbers not in your contacts	Выбранные контакты ({0}) и номера не из контактов
+Only {0} contacts	Только выбранные контакты ({0})

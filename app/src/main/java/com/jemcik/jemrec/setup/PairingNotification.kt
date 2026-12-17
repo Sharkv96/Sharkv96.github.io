@@ -12,6 +12,7 @@ import android.util.Log
 import com.jemcik.jemrec.R
 import com.jemcik.jemrec.calls.deleteChannelWhenSafe
 import com.jemcik.jemrec.ui.PairingService
+import com.jemcik.jemrec.i18n.localized
 
 /**
  * Typing the pairing code from the notification shade, without leaving Settings.
@@ -124,7 +125,7 @@ object PairingNotification {
 
     fun show(context: Context, text: String? = null, withReply: Boolean = true) {
         context.getSystemService(NotificationManager::class.java)
-            .notify(NOTIFICATION_ID, build(context, text, withReply))
+            .notify(NOTIFICATION_ID, localized(build(context, text, withReply)))
         Log.i(TAG, "pairing notification: shown")
     }
 

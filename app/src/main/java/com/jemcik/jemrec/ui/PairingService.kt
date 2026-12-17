@@ -24,6 +24,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import com.jemcik.jemrec.i18n.localized
 
 /**
  * Pairs, then WAITS for the phone to become reachable, then finishes setup -
@@ -121,7 +122,8 @@ class PairingService : Service() {
         return START_NOT_STICKY
     }
 
-    private fun promote(notification: Notification) {
+    private fun promote(given: Notification) {
+        val notification = localized(given)
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 startForeground(
@@ -298,7 +300,7 @@ class PairingService : Service() {
         lastText = text
         getSystemService(NotificationManager::class.java).notify(
             PairingNotification.NOTIFICATION_ID,
-            PairingNotification.build(this, text, withReply = false),
+            localized(PairingNotification.build(this, text, withReply = false)),
         )
     }
 

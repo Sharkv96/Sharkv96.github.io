@@ -20,6 +20,7 @@ import com.jemcik.jemrec.calls.AfterCall.silenced
 import com.jemcik.jemrec.capture.CallMonitorService
 import com.jemcik.jemrec.hex
 import java.security.SecureRandom
+import com.jemcik.jemrec.i18n.localized
 
 /**
  * Asks, mid-call, whether to record this one.
@@ -170,7 +171,7 @@ object RecordPrompt {
             // it still waits here.
             .setAutoCancel(false)
 
-        context.getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, builder.build())
+        context.getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, localized(builder.build()))
         Log.i(TAG, "prompt: asking whether to record this call")
         vibrateInACall(context)
     }

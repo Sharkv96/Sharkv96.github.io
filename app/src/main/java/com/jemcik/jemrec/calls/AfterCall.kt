@@ -32,6 +32,7 @@ import com.jemcik.jemrec.recordings.StoppedEarly
 import com.jemcik.jemrec.recordings.Trash
 import com.jemcik.jemrec.recordings.WaveformCache
 import com.jemcik.jemrec.recordings.Waveforms
+import com.jemcik.jemrec.i18n.localized
 
 /**
  * What the user sees the moment a call has been saved.
@@ -750,7 +751,7 @@ internal object AfterCall {
 
     private fun post(context: Context, notification: Notification, id: Int = NOTIFICATION_ID) {
         runCatching {
-            context.getSystemService(NotificationManager::class.java).notify(id, notification)
+            context.getSystemService(NotificationManager::class.java).notify(id, localized(notification))
         }.onFailure { Log.w(TAG, "aftercall: could not post", it) }
     }
 
@@ -825,7 +826,7 @@ internal object AfterCall {
      *  one said "once" was then never said (review, 2026-11-18). */
     internal fun notifyProblem(context: Context, id: Int, notification: Notification, what: String): Boolean {
         val manager = context.getSystemService(NotificationManager::class.java)
-        val posted = runCatching { manager.notify(id, notification) }
+        val posted = runCatching { manager.notify(id, localized(notification)) }
             .onFailure { Log.w(TAG, "$what: could not post", it) }
             .isSuccess
         val shown = manager.areNotificationsEnabled() &&

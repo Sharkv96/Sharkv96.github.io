@@ -19,6 +19,12 @@ Both automatic deletion rules for live recordings default to off. Items you manu
 
 The modified sources add a messenger-only recorder mode and separate Android application identity, shell process, loopback port and storage names. They also add the first-run folder picker, enable the four requested messengers by default, and use the supplied RecVoIP launcher artwork. The original app's language remains English.
 
+## 1.18.4-recvoip, Russian (2026-12-17)
+
+- The interface can be shown in Russian: Settings, Look, "Русский язык · Russian". The words stay in the code in English, as in JemRec; each text shown passes through a dictionary (`app/src/main/assets/recvoip-ru.tsv`, i18n/I18n.kt): whole, by template (a number or name inside), line by line, sentence by sentence and part by part (`; `, ` · `, `: `). What it lacks stays in English. The screens use i18n/Text.kt in place of Material's Text (one import line in each file); notifications are translated as they are posted (`localized`), and the two toasts with `tr`.
+- Kept in English: Copy a report, the self-test's lines, logs, app names, and names of notification channels.
+- `-PharvestStrings=<file>` writes every text the tests show; after a JemRec update, `python3 tools/recvoip-i18n-missing.py app/src/main/assets/recvoip-ru.tsv <file>` lists what is left in English; `-PrussianScreens=true -PrecordScreens=true` draws the screen tests in Russian to look at (restore the PNGs afterwards).
+
 ## 1.18.4 (2026-12-17)
 
 JemRec 1.18.3 and 1.18.4 merged: setup carries on where the phone hides Developer options (with Copy a report on that card), and USB debugging switched on by hand stays on after Turn all debugging off.

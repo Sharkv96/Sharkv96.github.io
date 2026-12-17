@@ -13,6 +13,7 @@ import com.jemcik.jemrec.R
 import com.jemcik.jemrec.recordings.DaemonFile
 import com.jemcik.jemrec.recordings.RecordingSaver
 import kotlinx.coroutines.delay
+import com.jemcik.jemrec.i18n.localized
 
 /**
  * "Missed call", JemRec's own, for a call the answering machine took where
@@ -155,7 +156,7 @@ internal object MissedCallNotice {
         val back = callBack(context, who.number)
         back?.let { builder.addAction(Notification.Action.Builder(AfterCall.actionIcon(R.drawable.ic_notify_call), "Call back", it).build()) }
         val manager = context.getSystemService(NotificationManager::class.java)
-        manager.notify(idFor(recfile), builder.build())
+        manager.notify(idFor(recfile), localized(builder.build()))
         // Whole, as the emulator checks wait for it (LogLinesTest).
         Log.i(
             TAG,
