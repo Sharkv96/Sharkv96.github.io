@@ -192,7 +192,7 @@ class Dictionary private constructor(
     }
 
     companion object {
-        private val SENTENCE = Regex("(?<=[.!?])\\s+(?=[A-Z\"(])")
+        private val SENTENCE = Regex("(?<=[.!?])\\s+(?=[A-Z0-9\"(])")
         private val SLOT = Regex("\\{(\\d)\\}")
         private val PARTS = Regex("; | · |: ")
 

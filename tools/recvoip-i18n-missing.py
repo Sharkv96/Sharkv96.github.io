@@ -4,7 +4,7 @@
 import re,sys
 exact={};tpl=[]
 SLOT=re.compile(r'\{(\d)\}')
-SENT=re.compile(r'(?<=[.!?])\s+(?=[A-Z"(])')
+SENT=re.compile(r'(?<=[.!?])\s+(?=[A-Z0-9"(])')
 for raw in open(sys.argv[1],encoding='utf-8').read().split('\n'):
     if not raw.strip() or raw.startswith('#'): continue
     t=raw.find('\t')

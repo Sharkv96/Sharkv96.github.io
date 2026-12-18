@@ -1153,3 +1153,23 @@ answering: off	автоответ:  выкл.
 answering: not yet - the recorder is older than this app	автоответ:  ещё нет — модуль записи старше приложения
 answering: on, after {0} s, greeting in the recorder, paused after an emergency call until {1}	автоответ:  вкл., через {0} с, приветствие в модуле записи, на паузе после экстренного звонка до {1}
 answering: on, after {0} s, greeting in the recorder	автоответ:  вкл., через {0} с, приветствие в модуле записи
+Moved to Recently deleted, where it can be restored for {0} days.	Перемещено в «Недавно удалённые», где её можно восстановить в течение {0} дн.
+Both parts moved to Recently deleted, where they can be restored for {0} days.	Обе части перемещены в «Недавно удалённые», где их можно восстановить в течение {0} дн.
+All {0} parts moved to Recently deleted, where they can be restored for {1} days.	Все {0} части перемещены в «Недавно удалённые», где их можно восстановить в течение {1} дн.
+{0} of {1} parts moved to Recently deleted, where it can be restored for {2} days.	Перемещено частей в «Недавно удалённые»: {0} из {1}; там её можно восстановить в течение {2} дн.
+{0} of {1} parts moved to Recently deleted, where they can be restored for {2} days.	Перемещено частей в «Недавно удалённые»: {0} из {1}; там их можно восстановить в течение {2} дн.
+Moved to Recently deleted	Перемещено в «Недавно удалённые»
+Already in Recently deleted.	Уже в «Недавно удалённых».
+1 more needs Android's yes: delete it from RecVoIP's list.	Ещё одной нужно согласие Android: удалите её из списка RecVoIP.
+{0} more need Android's yes: delete them from RecVoIP's list.	Ещё {0} нужно согласие Android: удалите их из списка RecVoIP.
+{0} could not be deleted.	Не удалось удалить: {0}.
+Undo	Отменить
+Could not reach the recording's folder to bring it back.	Не удалось добраться до папки записи, чтобы вернуть её.
+Could not bring it back: it was deleted for good.	Не удалось вернуть: запись удалена навсегда.
+Could not bring it all back: part of it was deleted for good.	Не удалось вернуть всё: часть удалена навсегда.
+Open RecVoIP to bring the rest back, from Recently deleted.	Откройте RecVoIP, чтобы вернуть остальное из «Недавно удалённых».
+Open RecVoIP to bring it back, from Recently deleted.	Откройте RecVoIP, чтобы вернуть её из «Недавно удалённых».
+Could not bring it all back: the rest is in Recently deleted.	Не удалось вернуть всё: остальное в «Недавно удалённых».
+Could not bring it back. It is in Recently deleted.	Не удалось вернуть. Запись в «Недавно удалённых».
+Could not delete	Не удалось удалить
+Moved to trash	Перемещено в корзину
