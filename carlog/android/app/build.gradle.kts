@@ -18,10 +18,10 @@ android {
 
     defaultConfig {
         applicationId = "com.gulfstream.myauto"
-        minSdk = 34
+        minSdk = 33
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.3.4"
+        versionCode = 9
+        versionName = "1.3.5"
     }
 
     signingConfigs {
