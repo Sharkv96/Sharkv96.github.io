@@ -488,10 +488,10 @@ fun AboutPage(nav: Nav) {
     val ver = remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "" }
     PageScaffold(ctx.getString(R.string.about), nav) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(painterResource(R.drawable.robot), "Gulfstream", Modifier.size(120.dp).padding(top = 6.dp))
+            Image(painterResource(R.drawable.robot), "Volodymyr Dyachenko", Modifier.size(120.dp).padding(top = 6.dp))
             Text(ctx.getString(R.string.app_name), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 6.dp))
             Mut(ctx.getString(R.string.version, ver))
-            Text(ctx.getString(R.string.author, "Gulfstream"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp, bottom = 14.dp))
+            Text(ctx.getString(R.string.author, "Volodymyr Dyachenko"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp, bottom = 14.dp))
         }
         Text(ctx.getString(R.string.about_text))
         Spacer(Modifier.height(8.dp))
