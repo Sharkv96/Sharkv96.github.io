@@ -132,6 +132,7 @@ sealed interface Page {
     class ItemEdit(init: ItemDraft, val onCreated: ((String) -> Unit)? = null) : Page { var d by mutableStateOf(init) }
     class VisitEdit(init: VisitDraft) : Page { var d by mutableStateOf(init) }
     object About : Page
+    object Diag : Page
     class Print(val carId: String) : Page {
         var year by mutableStateOf("all"); var off by mutableStateOf(setOf<String>()); var o by mutableStateOf(PrintOpts())
     }
@@ -694,6 +695,7 @@ fun SettingsScreen(nav: Nav) {
                     Text(ctx.getString(R.string.open_settings), color = pal.acc) }
             }
         }
+        Btn(ctx.getString(R.string.diag) + "  ›", Modifier.fillMaxWidth().padding(top = 8.dp)) { nav.push(Page.Diag) }
         H2(ctx.getString(R.string.backup))
         Mut(ctx.getString(R.string.backup_note))
         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

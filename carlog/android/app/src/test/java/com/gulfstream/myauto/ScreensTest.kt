@@ -134,6 +134,19 @@ class ScreensTest {
         assert(stab.id in Repo.data.visits.single { it.key == "susp" }.items)
         click("Настройки"); shot("11-settings")
         rule.onNodeWithText("Время уведомлений").performScrollTo(); shot("20-settings-notif")
+        // Diagnostics: the test button runs a background job and reports what happened.
+        rule.onNodeWithText("Удалить все данные").performScrollTo() // brings the button above the floating bar
+        rule.onNodeWithText("Диагностика", substring = true).performClick(); shot("22-diag")
+        org.robolectric.Shadows.shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>())
+            .grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        rule.onNodeWithText("Проверить сейчас").performScrollTo().performClick()
+        // The result is polled with delay(), which runs on the test clock: move it on by hand.
+        repeat(50) { rule.mainClock.advanceTimeBy(500); org.robolectric.shadows.ShadowLooper.idleMainLooper(500, java.util.concurrent.TimeUnit.MILLISECONDS) }
+        rule.waitForIdle()
+        rule.onNodeWithText("Проверка сразу запускает", substring = true).performScrollTo(); shot("22b-diag-test")
+        rule.onNodeWithText("Готово: фоновая задача выполнилась, тестовое уведомление показано.").assertExists()
+        assert(Diag.lastTest(ApplicationProvider.getApplicationContext()) > 0)
+        rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         rule.onAllNodesWithText("Напоминания").onLast().performClick(); shot("19-reminders")
         click("Главная")
         rule.onNodeWithContentDescription("О приложении").performClick(); shot("12-about")

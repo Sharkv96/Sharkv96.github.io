@@ -131,8 +131,8 @@ object Backup {
 /* ---------------- notifications ---------------- */
 
 object Notif {
-    private const val CH_REM = "rem"
-    private const val CH_ODO = "odo"
+    const val CH_REM = "rem"
+    const val CH_ODO = "odo"
     const val ID_ODO = 1000
 
     fun setup(ctx: Context) {
@@ -259,6 +259,7 @@ object Notif {
 class DailyWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
     override fun doWork(): Result {
         Repo.init(applicationContext)
+        Diag.markRun(applicationContext)
         Notif.run(applicationContext)
         Repo.cleanPhotos()
         return Result.success()

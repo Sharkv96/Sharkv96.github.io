@@ -45,6 +45,7 @@ fun PageHost(p: Page, nav: Nav) = when (p) {
     is Page.VisitEdit -> VisitEditPage(p, nav)
     Page.About -> AboutPage(nav)
     is Page.Print -> PrintPage(p, nav)
+    Page.Diag -> DiagPage(nav)
 }
 
 @Composable
