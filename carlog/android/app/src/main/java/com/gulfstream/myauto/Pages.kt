@@ -44,6 +44,7 @@ fun PageHost(p: Page, nav: Nav) = when (p) {
     is Page.ItemEdit -> ItemEditPage(p, nav)
     is Page.VisitEdit -> VisitEditPage(p, nav)
     Page.About -> AboutPage(nav)
+    is Page.Print -> PrintPage(p, nav)
 }
 
 @Composable
@@ -488,10 +489,10 @@ fun AboutPage(nav: Nav) {
     val ver = remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "" }
     PageScaffold(ctx.getString(R.string.about), nav) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(painterResource(R.drawable.robot), "Volodymyr Dyachenko", Modifier.size(120.dp).padding(top = 6.dp))
+            Image(painterResource(R.drawable.robot), AUTHOR, Modifier.size(120.dp).padding(top = 6.dp))
             Text(ctx.getString(R.string.app_name), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 6.dp))
             Mut(ctx.getString(R.string.version, ver))
-            Text(ctx.getString(R.string.author, "Volodymyr Dyachenko"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp, bottom = 14.dp))
+            Text(ctx.getString(R.string.author, AUTHOR), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp, bottom = 14.dp))
         }
         Text(ctx.getString(R.string.about_text))
         Spacer(Modifier.height(8.dp))

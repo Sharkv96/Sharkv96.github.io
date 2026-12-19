@@ -50,6 +50,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.focus.FocusRequester
@@ -131,6 +132,9 @@ sealed interface Page {
     class ItemEdit(init: ItemDraft, val onCreated: ((String) -> Unit)? = null) : Page { var d by mutableStateOf(init) }
     class VisitEdit(init: VisitDraft) : Page { var d by mutableStateOf(init) }
     object About : Page
+    class Print(val carId: String) : Page {
+        var year by mutableStateOf("all"); var off by mutableStateOf(setOf<String>()); var o by mutableStateOf(PrintOpts())
+    }
 }
 
 class Nav(val snack: SnackbarHostState, val scope: CoroutineScope) {
@@ -236,6 +240,7 @@ fun Tabs(nav: Nav) {
     Column(Modifier.fillMaxSize()) {
         TopBar(if (nav.tab == "home") ctx.getString(R.string.app_name) else ctx.res("nav_" + nav.tab)) {
             if (nav.tab == "home" || nav.tab == "settings") IconButton({ nav.push(Page.About) }) { Ic(R.drawable.ic_info, ctx.getString(R.string.about)) }
+            if (nav.tab == "history" && c != null) IconButton({ nav.push(Page.Print(c.id)) }) { Ic(R.drawable.ic_print, ctx.getString(R.string.print_title)) }
             if (c != null) CarChip(nav, c)
         }
         Box(Modifier.weight(1f)) {
@@ -297,7 +302,7 @@ fun BottomBar(nav: Nav, haze: HazeState, glass: Boolean, modifier: Modifier) {
                 Ic(ic, null, tint = if (sel) pal.acc else pal.mut, size = 22.dp)
                 BasicText(ctx.res("nav_$k"), Modifier.padding(horizontal = 2.dp), maxLines = 1,
                     style = TextStyle(fontWeight = if (sel) FontWeight.Bold else FontWeight.SemiBold, color = if (sel) pal.ink else pal.mut, lineHeight = 12.sp),
-                    autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = 10.5.sp, stepSize = 0.25.sp))
+                    autoSize = TextAutoSize.StepBased(minFontSize = 5.5.sp, maxFontSize = 10.5.sp, stepSize = 0.25.sp))
             }
         }
     }
@@ -310,7 +315,7 @@ fun CarChip(nav: Nav, c: Car) {
     Box {
         Surface(onClick = { open = true }, shape = CircleShape, color = pal.sf, border = BorderStroke(1.dp, pal.line)) {
             Row(Modifier.padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(listOf(c.make, c.model).filter { it.isNotBlank() }.joinToString(" "), fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 150.dp))
+                Text(listOf(c.make, c.model).filter { it.isNotBlank() }.joinToString(" "), fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = (LocalConfiguration.current.screenWidthDp * 0.3f).coerceAtMost(150f).dp))
                 Spacer(Modifier.width(4.dp)); Ic(R.drawable.ic_down, null, size = 16.dp)
             }
         }
@@ -405,12 +410,17 @@ fun OdoCard(nav: Nav, c: Car) {
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(pal.sf).border(1.dp, pal.line, RoundedCornerShape(22.dp)).padding(18.dp)) {
         Column {
             Mut(ctx.getString(R.string.odo), 13)
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(ctx.fmtN(carOdo(Repo.data, c)), fontSize = 44.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 48.sp, maxLines = 1)
-                Text(" " + ctx.unitName(c), fontSize = 20.sp, color = pal.mut, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 6.dp))
+            // Room on the right for the photo circle; the number shrinks rather than running under it.
+            Row(Modifier.padding(end = 78.dp), verticalAlignment = Alignment.Bottom) {
+                BasicText(ctx.fmtN(carOdo(Repo.data, c)), Modifier.weight(1f, fill = false), maxLines = 1,
+                    style = TextStyle(fontWeight = FontWeight.ExtraBold, color = pal.ink, lineHeight = 48.sp),
+                    autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = 44.sp, stepSize = 1.sp))
+                Text(" " + ctx.unitName(c), fontSize = 20.sp, color = pal.mut, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.padding(bottom = 6.dp))
             }
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) { Mut(ctx.getString(R.string.updated, dmy(c.odoDate)), 13) }
+            // The button moves under the date when both do not fit on one line.
+            FlowRow(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                Mut(ctx.getString(R.string.updated, dmy(c.odoDate)), 13)
                 Btn(ctx.getString(R.string.upd_odo), accent = true) { nav.odoDialog = true }
             }
         }

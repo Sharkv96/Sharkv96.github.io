@@ -142,6 +142,30 @@ S={
 'need_what':('Add a title or an item','Добавьте название или позицию','Додайте назву або позицію'),
 'name_dup':('An item with this name already exists','Позиция с таким названием уже есть','Позиція з такою назвою вже є'),
 'no_year_recs':('No records this year yet','В этом году записей пока нет','Цього року записів поки немає'),
+'print_title':('Print and PDF','Печать и PDF','Друк і PDF'),
+'period':('Period','Период','Період'),
+'p_recs':('Records','Записи','Записи'),
+'check_all':('Select all','Отметить все','Позначити всі'),
+'uncheck_all':('Clear all','Снять все','Зняти всі'),
+'include':('What to include','Что включить','Що включити'),
+'for_sale':('For sale: no prices','Для продажи: без цен','Для продажу: без цін'),
+'for_sale_ok':('Prices and totals are off','Цены и суммы выключены','Ціни та суми вимкнено'),
+'o_price':('Prices','Цены','Ціни'),
+'o_price_sub':('parts, labour, sum','запчасти, работа, сумма','запчастини, робота, сума'),
+'o_part':('Brand and part number','Производитель и артикул','Виробник і артикул'),
+'o_note':('Notes','Комментарии','Коментарі'),
+'o_tot':('Totals','Общие суммы','Загальні суми'),
+'print_btn':('Print / PDF','Печать / PDF','Друк / PDF'),
+'print_hint':('The Android print window opens with a preview: choose a printer or "Save as PDF".','Откроется окно печати Android с предпросмотром: выберите принтер или "Сохранить как PDF".','Відкриється вікно друку Android з попереднім переглядом: виберіть принтер або "Зберегти як PDF".'),
+'none_sel':('No records selected','Не выбрано ни одной записи','Не вибрано жодного запису'),
+'pdf_title':('Service history','История обслуживания','Історія обслуговування'),
+'created':('Created %1$s','Создано %1$s','Створено %1$s'),
+'period_v':('Period: %1$s','Период: %1$s','Період: %1$s'),
+'from_to':('%1$s – %2$s','с %1$s по %2$s','з %1$s по %2$s'),
+'recs_n':('Records','Записей','Записів'),
+'col_date':('Date / odometer','Дата / пробег','Дата / пробіг'),
+'col_work':('Work and parts','Работы и запчасти','Роботи та запчастини'),
+'col_sum':('Sum','Сумма','Сума'),
 'need_name':('Enter a name','Укажите название','Вкажіть назву'),
 'need_car':('Enter make or model','Укажите марку или модель','Вкажіть марку або модель'),
 'odo_less':('Odometer is lower than the last record','Пробег меньше последнего записанного','Пробіг менший за останній записаний'),
@@ -209,9 +233,9 @@ S={
 'date_future':('This date is in the future','Эта дата ещё не наступила','Ця дата ще не настала'),
 }
 PL={'once_years':({'one':'every %d year','other':'every %d years'},{'one':'раз в %d год','few':'раз в %d года','many':'раз в %d лет','other':'раз в %d года'},{'one':'раз на %d рік','few':'раз на %d роки','many':'раз на %d років','other':'раз на %d року'})}
-FE=(['Records with date, odometer, photos and notes','Parts and labour priced separately, in ₴, $ or €','Mileage and time reminders with recommendations','Editable templates: oil service, suspension service and your own','Several cars','Backup to a file'],
-['Записи с датой, пробегом, фото и комментарием','Цена запчастей и работы отдельно, валюты ₴, $, €','Напоминания по пробегу и времени с рекомендациями','Редактируемые шаблоны: ТО по маслу, ТО ходовой и свои','Несколько автомобилей','Резервная копия в файл'],
-['Записи з датою, пробігом, фото та коментарем','Ціна запчастин і роботи окремо, валюти ₴, $, €','Нагадування за пробігом і часом з рекомендаціями','Шаблони, які можна редагувати: ТО по оливі, ТО ходової та власні','Кілька автомобілів','Резервна копія у файл'])
+FE=(['Records with date, odometer, photos and notes','Parts and labour priced separately, in ₴, $ or €','Mileage and time reminders with recommendations','Editable templates: oil service, suspension service and your own','Several cars','Print and save history as PDF','Backup to a file'],
+['Записи с датой, пробегом, фото и комментарием','Цена запчастей и работы отдельно, валюты ₴, $, €','Напоминания по пробегу и времени с рекомендациями','Редактируемые шаблоны: ТО по маслу, ТО ходовой и свои','Несколько автомобилей','Печать и сохранение истории в PDF','Резервная копия в файл'],
+['Записи з датою, пробігом, фото та коментарем','Ціна запчастин і роботи окремо, валюти ₴, $, €','Нагадування за пробігом і часом з рекомендаціями','Шаблони, які можна редагувати: ТО по оливі, ТО ходової та власні','Кілька автомобілів','Друк і збереження історії в PDF','Резервна копія у файл'])
 def e(s): return s.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;').replace("\\'","'").replace("'","\\'").replace('"','\\"')
 for i,d in enumerate(['values','values-ru','values-uk']):
     os.makedirs(R+d,exist_ok=True)

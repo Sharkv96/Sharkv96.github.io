@@ -141,6 +141,30 @@
     <string name="need_what">Додайте назву або позицію</string>
     <string name="name_dup">Позиція з такою назвою вже є</string>
     <string name="no_year_recs">Цього року записів поки немає</string>
+    <string name="print_title">Друк і PDF</string>
+    <string name="period">Період</string>
+    <string name="p_recs">Записи</string>
+    <string name="check_all">Позначити всі</string>
+    <string name="uncheck_all">Зняти всі</string>
+    <string name="include">Що включити</string>
+    <string name="for_sale">Для продажу: без цін</string>
+    <string name="for_sale_ok">Ціни та суми вимкнено</string>
+    <string name="o_price">Ціни</string>
+    <string name="o_price_sub">запчастини, робота, сума</string>
+    <string name="o_part">Виробник і артикул</string>
+    <string name="o_note">Коментарі</string>
+    <string name="o_tot">Загальні суми</string>
+    <string name="print_btn">Друк / PDF</string>
+    <string name="print_hint">Відкриється вікно друку Android з попереднім переглядом: виберіть принтер або \"Зберегти як PDF\".</string>
+    <string name="none_sel">Не вибрано жодного запису</string>
+    <string name="pdf_title">Історія обслуговування</string>
+    <string name="created">Створено %1$s</string>
+    <string name="period_v">Період: %1$s</string>
+    <string name="from_to">з %1$s по %2$s</string>
+    <string name="recs_n">Записів</string>
+    <string name="col_date">Дата / пробіг</string>
+    <string name="col_work">Роботи та запчастини</string>
+    <string name="col_sum">Сума</string>
     <string name="need_name">Вкажіть назву</string>
     <string name="need_car">Вкажіть марку або модель</string>
     <string name="odo_less">Пробіг менший за останній записаний</string>
@@ -207,5 +231,5 @@
     <string name="date_bad">Такої дати немає. Формат: дд.мм.рррр</string>
     <string name="date_future">Ця дата ще не настала</string>
     <plurals name="once_years"><item quantity="one">раз на %d рік</item><item quantity="few">раз на %d роки</item><item quantity="many">раз на %d років</item><item quantity="other">раз на %d року</item></plurals>
-    <string-array name="feats"><item>Записи з датою, пробігом, фото та коментарем</item><item>Ціна запчастин і роботи окремо, валюти ₴, $, €</item><item>Нагадування за пробігом і часом з рекомендаціями</item><item>Шаблони, які можна редагувати: ТО по оливі, ТО ходової та власні</item><item>Кілька автомобілів</item><item>Резервна копія у файл</item></string-array>
+    <string-array name="feats"><item>Записи з датою, пробігом, фото та коментарем</item><item>Ціна запчастин і роботи окремо, валюти ₴, $, €</item><item>Нагадування за пробігом і часом з рекомендаціями</item><item>Шаблони, які можна редагувати: ТО по оливі, ТО ходової та власні</item><item>Кілька автомобілів</item><item>Друк і збереження історії в PDF</item><item>Резервна копія у файл</item></string-array>
 </resources>

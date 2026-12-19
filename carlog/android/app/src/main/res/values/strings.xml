@@ -142,6 +142,30 @@
     <string name="need_what">Add a title or an item</string>
     <string name="name_dup">An item with this name already exists</string>
     <string name="no_year_recs">No records this year yet</string>
+    <string name="print_title">Print and PDF</string>
+    <string name="period">Period</string>
+    <string name="p_recs">Records</string>
+    <string name="check_all">Select all</string>
+    <string name="uncheck_all">Clear all</string>
+    <string name="include">What to include</string>
+    <string name="for_sale">For sale: no prices</string>
+    <string name="for_sale_ok">Prices and totals are off</string>
+    <string name="o_price">Prices</string>
+    <string name="o_price_sub">parts, labour, sum</string>
+    <string name="o_part">Brand and part number</string>
+    <string name="o_note">Notes</string>
+    <string name="o_tot">Totals</string>
+    <string name="print_btn">Print / PDF</string>
+    <string name="print_hint">The Android print window opens with a preview: choose a printer or \"Save as PDF\".</string>
+    <string name="none_sel">No records selected</string>
+    <string name="pdf_title">Service history</string>
+    <string name="created">Created %1$s</string>
+    <string name="period_v">Period: %1$s</string>
+    <string name="from_to">%1$s – %2$s</string>
+    <string name="recs_n">Records</string>
+    <string name="col_date">Date / odometer</string>
+    <string name="col_work">Work and parts</string>
+    <string name="col_sum">Sum</string>
     <string name="need_name">Enter a name</string>
     <string name="need_car">Enter make or model</string>
     <string name="odo_less">Odometer is lower than the last record</string>
@@ -208,5 +232,5 @@
     <string name="date_bad">No such date. Format: dd.mm.yyyy</string>
     <string name="date_future">This date is in the future</string>
     <plurals name="once_years"><item quantity="one">every %d year</item><item quantity="other">every %d years</item></plurals>
-    <string-array name="feats"><item>Records with date, odometer, photos and notes</item><item>Parts and labour priced separately, in ₴, $ or €</item><item>Mileage and time reminders with recommendations</item><item>Editable templates: oil service, suspension service and your own</item><item>Several cars</item><item>Backup to a file</item></string-array>
+    <string-array name="feats"><item>Records with date, odometer, photos and notes</item><item>Parts and labour priced separately, in ₴, $ or €</item><item>Mileage and time reminders with recommendations</item><item>Editable templates: oil service, suspension service and your own</item><item>Several cars</item><item>Print and save history as PDF</item><item>Backup to a file</item></string-array>
 </resources>

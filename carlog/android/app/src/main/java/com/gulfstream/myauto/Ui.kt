@@ -11,6 +11,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -115,7 +118,8 @@ fun <T> Seg(opts: List<Pair<T, String>>, cur: T, modifier: Modifier = Modifier, 
                 .background(if (sel) pal.sf else Color.Transparent)
                 .then(if (sel) Modifier.border(2.dp, pal.acc, RoundedCornerShape(10.dp)) else Modifier)
                 .clickable { on(v) }.padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
-                Text(l, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (sel) pal.ink else pal.mut, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                BasicText(l, style = TextStyle(fontWeight = FontWeight.Bold, color = if (sel) pal.ink else pal.mut), maxLines = 1,
+                    overflow = TextOverflow.Ellipsis, autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 14.sp, stepSize = 0.5.sp))
             }
         }
     }
@@ -154,7 +158,9 @@ fun TopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable Row
     Row(Modifier.fillMaxWidth().background(pal.bg).statusBarsPadding().heightIn(min = 60.dp).padding(start = if (onBack == null) 16.dp else 4.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (onBack != null) IconButton(onBack) { Ic(R.drawable.ic_back, null) }
-        Text(title, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        // Shrinks instead of cutting the title on narrow screens or with large system text.
+        BasicText(title, Modifier.weight(1f), style = TextStyle(fontWeight = FontWeight.ExtraBold, color = pal.ink), maxLines = 1,
+            overflow = TextOverflow.Ellipsis, autoSize = TextAutoSize.StepBased(minFontSize = 13.sp, maxFontSize = 20.sp, stepSize = 0.5.sp))
         actions()
     }
 }

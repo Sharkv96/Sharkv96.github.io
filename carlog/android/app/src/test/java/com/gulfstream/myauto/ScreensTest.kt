@@ -99,6 +99,21 @@ class ScreensTest {
         click("История"); shot("08-history")
         rule.onAllNodesWithText("Ремень ГРМ")[0].performClick(); shot("09-record-view")
         rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        // Print screen: sheet content follows the switches.
+        rule.onNodeWithContentDescription("Печать и PDF").performClick(); shot("21-print")
+        rule.activityRule.scenario.onActivity { a ->
+            val d = Repo.data; val c = d.cars[0]; val list = recsOf(d, c)
+            val full = a.historyHtml(d, c, list, PrintOpts(), "все")
+            java.io.File(out + "print-full.html").writeText(full)
+            assert("Gates K015569XS" in full && "Общая сумма, UAH" in full && "Работа" in full)
+            val sale = a.historyHtml(d, c, list, PrintOpts(price = false, tot = false), "все")
+            java.io.File(out + "print-sale.html").writeText(sale)
+            assert("₴" !in sale && "€" !in sale && "Gates K015569XS" in sale)
+            val bare = a.historyHtml(d, c, list, PrintOpts(part = false), "все")
+            assert("Gates" !in bare)
+        }
+        click("Для продажи: без цен"); shot("21b-print-sale")
+        rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         // swipe from History to the next tab (Reminders)
         rule.onNodeWithText("Ремень ГРМ").performTouchInput { swipeLeft() }
         rule.waitForIdle()
