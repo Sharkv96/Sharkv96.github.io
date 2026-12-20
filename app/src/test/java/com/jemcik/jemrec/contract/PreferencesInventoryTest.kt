@@ -70,6 +70,7 @@ class PreferencesInventoryTest {
         assertTrue("private const val PREFS = \"jemrec_colours\"" in Repo.app)
         assertTrue("private const val READ_FILE = \"jemrec_tags_read\"" in Repo.app)
         assertTrue("private const val FILE = \"jemrec_starts\"" in Repo.app)
+        assertTrue("private const val FILE = \"jemrec_lengths\"" in Repo.app)
         // The one key that was written as a literal twice, with no owner of
         // its own, has one now (SelectHint), and is written nowhere else.
         assertEquals(1, Regex("\"select_hint_seen\"").findAll(Repo.app).count())
@@ -106,6 +107,7 @@ class PreferencesInventoryTest {
         assertEquals(false, AnsweringMachine.enabled(context))
         assertEquals(20, AnsweringMachine.delay(context))
         assertEquals(true, AnsweringMachine.dndShort(context))
+        assertEquals(false, AnsweringMachine.strangersAtOnce(context))
         assertEquals(60, AnsweringMachine.longest(context))
         assertEquals("default", AnsweringMachine.sim(context))
         assertEquals("music", AnsweringMachine.route(context))
@@ -151,13 +153,13 @@ class PreferencesInventoryTest {
          *  part_recordings (1.2), usb_default_functions,
          *  usb_default_dismissed, usb_default_told_words and usb_default_set_from
          *  (1.7), call_button and call_button_place (1.8), phone_calls_mono
-         *  (1.13), answer_messages_ (1.15):
+         *  (1.13), answer_messages_ (1.15), answer_strangers_at_once (1.20):
          *  preference keys, plus the few key-named constants that are file
          *  and extra names, which a rename breaks just the same. */
         val KEYS = listOf(
             "adb_private_key.der", "adb_refused_in_a_row", "after_call_notice", "answer_cleared_by_update", "answer_default_sim",
             "answer_delay_s", "answer_dnd_short", "answer_longest_s", "answer_messages_", "answer_mixer_", "answer_on", "answer_result_",
-            "answer_route", "answer_routes_by_path", "answer_sim", "answer_sim_count", "answer_stage_one", "answer_test",
+            "answer_route", "answer_routes_by_path", "answer_sim", "answer_sim_count", "answer_stage_one", "answer_strangers_at_once", "answer_test",
             "answer_volte_cleared", "auto_delete_after_days",
             "auto_delete_last_run", "auto_delete_shorter_than", "background_kill_warned_ms", "battery_restricted_dismissed_words", "battery_restricted_told", "both_ears", "cable_stopped_adbd", "call_button", "call_button_place",
             "call_ledger", "call_parts", "call_tracking", "caller_banner_dismissed", "calls_covered_since", "coverage_history",

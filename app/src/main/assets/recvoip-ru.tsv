@@ -1173,3 +1173,29 @@ Could not bring it all back: the rest is in Recently deleted.	Не удалос�
 Could not bring it back. It is in Recently deleted.	Не удалось вернуть. Запись в «Недавно удалённых».
 Could not delete	Не удалось удалить
 Moved to trash	Перемещено в корзину
+Could not bring it all back: part of it was deleted for good, the rest is in Recently deleted.	Не удалось вернуть всё: часть удалена навсегда, остальное в «Недавно удалённых».
+Recording out of reach	Запись вне доступа
+Loading	Загрузка
+LOADING	ЗАГРУЗКА
+Unnamed contact	Контакт без имени
+RecVoIP could not reach the folder that holds that recording	RecVoIP не может добраться до папки с этой записью
+To set it by hand: Developer options, Default USB configuration, No data transfer.	Вручную: «Для разработчиков», «Конфигурация USB по умолчанию», «Без передачи данных».
+USB tethering	USB-модем
+a data mode	режим передачи данных
+Callers you don't know are answered at once either way.	Незнакомым в любом случае отвечает сразу.
+Hidden numbers too. Answered at once, your phone may still ring for a moment. Numbers you have called ring as usual. Spam callers hear your greeting too.	И скрытые номера. При ответе сразу телефон может ещё секунду позвонить. Номера, на которые вы звонили, звонят как обычно. Спамеры тоже услышат ваше приветствие.
+At once	Сразу
+Not answered now: Whose calls to record leaves these callers out.	Сейчас не отвечает: «Чьи звонки записывать» исключает этих звонящих.
+Needs your call log and contacts, to know who is calling. Until then, these callers ring as long as everyone else.	Нужны журнал звонков и контакты, чтобы знать, кто звонит. До тех пор эти звонящие звонят столько же, сколько остальные.
+Needs your call log and contacts, to know who is calling. Until then, nobody is answered.	Нужны журнал звонков и контакты, чтобы знать, кто звонит. До тех пор никому не отвечает.
+Not answered: Whose calls to record leaves them out	Не отвечает: «Чьи звонки записывать» их исключает
+Needs your call log and contacts.	Нужны журнал звонков и контакты.
+The same delay until then.	До тех пор та же задержка.
+Not answered until then.	До тех пор не отвечает.
+After {0} seconds, callers you don't know at once	Через {0} секунд, незнакомым — сразу
+After {0} seconds, callers you don't know at once - not tested on this phone yet	Через {0} секунд, незнакомым — сразу — на этом телефоне ещё не проверялся
+After {0} seconds, callers you don't know at once - test again after the update	Через {0} секунд, незнакомым — сразу — проверьте снова после обновления
+answering: on, after {0} s, strangers at once, greeting in the recorder	автоответ:  вкл., через {0} с, незнакомым сразу, приветствие в модуле записи
+answering: on, after {0} s, strangers the same (no call log or contacts to tell them by), greeting in the recorder	автоответ:  вкл., через {0} с, незнакомым так же (нет журнала звонков или контактов), приветствие в модуле записи
+answering: on, after {0} s, strangers at once, greeting in the recorder, paused after an emergency call until {1}	автоответ:  вкл., через {0} с, незнакомым сразу, приветствие в модуле записи, на паузе после экстренного звонка до {1}
+Answers callers you don't know at once, others after {0} seconds	Незнакомым отвечает сразу, остальным — через {0} секунд

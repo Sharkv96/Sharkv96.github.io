@@ -35,6 +35,7 @@ this one is - or to check that it does what it says.
   [messenger apps read from their code](#messenger-apps-read-from-their-code) ·
   [phone calls through the mixer](#phone-calls-that-play-through-the-mixer) ·
   [your side's level](#your-sides-level) ·
+  [the call-type microphone](#the-call-type-microphone-tried-and-not-taken) ·
   [the other side's level](#the-other-sides-level) ·
   [their voice in your microphone](#their-voice-in-your-microphone) ·
   [their side lined up with its echo](#their-side-lined-up-with-its-echo) ·
@@ -45,7 +46,8 @@ this one is - or to check that it does what it says.
   [the answering machine](#the-answering-machine) ·
   [whether a message would be kept](#whether-a-message-would-be-kept) ·
   [a call you did not take](#a-call-you-did-not-take-is-a-missed-call) ·
-  [the Calls tab](#the-calls-tab) · [playing a recording](#playing-a-recording) ·
+  [the Calls tab](#the-calls-tab) · [reading the lists](#reading-the-lists) ·
+  [playing a recording](#playing-a-recording) ·
   [playing in the background](#playing-in-the-background) ·
   [playing at your ear](#playing-at-your-ear) ·
   [both sides in both ears](#both-sides-in-both-ears) · [three looks](#three-looks) ·
@@ -1055,7 +1057,9 @@ data mode after a tap - the recorder unable to ask Android, Android refusing
 the write after the recorder had answered, a phone that did not keep it, or
 the user's choice since - the card adds the way by hand: Developer options,
 *Default USB configuration*, *No data transfer*; a snackbar's words go in
-seconds.
+seconds. As the recorder answers before it writes, the reading after a tap
+waits until it reads none, for about a second (`UsbDefault.settle`, 1.19.2): one
+in between took the mode before for one that did not stay.
 
 The cost: with *No data transfer*, a phone plugged into a computer only
 charges until *File transfer* is chosen in the USB notification.
@@ -3524,7 +3528,9 @@ So since 1.18 the recorder levels your side before the file is written
   as their copy. After they stop it stays there for 0.4 s, or 0.1 s if your
   microphone has gone quiet since, and comes back over 0.2 s. On the speaker
   their voice comes into your microphone and the room echoes it; without the
-  call app's echo cancellation the recorder cannot take it out, and while it
+  call app's echo cancellation the recorder cannot take it out (with it, your
+  own voice suffers: [the call-type
+  microphone](#the-call-type-microphone-tried-and-not-taken)), and while it
   lasts your microphone is not quiet: this way it is not raised as yours.
   Where none of it comes in, a reply as quick as most - a tenth of a second
   after them (Stivers et al., PNAS 106(26), 2009, face to face) - is raised
@@ -3608,6 +3614,52 @@ fail. The emulators have no sound (`-no-audio`), so `quiet_side` feeds the
 recorder's microphone a voice at -40 dBFS through an audio policy's injector
 (`MicFeedProbe`), in a phone call moved to the mixer: raised with the other
 side silent, as it came with their tone playing.
+
+## The call-type microphone, tried and not taken
+
+Android's call-type microphone (`VOICE_COMMUNICATION`) comes with echo
+cancellation where the phone has it, and ShizuCallRecorder records your side
+of app calls from it (5753bdb, 2026-12-16). Compared with the plain one on the
+Honor, 2026-12-19, in two WhatsApp calls, one at the ear and one on the
+speaker: `VoipProbe` gave each microphone two turns of 30 seconds in each call.
+The phone lay on a desk, a Mac beside it spoke as you, and the other person
+counted aloud in another room. These are the microphones as they came, without
+`MicLevel`:
+
+| | Plain, ear | Call-type, ear | Plain, speaker | Call-type, speaker |
+|---|---|---|---|---|
+| Their voice in your side, dBFS | -27 | -94 to -96 | -16 to -19 | -62 to -67 |
+| Your voice alone, dBFS | -26 to -27 | -36 | -27 to -28 | -33 |
+| 20 ms blocks of your speech under -60 dBFS | none | 6-8% | none | 8% |
+
+So it takes their voice out almost whole, and takes some of yours with it: 9
+dB quieter at the ear and 6 on the speaker, with gaps of up to 60 and 80 ms.
+Played back at one loudness, the speaker's call-type turn sounded "a bit
+muffled sometimes" to the phone's owner and the plain one good; at the ear the
+call-type one had no fault they named. The limits, set before the calls, were
+6 dB quieter and 3 dB more cut while both talk. The first was missed at the
+ear. The second measured nothing: the plain microphone's level while both talk
+has their voice in it. Quiet can be raised, gaps cannot be filled, and
+their voice in the plain microphone is already [brought
+down](#their-voice-in-your-microphone), so your side stays the plain one. On
+the speaker the plain microphone's second turn is in the table but not in the
+differences: the counting in it was too loud for the script to be sure of the
+Mac's words. Not measured: the two beside each other after `MicLevel`,
+another phone, a phone held to the head, a headset.
+
+What a later try needs to know:
+
+- **The private mark must be off** (`setPrivacySensitive(false)`). Android
+  sets it for this source, and of two private captures in a call the call
+  app's wins: ours read all zeros on the Android 14 and 17 emulators with it
+  on, and was live with it off. CallVault leaves it on, and its
+  comment says the source is "zero-filled for the whole call"
+  (`VoipCaptureSession.kt`, bcfab70).
+- **It shares the call app's stream**, at the app's 16 kHz on the Honor. While
+  ours was open, Android paused WhatsApp's own echo cancellation and noise
+  suppression there and ran ours; WhatsApp's was back on in the plain turn
+  after. Its microphone was never silenced, and the other person noticed no
+  echo of themselves in either call.
 
 ## The other side's level
 
@@ -4194,8 +4246,10 @@ standing out, or standing out in a quarter of the searches or fewer, the
 echo beyond the range: taken for noise crossing the recorder's own bar now
 and then (3 of 29 searches, weak, on the Android 15 AVD, 2026-12-17), where
 an echo in reach was found in 17 of 30 or more. A second call is aimed at
-the other side of their copy by the first's delay - which moved 78 ms
-between two calls of one boot - and one call at least must be lined up.
+the other side of their copy by the first's delay - which moved by up to 111 ms
+from one call to the next of one boot - or, where the first moved nothing, 40 ms to
+your side, in the middle of the 14 to 334 ms that delay was seen to be; and one call
+at least must be lined up.
 
 ## A phone call's two sides
 
@@ -4442,6 +4496,18 @@ read the capture as it came.
   (`max_gain_change_db_per_second`), and falls at once. On the three calls
   above the fall rate changed nothing (2 or 6 dB a second, or at once): the
   measure never fell faster, and the sharpest drops were the limiter's.
+  A known limit (the user's choice, 2026-12-18): in an often silent call, a
+  run of gated speech as long as the stretch that sets the noise (6 s with
+  no 120 ms pause, above) is taken for its noise, and the raise goes within
+  about 40 ms and stays off while that run is in the 30 s window -
+  simulated only; the Honor's calls gated 54 ways never held it 6 dB under
+  the target. WebRTC's AGC2 caps its fall at 6 dB a second as well as its
+  rise, and its noise floor rises at most halfway at the end of each 5 s
+  (`noise_level_estimator.cc`), which - read from its code, not measured -
+  slows such a fall without stopping it; ShizuCallRecorder's ducking takes
+  its raise away within about 1.6 ms (`PcmVadDuckingProcessor.kt`,
+  d292812; both read 2026-12-18). Telling speech from noise there needs a
+  voice detector, which JemRec does not have.
 - **No true peak past -2 dBTP where it raises** - neither channel, nor the
   two mixed as JemRec plays both sides in both ears ((L + R) / sqrt 2,
   `BothEars`). EBU Tech 3344 asks for a -2 dBTP limiter before the encoder,
@@ -4771,8 +4837,8 @@ are not in Telecom, where the recorder answers from. Whether they could be is
 
 **The app decides who; the recorder decides when.** While a call rings, JemRec's
 call tracker knows who it is and applies *Whose calls to record*. Anything it
-cannot be sure of means no answer: a caller it cannot identify, another call
-already up, roaming, recording switched off. So does a messenger or meeting
+cannot be sure of means no answer: a caller it cannot identify where those rules
+leave anyone out, another call already up, roaming, recording switched off. So does a messenger or meeting
 call in progress, which the tracker does not judge - since 1.13.5 Telecom
 shows it apps' calls too, but it counts them for the recorder and nothing
 more (`AppCalls`), and a messenger outside Telecom it never sees - and which
@@ -4791,6 +4857,98 @@ The tracker sends the recorder a go-ahead with the delay - 5 to 30 seconds, abou
 two rings when Do Not Disturb would silence the caller - and the recorder runs
 the timer, because the app can be frozen while the dialer is in front. Without
 a go-ahead for the ring in progress, nothing is answered.
+
+**A stranger can be answered at once** (1.20, discussion #104): *Numbers not in
+your contacts*, off until chosen, sends a delay of 0 for a caller the user does
+not know (`KnownCallers`). A number the caller hid is a stranger's. So is one in no
+contact - neither by JemRec's own lookup nor by the name Telecom hands the call
+screen, which looks in a work profile's contacts too (read in AOSP 12 and 16, not
+tried) - that has no outgoing call in the call log either: somebody the user rang is
+expected to ring back. Up to iOS 18 the iPhone's Silence Unknown Callers let recent
+outgoing calls through
+(support.apple.com/guide/iphone/iphe4b3f7823/18.0/ios/18.0; Apple's later pages no
+longer say so), and the app Silence can be set to (its 88db207). Whatever cannot be
+told - the call log or the contacts not allowed, or held back in app ops, a lookup
+that failed, a provider that gave no cursor, a number the network did not pass on
+(`PRESENTATION_UNKNOWN`, which may be a contact's) - is never taken for a stranger:
+that call waits as long as everyone's. An emergency number is none either. *Whose
+calls to record* still comes first, with every other reason not to answer.
+The outgoing calls are read whole and their numbers compared by JemRec: by the last
+seven digits, and, where a whole number has fewer, with the country code of the call's
+own country put in front. The log's own filter by a number misses some from Android 13 on: its
+provider hands the number over with quote marks inside it (AOSP `CallLogProvider`,
+`CALLS_FILTER`), and a short number, or a Russian one dialled with 8 and calling back
+with +7, then matches nothing (`OldPhoneNumberUtils.cpp`; read, not tried). The log
+forgets too: it keeps the newest 500 calls of a SIM (`CallLog.Calls`), and a number
+called before those is a stranger's.
+
+The phone still rings for a moment, since the tracker learns of a call as it starts
+to ring: 0.02 to 0.04 s on the Android 12 emulator and 0.04 to 0.30 s on 16, and 0.04
+to 0.22 s with JemRec's process ended before the call (shrunk build, 2026-12-19). On
+the Honor Magic 8 Pro (Android 17, the debug build, 2026-12-20, a hidden number) it
+rang for 0.03 and 0.04 s with the phone awake, and 0.05 s locked, with JemRec closed
+from Recents and its process started afresh by Android 25 s before.
+Android can silence a call before it rings, but only for the carrier's app and one
+more: the app holding its call screening role or, with none, the phone app
+(`CallScreeningService`, `setSilenceCall`). JemRec would take that place from Google's
+or the user's own spam filter. SpamBlocker, which holds it, silences and answers that
+way (29e98e1). JemRec does not ask for it.
+
+**A call that rings as another ends is a call of its own** (1.20). Telephony's idle is
+a claim, checked against the audio mode two seconds later (`CallStates`), and until
+then the recorder counts the first call as up. A ring in that time was taken for call
+waiting. The answering machine refused it for good, whatever the delay: on the
+Android 12 and 16 emulators (2026-12-19) no call that rang within a second of
+another's end was ever answered. And picked up by hand just after a message, it was
+taken for the message going on: the microphone muted in the user's own call, on both
+emulators, and the message's limit left to hang up on them. Two things changed:
+
+- A ring after that idle, with the audio mode out of the call, confirms the end there
+  and then. It is the evidence the check waits for: Android leaves a live call's mode
+  for a ring's only with no call active (AOSP `CallAudioModeStateMachine`). Each call
+  is then recorded on its own, too.
+- Where the mode has not left yet, the ring is remembered with the app's go-ahead for
+  it, which can come before telephony's word of the ring (by 0.12 s on 16). Once the
+  end is confirmed, if it still rings, it is a ring like any other, its delay counted
+  from when it began. Until then the message's limit, its silence and *Hang up* end
+  nothing: Telecom's end call would reject the one that rings. And an off-hook with
+  the microphone open is the user's own call, since Telecom takes a mute off as a
+  ringing call is answered (AOSP `CallAudioManager.onIncomingCallAnswered`) and once
+  no call is left: one they dialled just after a message was muted in the same way.
+
+A call that rings while a message is still being left is the same harm by another way
+(review of 1.20, simulated; the release before did it too): once the message's caller
+hangs up, telephony has nothing to say, its one state ringing on, and whoever picked the
+other call up was muted in it. The audio mode leaving the call while another rings now
+says that caller has gone. That call is not answered, as no waiting call is; picked up
+by hand, it goes on in the recorder's file of the message, and the saver, where exact
+call tracking is on, makes each call an ordinary recording of its own, the message among
+them: no longer told as a message, nor marked missed, and one with no word in it not
+kept - in Ask first, the message stays a message and the rest is asked about. The same once the machine, or your *Hang up*, has
+ended the message while another call rings: its limit went on, and hung up on whoever
+was talking when it ran out. Tested in `AnswerMachineTest` alone: the emulator's modem
+says OK to a second call while one is up, and never rings it (12 and 16, 2026-12-19).
+Nor was it seen on a phone: on the Honor, 2026-12-20, the operator told the second
+caller the line was busy and passed nothing on, call waiting switched on with `*43#` -
+which the phone's own IMS service answered in under 11 ms, on 2G only too.
+
+On the same emulators, with callers the user does not know answered at once, a call
+that rings as the user's own ends is now answered after 0.08 s of ringing on 12 and
+0.25 s on 16, one that rings as a message ends after 0.12 and 0.19 s, and one picked
+up by hand as a message ends keeps its microphone open (`answer_after_call`, the
+shrunk build, 2026-12-19).
+
+A call that rings while another is really up is still left alone: the app, which asks
+Telecom how many calls there are, sends no go-ahead for it. One case is left as it was:
+on Android 16 with the ringer silent, a call that rings within half a second of
+another's end rings on, because the first call's audio mode stays for as long as the
+second rings. Picked up by hand, it is the user's, in the recorder's file of the call
+before, and the saver keeps both: until 1.20 it looked there only for a call answered
+within two seconds, and one picked up later was in no recording at all
+(`CallTracking.callsIn`; on 16, 5 s after its ring began, both were saved,
+2026-12-19). ShizuCallRecorder too drops a call that comes while it still follows
+another, and its author has a like cure in mind: keep a list of calls, and go to the
+next when one ends (its issue #167, open on 2026-12-19).
 
 **For a day after a call to an emergency number** it answers nothing, so an
 emergency service calling back rings until the user can pick up. The callback
@@ -5346,7 +5504,26 @@ the play mark and plays on a tap, like the Recordings tab. A call without a
 recording says why, where JemRec knows:
 
 - **In Recently deleted**, or **Recording deleted** - recorded, then deleted.
-  The second is known for a week.
+  The second is known for a week: the call ledger's entries are read for
+  their week only - each by the latest call it accounts for, a call begun
+  while its recording ran included - also where nothing was written since
+  to drop the older ones (until 1.19.1 those were read on).
+- **Recording out of reach** - recorded, and in no list while the place it
+  was saved in did not answer: a chosen folder moved, deleted, on a drive
+  taken out, or its access taken back; MediaStore giving no cursor; or a
+  folder chosen before, which JemRec no longer reads. It may be there
+  still, so it is not said deleted; with no mark, in the plain colour.
+  Until 1.19.1 it read **Recording deleted**. Known for the same week. One
+  JemRec deleted for good - Recently deleted's Delete, or a yes to
+  Android's question about it where its row is gone after (Android answers
+  yes to a delete that failed too: MediaProvider's PermissionActivity) -
+  with no copy by its name still listed, has its ledger entry marked gone,
+  found by the start the saver noted, which is the entry's own, and reads
+  **Recording deleted** whichever folder is chosen after; one deleted by
+  another app from a folder JemRec no longer reads is out of reach, as
+  JemRec cannot know. The 30 days' purge marks nothing: a recording waits
+  there 30 days, the ledger keeps a week. A call that only rang - its
+  recorder's file never saved - is marked gone as it is noted.
 - **Left out by your settings** - a call *Whose calls to record* left out.
   Also known for a week.
 - **Too short** - under five seconds.
@@ -5532,6 +5709,117 @@ nothing recorded before it - is not numbered: there is no other to count it
 against. Until 1.14 the parts were rows with nothing to tie them; the mark
 was kept and never drawn (1.4).
 
+## Reading the lists
+
+The recordings and Recently deleted are read again each time JemRec comes to
+the front, after a save, and as the Calls tab is opened; the call log with
+them while that tab is up. They are read from the phone itself - Android's
+media index, the chosen folder's provider, app storage - and never from a
+stored copy, which could show a recording whose file is gone. Until 1.19.2
+that took 32.6 s with 2,000 recordings in a chosen folder, at every opening
+and every return (issue #211; the OnePlus 13, Android 16, the shrunk build,
+the recorder switched off, 2026-12-18).
+
+| Recordings | 1.19.1 | 1.19.2 | 1.19.2, the first time |
+|---|---|---|---|
+| 22, the standard folder | 2.6 s | 0.16 s | - |
+| 100, a chosen folder | 4.1 s | 0.2 s | - |
+| 500, a chosen folder | 10.1 s | 0.4 s | 0.8 s |
+| 1,000, a chosen folder | 17.5 s | 0.6 s | 1.3 s |
+| 2,000, a chosen folder | 32.6 s | 1.2 s | 2.4 s |
+| 2,000, the Calls tab opened | 43.9 s | 1.1 s | - |
+
+From JemRec's process starting to its list on screen, the mean of two
+openings or more; the first time for 1,000 and both of the Calls tab's once.
+The Calls tab's are from the tab being opened, in 1.19.1 with waveforms being
+worked out beside it, as they were after every opening. Each chosen folder
+had the standard folder's 22 beside it. The first time is of files Android's
+media scanner knew already, as it does a recording JemRec saved (below). A
+slower phone takes longer throughout; how much was not measured.
+
+**Each recording's length is read once.** Android's media index gives the
+length of a recording in the standard folder with the listing. A chosen
+folder's provider does not, nor does app storage, and JemRec opened every
+file there at every reading, one after another, with Android's
+`MediaMetadataRetriever`: 14.6 ms a file. Now the length is remembered
+(`RecordingLengths`), in a preferences file of its own under a hash of the
+recording's name, size and date: a file written since - the keep mark writes
+its file - is another to it and is read again, and no name is kept, which can
+hold a caller's. Moved to Recently deleted and back a recording keeps all
+three, so nothing is read. A length not found is not kept, and is asked for
+again at the next reading; what is no longer listed is forgotten, but not
+while the folder does not answer.
+
+A new one is read from the file's last page: its position, less the first
+page's pre-skip, is how long it plays (RFC 7845, 4.3; `OggPages.millis`), so
+the first page and the last 64 KB do, however long the call. Android's own
+reader goes over every page of the file to say the same (AOSP,
+`OggExtractor.cpp`, `buildTableOfContents`). Four files are read at once
+(`sideBySide`), most of the time being another process's: Android's own
+folder provider hands each file to the media scanner before it opens it
+(AOSP, `FileSystemProvider.openFileForRead`), which passes over one whose
+size and date it knows (`ModernMediaScanner`). One it does not know, as in a
+folder copied to the phone and not scanned yet, is scanned then, 11 ms a
+file: the first opening of 2,000 such took 23 s, once. A recording JemRec
+saves there is scanned as it is saved. For 500 recordings: 7.0 s as it was,
+3.3 s by the last page, 0.33 s by the last page four at once.
+
+The number is Android's own, rounded as Android rounds it: the same for those
+500, and for five files paged as JemRec pages a recording, now and before
+1.2, which end on half a millisecond (1013.5 is 1014) where the 500 end on a
+whole one. A recording from before 1.2 says where its last packet starts, 20
+ms short, and is given as that, as Android gives it: no row's length changes
+by who read it. What the last page does not settle - another kind of file,
+one cut short or damaged, a place that gives no file to look at the end of -
+Android's reader is asked, as before. New lengths are kept 200 at a time, so
+a first reading cut short goes on from there, and two readings at once open
+each file once between them. The tags of recordings JemRec has not met yet,
+all of them after a reinstall, are read four at once too.
+
+**The lists do not wait for the recorder.** A reading took in the lists, the
+settings and whether the recorder runs, and put them on screen together.
+With the recorder down or switched off the last takes 2.4 s: five tries, so
+that one slow answer is not taken for a recorder that is gone
+(`DaemonLauncher.isRunningConfirmed`). Now it is two halves side by side
+(`Reading`), each on screen as it comes: what the phone holds, and what the
+recorder says. With JemRec on the header needs both, and says **Checking...**
+until both are in; nothing is started over a recorder not asked yet, and one
+found down is started again at once, whether the lists are in or not. Nothing
+in the lists' half asks the recorder anything, but the Calls tab's, which has
+to know what is being saved: one that hangs holds that tab a few seconds. An
+older reading's half never goes over a newer one's. And setup's check, for a
+phone already paired and set up, no
+longer asks whether the recorder runs: it is the same answer either way.
+
+**Waveforms only for the rows on screen.** After each reading the list went
+on to work out a waveform for every recording without one, newest first: 0.05
+to 2.6 s each, 0.3 s on average, so ten minutes and more for 2,000, up to
+four decoders at a time. It came after the list, so it held back no first
+opening, but while it ran the next reading's opening of the files took 43%
+longer (40.2 s against 28.2), and a row scrolled to waited behind every newer
+recording. Now a row with none asks while it is on screen
+(`RowsWithoutWaveform`), and those are worked out, newest first, one at a
+time (`WaveformFill`). One that cannot be decoded, or not kept for want of
+room, waits half an hour and holds up no other.
+
+**A chosen folder is asked for less**: which files have Android's restore
+flag, only from Android 17, where it means something
+([keeping and deleting](#keeping-deleting-and-cleaning-up)). The
+listing of 2,000 files went from 1.1 s to 0.8 s.
+
+**A reading that does take a while says so**: after half a second a progress
+circle stands where the list will be, where it was a blank. Material has no
+indicator for what takes under 200 ms (m3.material.io, Progress indicators,
+read 2026-12-18).
+
+**Not a stored list.** CallVault keeps every recording in a database and
+shows that at once (bcfab70). It would win what is left, the folder's own
+listing - about a second at 2,000 - for a second copy on the phone of who
+called and when, and rules for a row whose file was moved or is gone.
+Android's media index knows lengths in a chosen folder as well, in 20 ms for
+500, but only with the audio permission, and not on a memory card it has not
+indexed, in a cloud folder or a hidden one.
+
 ## Playing a recording
 
 A recording plays inside the app, never handed to another: the first version
@@ -5546,12 +5834,15 @@ seeks; to a screen reader it is a slider, read as a time. The loudness is
 worked out from the file itself, decoded by Android's own decoder - the one
 the silence check after each call already uses - so there is no library, no
 native code, and nothing new for the reproducible build to match. It is
-worked out as a call is saved, an older recording's while the list is on
-screen (one at a time, stopping with the screen), or one played before
+worked out as a call is saved, an older recording's once its row is on
+screen (the rows there without one, newest first, one at a time, stopping
+with the screen: [reading the lists](#reading-the-lists)), or one played before
 then - with a plain slider until it is there - and kept in the app's cache: 800
 levels, a byte each, under a hash of the file name, which can hold a
-caller's, until the recording is deleted. A recording still being written is
-left until it is finished, and one decode runs at a time a recording. Android's `Visualizer`, which draws whatever is playing, was not an
+caller's, until the recording is deleted. A recording in no list is taken
+for deleted only where every place answered that reading: one a place did
+not answer forgets none (1.19.1). A recording still being written is left
+until it is finished, and one decode runs at a time a recording. Android's `Visualizer`, which draws whatever is playing, was not an
 option: it needs the microphone permission this app does not hold.
 
 **Fast, for a long call.** Android's decoder runs in a process of its own,
@@ -5940,9 +6231,10 @@ Records every call. Messenger calls is on. Ready to record.* (TalkBack 17.1
 on the Honor, 2026-11-20) - so Memo's words sit in a cleared box, as Deck's
 and Multitrack's do (1.4), and one setting on takes its own verb. A look
 draws nothing that is not data: no meter moves between calls,
-no LED is lit for show. Opened, until its first look at the recorder lands,
-the header says *Checking* and draws it still, no mark lit and none spoken:
-nothing is starting, and nothing it marks has been read. Until 1.2 it showed
+no LED is lit for show. Opened, until its first reading of the phone and its
+first look at the recorder are both in, the header says *Checking* and draws
+it still, no mark lit and none spoken: nothing is starting, and nothing it
+marks has been read. Until 1.2 it showed
 the defaults for that moment - *Cannot record*, seconds with the recorder
 down - and in 1.2's first rework *Starting*, its animation running and the
 answering machine's and messengers' marks growing as the reading landed
@@ -6174,7 +6466,8 @@ the window again from its saved state with a view model made new
   one file at a time. It goes once it is six hours old - a share in flight is
   minutes old - swept at every share, every keep-alive run and every start of
   the app's process, and when its recording leaves the list, the way its
-  notification does (`Trash.left`), unless it was made in the last ten
+  notification does (`Trash.left`) - its last copy by the name, as the
+  notification's - unless it was made in the last ten
   minutes: shared and deleted at once, an app that reads its share later - a
   queued upload - would lose it. Until 1.2 copies were swept only at
   the next share: a phone that never shared again kept every one, and a call
@@ -6201,6 +6494,44 @@ the window again from its saved state with a view model made new
   `FolderRecordings`, `AppRecordings`). The screen reads the recordings and
   Recently deleted together (`RecordingLibrary`), from one listing of a chosen
   folder, as auto-delete's pass does for its purge and its rules.
+- **A place that does not answer.** A chosen folder whose access is gone, or
+  that was moved, lists nothing, and so does MediaStore where it gives no
+  cursor - which reads as if their recordings were gone. A reading says
+  which places answered (`PlacesAnswered`), and since 1.19.1 a recording
+  missing from the list is not taken for one gone where its own place did
+  not answer - or, where its place is not known, where any place did not.
+  The Calls tab, by where the call's recording was saved - which the call
+  ledger keeps since 1.19.1, so a call noted before asks every place -
+  says **Recording out of reach**, not **Recording deleted**; no waveform is
+  forgotten, where the pass forgot those of every recording in neither
+  list, to be worked out again when the folder came back; a recording
+  playing plays on where its place did not answer; and a notification's
+  Play or Share, whose link carries where the recording was saved, keeps
+  the notice and its Share copy, saying *JemRec could not reach the folder
+  that holds that recording*, where it took them down as for a file a file
+  manager deleted. A document in a folder chosen before is in a place no
+  longer read: out of reach too, for the readers that know its place; its
+  waveform, kept by name alone, is forgotten once every place read
+  answers, as before 1.19.1. Delete and Undo after a call read each
+  copy by its own place's answer (below). One reading is taken as it is,
+  a place silent or not: after a move to Recently deleted or a delete for
+  good, a name in no list read then has its notice and Share copy go
+  (`Trash.leftUnlessListed`) - the copy acted on is known to have gone,
+  and another by its name in a place that did not answer is not known of.
+  An emulator check (`folder_out_of_reach`) moves a chosen folder away
+  after a call and taps the notice's Play: the notice stays, the app's log
+  saying it kept it for a place that did not answer; the Calls tab reads
+  the call out of reach; the waveform's file is untouched. Then it moves
+  the folder back: the call is listed again and read as recorded, its
+  waveform the one kept. The snackbar's words, Share and a recording
+  playing on are held by unit tests. On Android 17 the folder moved back is
+  not enough: the access goes as it is moved away, and does not come back
+  with it (the 17 emulator, 1.19.1 and 1.19.2 alike, 2026-12-19). So
+  Android documents it for every version - an app "doesn't retain access"
+  to what is moved or deleted (developer.android.com, "Access documents and
+  other files from shared storage") - but the emulators of 12 to 16 kept it. The call stays
+  out of reach, home asks for the folder, and once it is chosen again all is
+  as it was, the waveform too.
 
 ## Marks inside the recording
 
@@ -6342,12 +6673,23 @@ on its home screen, where a notification cannot.
   more needs Android's yes: delete it from JemRec's list.* where MediaStore
   asks the user, which only the app can show. Until
   1.19's last review a note said *Could not delete the recording.*, the
-  moved part with no way back from there. Where part of a call is back -
+  moved part with no way back from there. A Delete sent again from such a
+  notice - a stale one, or a second tap - keeps the Undo of what the first
+  moved and adds what it moves itself; until 1.19.1 its own Undo took the
+  first's place, or a note with none, and the part moved first could only
+  be found in Recently deleted. Where part of a call is back -
   by the Undo, or by the app's Restore before it - and the rest could not
   be brought back, the note speaks of the rest: *Could not bring it all back: the
   rest is in Recently deleted.*, *Open JemRec to bring the rest back, from
   Recently deleted.* where MediaStore asks the user, or *part of it was
-  deleted for good*.
+  deleted for good*; where part of it was deleted for good and the rest
+  stays in Recently deleted, both: *Could not bring it all back: part of
+  it was deleted for good, the rest is in Recently deleted.*, whose tap
+  opens it there (until 1.19.1 it said only the first). Where the app's
+  Restore brought the recording back before the Undo, the Undo does not
+  put the call's notice back: the Restore took the Moved notice down, and
+  the call's notice, posted then, would come as new - a message's sounding
+  again.
   The Moved notice and the notes Delete and Undo leave are silent, posted
   anew where the trash took the call's notice down, and never over a newer
   call's notice; a tap on the Moved notice, or on a note saying the
@@ -6356,22 +6698,34 @@ on its home screen, where a notification cannot.
   restored in the app, or deleted for good - and lasts no longer than
   Recently deleted keeps the
   recording, where the call's notice had no timeout (a message's, an early
-  end's). Delete and Undo find the recording by name in one look at every
-  place, no file opened for its length: the list's own read opens every
-  file of a chosen folder for that, in a broadcast's time. A place that
+  end's): a note about copies in Recently deleted already goes when the last
+  of them does, by each one's own expiry, a minute at least, where until
+  1.19.1 it lasted from the note as long as the call's notice would have,
+  or 30 days where that had no end. Delete and Undo find the recording by name in one look at every
+  place, no file opened for its length: the list's own read opens each
+  file whose length it does not know yet, a chosen folder's every one the
+  first time, in a broadcast's time. A place that
   does not answer - MediaStore giving no cursor among them, which
   `ContentResolver.query` does when the provider crashes - is never read
   by Delete or Undo as the recording deleted for good, and a copy Undo
-  cannot find where one did not answer is said to be out of reach. They,
+  cannot find where its place did not answer is said to be out of reach.
+  Each copy is read by its own place's answer: until 1.19.1 any place
+  silent made every copy unknown, so with a chosen folder lost, a call in
+  the standard folder that another app had trashed read *Could not
+  delete*, and one deleted for good *could not reach*. They,
   the app's Restore and its delete for good run one at a time, and Delete
   all for good leaves a recording that is back in the list: Recently
   deleted read on the screen, then an Undo, and MediaStore's delete by
   the row's uri took the row restored too - the recording the user had
-  just got back. Android's own folder provider gives a renamed file's old
+  just got back. Its words in the log - and in a snackbar, where any could
+  not be deleted - *asking Android about N*, count those Android is asked
+  about; until 1.19.1 one left for being back in the list was counted
+  too. Android's own folder provider gives a renamed file's old
   uri no answer, so there it counts as one that could not be deleted. The
   call's notice goes when its
   recording goes to the trash or for good, from the list, by auto-delete or
-  on Android's own yes: a message's has no timeout, and one
+  on Android's own yes - unless another copy by its name is still listed,
+  whose notice it is as much (until 1.19.1 it went with either copy): a message's has no timeout, and one
   deleted from the list stayed, with Play, Share and Delete on nothing (the
   Honor, 2026-11-06).
   One a file manager deleted goes at the Play or Share that finds it gone.
@@ -6830,8 +7184,8 @@ on its home screen, where a notification cannot.
   second notice beside it (1.4's review round 2).
 - **Recording saved elsewhere** (1.2) - once, at the first call saved away from
   the folder chosen in Settings because JemRec can no longer reach it: moved,
-  deleted, its drive taken out, or its access taken back (Android lets a folder's grant go when the
-  folder moves). Home says the same while it lasts, with *Choose again*, and
+  deleted, its drive taken out, or its access taken back (Android may let a folder's grant go when
+  the folder moves, and 17 does). Home says the same while it lasts, with *Choose again*, and
   Settings' *Saving to* with *Change* - the causes in one wording
   (`FolderAccess.WHY_LOST`), as two of the three had lost the drive. Choosing a folder Android would not let JemRec keep is
   refused, and said, rather than taken and fallen back from at every call; a
@@ -7042,7 +7396,7 @@ permission a call recorder does not explain is one its user has to guess at:
 | `RECEIVE_BOOT_COMPLETED` | A reboot kills the recorder; this is what arms the job that rebuilds it. |
 | `READ_MEDIA_AUDIO` | To list recordings made before a reinstall. Refusing it only hides those. |
 | `READ_EXTERNAL_STORAGE` | Android 12 only, which has no `READ_MEDIA_AUDIO`: the same, to list recordings made before a reinstall. It covers photos and videos too; JemRec reads only its own folder. Refusing it only hides those. |
-| `READ_CALL_LOG`, `READ_CONTACTS` | Optional. The only way to know who a call was with: to label a recording, to name a file after the caller or their number, to record or leave out a call by who it was with, and, for the call log, to notice a call that went unrecorded. |
+| `READ_CALL_LOG`, `READ_CONTACTS` | Optional. The only way to know who a call was with: to label a recording, to name a file after the caller or their number, to record or leave out a call by who it was with, to tell the answering machine a stranger from someone you know, and, for the call log, to notice a call that went unrecorded. |
 | `MANAGE_ONGOING_CALLS` | For exact call tracking. Not one an app can ask for: the daemon allows it, as the shell, while the switch is on. Android then tells JemRec when each call is answered and ends. Tracking acts on a call in one case only: it hangs up the answering machine's call if the recorder is lost mid-message. The machine's answering is the recorder's, as the shell. Android also shows it other apps' calls that go through its call service, as WhatsApp's and Meet's do; from Android 14 it counts them for the recorder, to know whether one holds the phone's audio, and keeps nothing of them. |
 | `USE_FULL_SCREEN_INTENT` | Keeps Ask first's question on screen during a call until you answer it, on phones that show pop-ups as Android does; without it, a minute. Given at install; if you turn it off in Android's settings, the question still waits in the shade, and in Ask first home says what it costs. Not used while the button over calls asks. |
 | `SYSTEM_ALERT_WINDOW` | For Ask first's *Record button over calls*, and nothing else is drawn with it. Not held until you switch the button on: the recorder then allows it, as the shell, or Android's own page does (*Display over other apps*); switched off, the recorder takes it back, and where none is running JemRec says it is still allowed. |
@@ -7641,7 +7995,7 @@ anything reads it (`PcmCopy`). Share's conversion mixes both sides on its own
 copy, and copies each encoded frame out before the muxer, which keeps a buffer
 until its writer's thread has taken it (`MediaAdapter::pushBuffer`). A release
 now gives an exception, handled as a file that could not be decoded: the
-waveform comes at its next turn, the silence check says nothing for that call,
+waveform comes at its row's next turn, the silence check says nothing for that call,
 or Share says it could not prepare the recording. The samples, the levels, the
 silence check's numbers and Share's AAC frames are the same as 1.9's, byte for
 byte (40 recordings, and five shared both ways, on the 12 and 17 emulators,
@@ -7674,7 +8028,7 @@ both debug builds; `decoder_pause` passed on 12 and 13 on the shrunk build (the
 watchdog fired 5 times on each, the app lived).
 
 **Checked.** The release check `decoder_pause` stops the app for 4 s while the
-list works out its waveforms, and holds its decoders' reads, and each chunk
+list works out its rows' waveforms, and holds its decoders' reads, and each chunk
 before it goes on, from then (the debug build's hold), until on 12 and 13 the
 watchdog has fired five times, 40 stops at most (three stops on 14 to 17,
 which have no such test): a thread of 1.9's parks there with a buffer out,

@@ -470,6 +470,14 @@ hear what you said and then a beep, nothing else.
   answer first.
 - **With Do Not Disturb on** — after two rings, about 5 seconds, for callers Do
   Not Disturb would silence. Callers it lets through ring as usual.
+- **Numbers not in your contacts** — the same delay as everyone, or **At
+  once**. At once, your phone may still ring for a moment. Hidden numbers count
+  too; a number you have called from this phone rings as usual, while your call
+  log still shows that call. It needs your call log and contacts, and asks for
+  them there: without them, or when a lookup fails, the phone rings as it does
+  for everyone. Spam callers hear your greeting too. With Do Not Disturb on,
+  these numbers are still answered at once. If your phone screens unknown
+  callers itself, as some Pixels do, use one or the other.
 - **Answer on** — with two SIMs, which one: your default for calls, or both.
 - **Longest message** — how long a caller can speak after the beep: 30 seconds,
   1 minute or 2 minutes. Then JemRec hangs up, and the message is saved. Or
@@ -480,9 +488,10 @@ hear what you said and then a beep, nothing else.
 **Who it answers** is not a setting of its own: a caller that **Whose calls to
 record** leaves out is not answered. It never answers while you are on another
 call - a phone call, a messenger call or a meeting - while roaming, or while
-recording is off, and a caller JemRec cannot identify is left to ring. It needs
-Exact call tracking: turning tracking off with the machine on asks first, then
-turns both off.
+recording is off, and where you leave anyone out there, a caller JemRec cannot
+identify is left to ring. A call that rings just as another ends is answered
+too. It needs Exact call tracking: turning tracking off with the machine on
+asks first, then turns both off.
 
 **After you call an emergency number** it stands down for a day, so an
 emergency service calling you back - from any number - rings until you can pick
@@ -571,8 +580,8 @@ Recordings are listed newest first, under **Today**, **Yesterday** and
 it - says on each part which it is: **Part 1 of 2**. Tap a recording to play it
 inside the app. Its waveform appears under the row - tall where someone is
 talking, flat where it is quiet - and a tap or a drag on it goes to that place.
-A call's waveform is worked out as it is saved, and an older recording's while
-the app is open; one played before then has a plain slider for a moment - about
+A call's waveform is worked out as it is saved, and an older recording's once
+it is on screen; one played before then has a plain slider for a moment - about
 two and a half seconds for a 30-minute call. The chevron beside it folds the
 player away. The share button offers the original file or a converted copy that
 plays anywhere - with both sides in both ears, as JemRec plays it, while that
@@ -659,25 +668,28 @@ The **Calls** tab, beside Recordings, is your phone's call log, under the same
 day headings. A call that was recorded has the ▶ beside its length and plays on
 a tap; one the answering machine took says **Message**. A call that was not
 says why, where JemRec knows: **In Recently deleted**, **Recording deleted**,
-**Left out by your settings**, **Too short**, **Recorded, not saved yet**
-(still on the recorder, collected when it can be - and right after a call, for
-the seconds until it is saved), **Recording was off**, **Ask first, not
-recorded**, **Hung up during the greeting**, **You hung up at the greeting**,
-**Answering machine test**. **Not recorded**, in red, means recording was on
-and automatic and nothing was saved, or that no call audio came through in a
-call you recorded — run the self-test. **Recording was off** is also said for a
-call that ended with recording switched off. **Greeting could not play**, in
-red too, means the answering machine answered and hung up without taking a
-message - the greeting would not play, or your microphone would not mute — run
-its test call. JemRec remembers deleted and left-out calls for a week, so it
-says this only for the last week. **No recording** is an older call, or one
-from before JemRec kept track, with no guess at why. Missed, declined and
-blocked calls are marked as such. A call the answering machine took that left
-no message, unless you hung up yourself, is missed too, as your phone's call
-log has it, with what came of it: **Hung up during the greeting** or **Greeting
-could not play**. One that left a message shows as its message, as any
-recording does. Calls Google Meet puts in the call log are not phone calls and
-are not listed: see Messenger calls.
+**Recording out of reach** (the folder it was saved in could not be reached -
+moved, deleted, on a drive taken out, its access taken back, or no longer the
+folder chosen: the recording may be there still), **Left out by your
+settings**, **Too short**, **Recorded, not saved yet** (still on the recorder,
+collected when it can be - and right after a call, for the seconds until it is
+saved), **Recording was off**, **Ask first, not recorded**, **Hung up during
+the greeting**, **You hung up at the greeting**, **Answering machine test**.
+**Not recorded**, in red, means recording was on and automatic and nothing was
+saved, or that no call audio came through in a call you recorded — run the
+self-test. **Recording was off** is also said for a call that ended with
+recording switched off. **Greeting could not play**, in red too, means the
+answering machine answered and hung up without taking a message - the greeting
+would not play, or your microphone would not mute — run its test call. JemRec
+remembers deleted and left-out calls for a week, so it says this only for the
+last week. **No recording** is an older call, or one from before JemRec kept
+track, with no guess at why. Missed, declined and blocked calls are marked as
+such. A call the answering machine took that left no message, unless you hung
+up yourself, is missed too, as your phone's call log has it, with what came of
+it: **Hung up during the greeting** or **Greeting could not play**. One that
+left a message shows as its message, as any recording does. Calls Google Meet
+puts in the call log are not phone calls and are not listed: see Messenger
+calls.
 
 Its chips work as the Recordings tab's, with **Not recorded** for the calls
 that connected and were not recorded; its search finds a name or a number. When
@@ -946,7 +958,7 @@ The header is the honest indicator:
 | **Cannot record** · Battery Restricted · tap to allow | Ask first, with JemRec's battery use set to Restricted and exact call tracking off: Android does not let JemRec put its question up, so no call is recorded. Tap the line for App info, and allow its background use on its battery page. |
 | **Cannot record** · Tap to turn on notifications | Ask first asks in a notification, and JemRec's notifications - or that one, Record this call? - are off in Android's settings, so no call is being recorded. Tap the line to turn them on - or switch on Record button over calls, which asks without them. |
 | **Starting...** | Rebuilding the recorder. A few seconds. |
-| **Checking...** | JemRec has just opened and is looking at the recorder and your recordings. No mark is lit until it knows: a moment, or a few seconds with the recorder down or a folder you chose. |
+| **Checking...** | JemRec has just opened and is looking at the recorder and your recordings. No mark is lit until it knows: a moment, or a few seconds with the recorder down - longer the first time it reads a large folder of your own. Your recordings show as soon as they are read, without waiting for the recorder. |
 | **Off** · Tap the button to record calls | You turned the switch off. |
 | **Off** · Debugging off · turn on over Wi-Fi | You turned the switch off with When JemRec is off set to Turn all debugging off. Turning it on needs Wi-Fi, unless a debugging port has been opened (by Start without Wi-Fi, or by a computer or another app); then the line is the plain one above. |
 
@@ -1002,8 +1014,8 @@ settings the header marks wearing the same mark. Until you allow it, a **Show
 who called** card sits at the top: it labels each recording with the contact's
 name and photo, or the number when they are not in your contacts, and lets
 JemRec tell you if a call went by unrecorded. It needs your call log and
-contacts, and is asked for in the app rather than at install. Say no and
-everything still works, with the time as each recording's headline.
+contacts, and is asked for in the app rather than at install. Say no and calls
+are still recorded, with the time as each recording's headline.
 
 **Recording**
 

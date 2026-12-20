@@ -124,7 +124,7 @@ class RecordingSaverTest {
         assertArrayEquals(content(0 until 50), fakes.file(name).readBytes())
         assertEquals(listOf(file), fakes.deleted)
         // Noted before the recorder's copy goes, for the missed-call check.
-        assertEquals(listOf(Recorded(t, true, 1)), ledgerAtDelete!!.recordings)
+        assertEquals(listOf(Recorded(t, true, 1, place = "app")), ledgerAtDelete!!.recordings)
         assertEquals(listOf(name), announced)
         assertTrue(logged("save: wrote 50 packets, 1.0s from $file"))
         assertTrue("the work file is gone", workFiles().isEmpty())
@@ -273,7 +273,7 @@ class RecordingSaverTest {
         val saved = save(file, incoming = false) as Outcome.Saved
         assertEquals(dateName(t, false), saved.name)
         assertFalse(saved.incoming)
-        assertEquals(listOf(Recorded(t, false, 0)), ledger().recordings)
+        assertEquals(listOf(Recorded(t, false, 0, place = "app")), ledger().recordings)
     }
 
     @Test fun aNameWithNoStartIsSavedAsNow() {
@@ -532,7 +532,8 @@ class RecordingSaverTest {
         assertEquals(Outcome.NotAnswered, save(file, incoming = false))
         assertTrue(fakes.fetched.isEmpty())
         assertEquals(listOf(file), fakes.deleted)
-        assertEquals(listOf(Recorded(t, false, 0)), ledger().recordings)
+        // No recording anywhere: no place to ask whether it is gone (1.19.1).
+        assertEquals(listOf(Recorded(t, false, 0, place = PlacesAnswered.GONE)), ledger().recordings)
         assertEquals(listOf(file), announced)
         assertTrue(logged("save: $file was never answered - only ringing, not saved"))
     }
@@ -669,6 +670,101 @@ class RecordingSaverTest {
         assertEquals(listOf(file), fakes.deleted)
     }
 
+    /** A call that rang as the one before ended, in the file of that one -
+     *  Android 16 with the ringer silent - and picked up seconds later:
+     *  each saved. */
+    @Test fun aCallThatRangAsTheOneBeforeEndedIsSavedFromItsFile() {
+        track(CallTracking.Tracked(t - 10_000, true, "+380501111111", listOf(t), t + 8_000))
+        track(CallTracking.Tracked(t + 8_300, true, "+380502222222", listOf(t + 13_000), t + 20_000))
+        val file = recfile()
+        fakes.files[file] = stream(1_000)
+        save(file) as Outcome.Saved
+        assertEquals(listOf(t to 8, t + 13_000 to 7), ledger().recordings.map { it.startMillis to it.seconds }.sortedBy { it.first })
+    }
+
+    /** ...and one with a file of its own, being written as the one before is
+     *  saved: that one's alone, and left out by the rules, nothing of it is
+     *  saved, and nothing called a recording with no audio. */
+    @Test fun aCallWithAFileOfItsOwnIsNotSavedFromTheOneBefore() {
+        ruled(number = "+380502222222", at = t + 8_300).known["+380502222222"] = 7L to "Mum"
+        track(CallTracking.Tracked(t - 10_000, true, "+380501111111", listOf(t), t + 8_000))
+        track(CallTracking.Tracked(t + 8_300, true, "+380502222222", listOf(t + 8_500), 0L))
+        val file = recfile()
+        fakes.files[file] = stream(400)
+        fakes.listing = listOf(file)
+        fakes.listingOpen = listOf(recfile(at = t + 8_566))
+        assertEquals(Outcome.Skipped, save(file))
+        assertTrue(fakes.published.isEmpty())
+        assertEquals(listOf(t), ledger().accounted.map { it.startMillis })
+        assertEquals(listOf(file), fakes.deleted)
+    }
+
+    /** A call the rules leave out, dialled after the recorder came back in
+     *  the middle of another: in the second of that one's two files, and the
+     *  first one's save, which finds it by Telecom's account, notes it by its
+     *  own start. Taken for a recording of its own, it stayed inside the kept
+     *  call's (review of 1.20's fixes). */
+    @Test fun aCallLeftOutOfTheFirstFileIsLeftOutOfTheSecond() {
+        ruled(number = "+380501111111").known["+380501111111"] = 7L to "Mum"
+        track(CallTracking.Tracked(t - 10_000, true, "+380501111111", listOf(t, t + 16_000), t + 20_000))
+        val dialled = CallTracking.Tracked(t + 10_000, false, "+380502222222", listOf(t + 11_000), t + 15_000)
+        track(dialled)
+        val first = recfile()
+        fakes.files[first] = stream(250)
+        assertTrue(save(first) is Outcome.Saved)
+        assertEquals(listOf(dialled.id), ledger().skipped.map { it.startMillis })
+
+        val second = recfile(at = t + 6_000, tag = "_joined")
+        fakes.files[second] = stream(700)
+        val saved = save(second, part = true) as Outcome.Saved
+
+        // Up to the other call's answer, and from this one taken up again.
+        assertArrayEquals(content(0 until 250) + content(500 until 700), fakes.file(saved.name).readBytes())
+    }
+
+    /** A message's caller who said nothing, and had gone before the call that
+     *  rang meanwhile was picked up: that one is saved, and this one is noted
+     *  as the machine's, not left for the missed-call check to tell of. */
+    @Test fun aWordlessMessageBeforeACallPickedUpIsAccountedFor() {
+        track(CallTracking.Tracked(t - 10_000, true, "+380501111111", listOf(t), t + 8_000))
+        track(CallTracking.Tracked(t + 7_000, true, "+380502222222", listOf(t + 13_000), t + 20_000))
+        val file = recfile(tag = "_from12500")
+        fakes.files[file] = stream(1_000)
+        assertTrue(save(file) is Outcome.Saved)
+        assertEquals(listOf(t + 13_000), ledger().recordings.map { it.startMillis })
+        assertEquals(listOf(t), ledger().greetingHangUps.map { it.startMillis })
+    }
+
+    /** ...and noted only once every call picked up is saved: the next
+     *  collection took the file for saved before, and deleted it with the one
+     *  that was not. */
+    @Test fun aWordlessMessageIsNotNotedWhileACallOfItsFileIsUnsaved() {
+        track(CallTracking.Tracked(t - 10_000, true, "+380501111111", listOf(t), t + 8_000))
+        track(CallTracking.Tracked(t + 7_000, true, "+380502222222", listOf(t + 13_000), t + 20_000))
+        track(CallTracking.Tracked(t + 14_000, true, "+380503333333", listOf(t + 16_000), t + 18_000))
+        val file = recfile(tag = "_from12500")
+        fakes.files[file] = stream(1_000)
+        fakes.unpublishable = setOf(dateName(t + 16_000, true))
+        save(file)
+        assertTrue(ledger().accounted.isEmpty())
+        assertTrue(fakes.deleted.isEmpty())
+        fakes.unpublishable = emptySet()
+        save(file)
+        assertEquals(setOf(t + 13_000, t + 16_000), ledger().recordings.map { it.startMillis }.toSet())
+        assertEquals(listOf(t), ledger().greetingHangUps.map { it.startMillis })
+    }
+
+    /** ...and one who said something is saved beside it. */
+    @Test fun aMessageBeforeACallPickedUpIsSavedBesideIt() {
+        track(CallTracking.Tracked(t - 10_000, true, "+380501111111", listOf(t), t + 8_000))
+        track(CallTracking.Tracked(t + 7_000, true, "+380502222222", listOf(t + 13_000), t + 20_000))
+        val file = recfile(tag = "_from4000")
+        fakes.files[file] = stream(1_000)
+        assertTrue(save(file) is Outcome.Saved)
+        assertEquals(setOf(t, t + 13_000), ledger().recordings.map { it.startMillis }.toSet())
+        assertTrue(ledger().greetingHangUps.isEmpty())
+    }
+
     /** ...and a kept part with no audio in it: the file goes, and the
      *  left-out call is noted as it goes. */
     @Test fun aKeptPartWithNoAudioNotesTheLeftOutCallAsTheFileGoes() {
@@ -706,7 +802,7 @@ class RecordingSaverTest {
         val saved = save(file, incoming = false) as Outcome.Saved
         assertArrayEquals(content(250 until 450), fakes.file(saved.name).readBytes())
         assertEquals(4.0, saved.seconds, 1e-9)
-        assertEquals(listOf(Recorded(t, false, 4)), ledger().recordings)
+        assertEquals(listOf(Recorded(t, false, 4, place = "app")), ledger().recordings)
     }
 
     @Test fun callWaitingIsSavedOneFilePerCall() {
@@ -728,7 +824,7 @@ class RecordingSaverTest {
         // The last part is what the save says it saved.
         assertEquals(other, saved.name)
         assertEquals(t + 10_000, saved.startMillis)
-        assertEquals(setOf(Recorded(t, true, 10), Recorded(t + 10_000, true, 5)), ledgerAtDelete!!.recordings.toSet())
+        assertEquals(setOf(Recorded(t, true, 10, place = "app"), Recorded(t + 10_000, true, 5, place = "app")), ledgerAtDelete!!.recordings.toSet())
         assertEquals(listOf(first, other), announced)
         assertEquals(listOf(file), fakes.deleted)
         assertTrue(logged("save: wrote 500 packets, 10.0s from $file"))
@@ -796,7 +892,7 @@ class RecordingSaverTest {
         assertTrue(saved.message)
         assertArrayEquals(content(100 until 500), fakes.file(saved.name).readBytes())
         assertEquals(setOf(saved.name), MessageMarks.all(context))
-        assertEquals(listOf(Recorded(t, true, 8)), ledger().recordings)
+        assertEquals(listOf(Recorded(t, true, 8, place = "app")), ledger().recordings)
     }
 
     @Test fun aCallTakenOverIsSavedFromThereAsAnOrdinaryCall() {
@@ -1585,7 +1681,7 @@ class RecordingSaverTest {
         assertEquals(listOf(file, file), fakes.fetched)
         assertTrue(other in fakes.published)
         assertEquals(listOf(file), fakes.deleted)
-        assertEquals(setOf(Recorded(t, true, 10), Recorded(t + 10_000, true, 5)), ledger().recordings.toSet())
+        assertEquals(setOf(Recorded(t, true, 10, place = "app"), Recorded(t + 10_000, true, 5, place = "app")), ledger().recordings.toSet())
     }
 
     @Test fun aCopyTheRecorderWouldNotDeleteIsSavedAndLeftForNextTime() {

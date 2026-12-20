@@ -9,6 +9,7 @@ import com.jemcik.jemrec.calls.VoipApps
 import com.jemcik.jemrec.playback.PlayThrough
 import com.jemcik.jemrec.recorder.OffMode
 import com.jemcik.jemrec.recordings.FileNames
+import com.jemcik.jemrec.recordings.PlacesAnswered
 import com.jemcik.jemrec.recordings.RecordingQuality
 import com.jemcik.jemrec.recordings.Recording
 import com.jemcik.jemrec.setup.Setup
@@ -192,6 +193,9 @@ data class UiState(
      *  it: the button cannot show without. Null while not known: before the
      *  first reading, and while the recorder is asked to allow it. */
     val overlayAllowed: Boolean? = null,
+    /** The recorder being asked for it, or to take it back, since a flip of
+     *  the switch: a reading says nothing of it meanwhile. */
+    val overlayAsked: Boolean = false,
     /** Whether the user chose to hide Android's debugging notification. */
     val debugNotificationHidden: Boolean = false,
     /** Whether a notification with Play, Share and Delete follows each call. */
@@ -274,6 +278,9 @@ data class UiState(
     val callsNarrowing: CallsNarrowing = CallsNarrowing(),
     /** What is in Recently deleted, soonest to go first. See Trash. */
     val trashed: List<Recording> = emptyList(),
+    /** Which places recordings are in answered the last reading: where
+     *  one did not, a recording in neither list may be there still. */
+    val placesAnswered: PlacesAnswered = PlacesAnswered(),
     /** Which tab of the home screen is showing. */
     val homeTab: HomeTab = HomeTab.RECORDINGS,
     /** The call log, matched to recordings. Read only while the Calls tab is
@@ -344,6 +351,13 @@ data class UiState(
      * makes, not.
      */
     val listUnread: Boolean = false,
+    /** The recorder not heard from yet in this window: a reading's other half
+     *  (Reading), seconds behind the lists while it is down. Until it is in,
+     *  [daemonRunning] is its default and not the recorder's word: the header
+     *  says Checking, Settings' lines on the recorder say it is being
+     *  checked, and nothing is started for its being down. Set as
+     *  [listUnread] is. */
+    val recorderUnread: Boolean = false,
     /** The call log not read yet in this window: it is read only by a
      *  reading taken while the Calls tab is up (Reading), and until the
      *  first such landed the tab said "No calls in the call log yet."
@@ -389,7 +403,10 @@ data class UiState(
      *  until worked out, or for one that cannot be - the plain scrubber then. */
     val waveform: List<Float>? = null,
     val log: String = "",
-)
+) {
+    /** Whether every place answered the last reading. */
+    val everyPlaceAnswered: Boolean get() = placesAnswered.all
+}
 
 /** RecVoIP: the home tabs offered. The Calls tab is the phone's call log, which
  *  has no messenger calls in it: with regular calls off it is left out. */

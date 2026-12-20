@@ -1,6 +1,6 @@
 # RecVoIP
 
-RecVoIP is a modified build of JemRec 1.19. The original notices and Apache 2.0 license are in NOTICE.md and LICENSE.
+RecVoIP is a modified build of JemRec 1.20. The original notices and Apache 2.0 license are in NOTICE.md and LICENSE.
 
 ## Build
 
@@ -18,6 +18,10 @@ Both automatic deletion rules for live recordings default to off. Items you manu
 ## Changes from JemRec 0.29
 
 The modified sources add a messenger-only recorder mode and separate Android application identity, shell process, loopback port and storage names. They also add the first-run folder picker, enable the four requested messengers by default, and use the supplied RecVoIP launcher artwork. The original app's language remains English.
+
+## 1.20-recvoip (2026-12-20)
+
+JemRec 1.19.1, 1.19.2 and 1.20 merged: a recording in a folder out of reach says so; the Recordings and Calls tabs open sooner; the answering machine can answer numbers not in your contacts at once (Answering machine, Numbers not in your contacts). Their new texts say RecVoIP and are in the Russian dictionary.
 
 ## 1.19-recvoip (2026-12-18)
 

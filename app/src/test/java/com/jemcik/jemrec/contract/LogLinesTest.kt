@@ -169,6 +169,9 @@ class LogLinesTest {
             // ours (review r11c, L2).
             "Process:",
             "Timestamp:",
+            // Android's refusal of a moved folder, in the exception the app
+            // logs (folder_out_of_reach on 17, 1.19.2).
+            "Permission Denial: opening provider com.android.externalstorage",
             // The check's own stand-in for the user, while adbd is down
             // (USER_ON, off_after_call): its lines, not the app's.
             "never off",
@@ -296,6 +299,17 @@ class LogLinesTest {
                 "autoConnect: CONNECTED on" to listOf("\"autoConnect: \${attempt.line()}\"", "CONNECTED,", "append(\" on \")"),
                 // The debug op connect's answer, as the receiver logs it.
                 "diag[connect] connected" to listOf("\"diag[\$op] \$it\"", "{ \"connected\" }"),
+                // A notification's Play while a place did not answer: the
+                // link's kind, then the rest (folder_out_of_reach).
+                "link: PLAY for a recording not listed while a place did not answer; its notice kept" to listOf(
+                    "\"link: \${link.kind} for a recording not listed while a place did not answer; its notice kept\"",
+                    "PLAY, SHARE",
+                ),
+                // The recorder's delete of a file, by its name, and whether
+                // it went (Commands.java): what deleted_since_the_hold reads
+                // after the name. " -> true" was in the sources only by
+                // chance (1.19.1's review).
+                "-> true" to listOf("Ln.i(\"session: delete \" + name + \" -> \" + ok);"),
                 // Our wake lock's tag, as the power dump quotes it.
                 "'jemrec:ear'" to listOf("LOCK_TAG = \"jemrec:ear\""),
                 // The service says each audio mode it hears (modeChanged).

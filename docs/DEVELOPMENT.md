@@ -112,7 +112,7 @@ both.
 
 ## Tests
 
-3883 JVM tests, no device needed - 2981 for the app, 890 for the daemon and
+4072 JVM tests, no device needed - 3119 for the app, 941 for the daemon and
 12 for the ADB client:
 
     ./gradlew test
@@ -243,10 +243,13 @@ a picker's answer is taken at once
 its session answers, Share, and the log (`PlaybackAndShareTest`); the four
 Allow buttons for the call log, the narrowing line, the search's focus and
 the list's next page and its place when the phone is turned
-(`ListScreensTest`). Two moments no reading reaches: a waveform fill-in's
-run ending, stood in for by a seam (`WaveformFillTest`), and the view
-model's own end, through a `ViewModelStore` as an activity ends it
-(`GreetingPreviewClosedTest`).
+(`ListScreensTest`). A reading's two halves, each on screen without the
+other - a recorder that keeps its answer, a list that takes its time
+(`ReadingTest`); the rows on screen asking for their waveforms, newest
+first (`WaveformFillTest`); and which files a reading opens for their
+lengths, by its own log line (`RecordingLengthsTest`). One moment no
+reading reaches: the view model's own end, through a `ViewModelStore` as an
+activity ends it (`GreetingPreviewClosedTest`).
 
 **The recorder's decisions and its protocol** (from 0.31, in
 `shellserver/tests`): when a call is recorded, asked about or left out, the
@@ -457,7 +460,7 @@ The script's own decisions are tested off any emulator, in CI too:
 
     python3 -m unittest discover -s tools/tests
 
-Those 332 tests cover the picks it would have made for releases on main (1.10
+Those 346 tests cover the picks it would have made for releases on main (1.10
 on two AVDs, 1.13.1 in depth and breadth, 1.3 and 1.12 everything), nothing
 for a change that reaches neither the APK nor a check, 1.16.1's
 change to the runner taking every check, each check's code key moved by its
@@ -605,7 +608,9 @@ put right.
 
 Every check's tries are kept across runs (`~/.cache/jemrec/emulator-checks.tsv`,
 with the tree, the first try's seconds, its fault and its message's first
-line, the run's tier, and the last try's fault after a rerun; a
+line, the run's tier, and the last try's fault after a rerun; a try that
+passed but for one fault and had the radio's put right too names both,
+joined by "+" (1.19.1); a
 `--no-retry` run is not kept) - Android's guide:
 "keep track of and fix flaky tests". Three past "flakes" here were bugs
 (answer_during_voip on Android 12 failed 4 runs of 5, 0.24).
@@ -631,7 +636,10 @@ ends the run, every check reported:
   afresh. The two numbers are cancelled before every check too, and a race in
   a check that passed is put right before the next - in one that passed but
   for the audio server's crash too, before its rerun, where its call was
-  laid at the check's door (1.16.1's review round 2).
+  laid at the check's door (1.16.1's review round 2). A dial dropped in the
+  same try (below) is named before the race and put right as it is, by a
+  boot, which ends both: the race's repair neither ends a call dialled out
+  nor reads a list after one (1.19.1).
 - **The audio server's crash** (`audioserver_patchtrack`, the 17 image):
   SIGSEGV in `PatchTrack::getNextBuffer` as a call ends, Telecom giving up
   its audio focus - 25 times in 66 minutes of 1.13.1's run - or under it a
@@ -714,7 +722,9 @@ ends the run, every check reported:
   nothing to the radio, and the list then holds the call, a HANGUP after
   it. The repair: the AVD booted afresh, as the console ends no call
   dialled out - after a check that passed with one too, before the next,
-  as for the race.
+  as for the race. Found in a try with a race too, it is the one named in
+  the try's row - beside the fault, where the try passed but for one - and
+  put right, the boot ending the race's call as well (1.19.1).
 - **A save line lost** (`save_line_lost`): logcat never kept the app's line
   saying it wrote a recording, the line the checks read a save by. On the
   Android 16 AVD, 2026-11-30, in `battery_restricted`: the same thread's
@@ -852,8 +862,16 @@ yourself, left answered with no missed-call notification
 (`greeting_hangup_by_user`), the recorder killed mid-message and the message's
 call hung up by the call's own service, its file saved as a message and the
 mute given back by the recorder started again (`message_recorder_lost`), a caller
-the rules leave out left to ring, a phone
-call ringing over a messenger call left to ring (a stand-in call from
+the rules leave out left to ring, a stranger answered at once where that is
+chosen, once more with JemRec's process ended first, while a contact, a
+number the user has called, and a stranger with the call log taken back are
+given the usual five seconds - the app's decision and the recorder's timer
+read, the call then ended (`answer_strangers`, 1.20: it prints how long the
+phone rang), a call that rings as the user's own ends, and one as a message
+ends, each answered, and one that rings as a message ends picked up by hand,
+the microphone open in it, each call recorded on its own (`answer_after_call`,
+1.20; not a call that rings while another is up, which the emulator's modem
+never rings), a phone call ringing over a messenger call left to ring (a stand-in call from
 `shellserver/probe`, built by the script if need be), a caller left to ring
 in the day after an emergency call (the pause set as the call tracker sets it;
 no emergency number is dialled), in Ask first a call taken over: the
@@ -905,8 +923,9 @@ after their copy, yours where before - 20 to 250 ms (200 for your side), the
 last search within 2 ms of that and the move in the recorder's own log (or
 settled on, its move waiting for a quiet moment at the end), or nothing
 found where it can be (within 20 ms of their copy, or its best within 25
-ms, or beyond the range in the second call), then a second call aimed at the other side of
-their copy by the first's delay, one call at least lined up (`ear_echo`,
+ms, or beyond the range in the second call), then a second call aimed at the other
+side of their copy by the first's delay - or, where the first moved nothing, at your
+side, 40 ms - one call at least lined up (`ear_echo`,
 Android 14 and later; 1.18.2); a phone call moved to the mixer for 24 s with a
 voice at -40 dBFS fed to the microphone and the stand-in's talker from 8 s: Copy
 a report saying, read during the call, that its last stretch went into the
@@ -930,7 +949,7 @@ ended mid-call and brought back by the call's own watch, both parts saved as
 one call and told once, and a call ended while its recorder is down ended
 from the audio mode (1.5 s out), what the recorder left saved as a part
 (`messenger_recorder_lost`, Android 14 and later). Then a call's waveform, kept as it is
-saved; the list working out its waveforms with the app stopped 4 s mid-decode,
+saved; the list working out its rows' waveforms with the app stopped 4 s mid-decode,
 its decoders' reads and output held from then - on Android 12 and 13 until Android's codec
 watchdog has taken a decoder away five times, 40 stops at most - the app living
 through each and, opened afresh, working its first waveforms out again
@@ -1299,7 +1318,17 @@ app op) said in Ask first - and not while they are allowed - its Turn on on
 their own page (`notifications_off`,
 Android 13 and later); a picked folder
 deleted, the next call saved in the standard folder with a notification and
-home's notice saying so (`folder_lost`); and the recorder ended mid-call,
+home's notice saying so (`folder_lost`); a picked folder moved away
+after a call, the notification's Play keeping the notice - the app's log
+saying it kept it for a place that did not answer - the Calls tab reading
+the call out of reach and its waveform's file untouched, then the folder
+moved back - and on Android 17, which takes the access away with the
+folder, chosen again: the recording listed and not in Recently deleted, the
+call read as recorded, its waveform the same file (`folder_out_of_reach`,
+1.19.1); a picked folder of 300 recordings, the first opening of the list
+reading each file's length, the next none, one more after a file was
+written, and waveforms worked out for the rows on screen only
+(`folder_of_many`, 1.19.2); and the recorder ended mid-call,
 brought back while the call is up by the call's own watch, said in the call's
 notification, both parts saved and neither said to have stopped early, the
 call's one notification saying it is in two parts -

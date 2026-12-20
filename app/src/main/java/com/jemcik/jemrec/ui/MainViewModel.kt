@@ -5,6 +5,7 @@ import android.app.Application
 import android.content.ComponentName
 import android.net.Uri
 import android.os.Build
+import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
@@ -93,7 +94,7 @@ class MainViewModel @JvmOverloads constructor(
 
     /** The one Android's factory makes, with the window's saved state - the
      *  constructor lifecycle's own R8 rules keep. */
-    constructor(app: Application, saved: SavedStateHandle) : this(app, UiState(listUnread = true, callsUnread = true), saved = saved)
+    constructor(app: Application, saved: SavedStateHandle) : this(app, UiState(listUnread = true, callsUnread = true, recorderUnread = true), saved = saved)
 
     // Whether messenger calls can work here is known at once (a cached
     // permission check): the Settings card must not show their switches'
@@ -103,7 +104,7 @@ class MainViewModel @JvmOverloads constructor(
 
     init {
         // The settings as saved, at once: preferences, quick enough here.
-        // The window's first reading takes seconds, and until it landed the
+        // The window's first reading can take seconds, and until it landed the
         // header drew the defaults - JemRec on, Every call - whatever was
         // chosen (review, 2026-11-18). For any view model made with nothing
         // read yet - Android's, and a test's that starts unread - the saved
@@ -197,8 +198,6 @@ class MainViewModel @JvmOverloads constructor(
     /** A reading of everything, for callers that only want the screen to
      *  catch up (Reading.refresh). */
     fun refresh() = reading.refresh()
-
-    private suspend fun refreshNow() = reading.now()
 
     /**
      * Prove the recording chain end to end, without ringing anyone.
@@ -297,12 +296,23 @@ class MainViewModel @JvmOverloads constructor(
             val app = getApplication<Application>()
             when (link.kind) {
                 DeepLink.Kind.PLAY, DeepLink.Kind.SHARE -> {
-                    refreshNow()
+                    reading.lists()
                     // Or under the name this version gave it as the list was
                     // read, its notification still on the old one
                     // (HonorRenames).
                     val recording = _state.value.recordings.firstOrNull { it.name == link.name }
                         ?: link.name?.let(FileNames::honorRenamed)?.let { renamed -> _state.value.recordings.firstOrNull { it.name == renamed } }
+                    if (recording == null && !_state.value.placesAnswered.answered(link.place)) {
+                        // Maybe in a place that did not answer - a chosen
+                        // folder's access lost: its notice and Share copy
+                        // stay, for when it answers again (1.19's lows, E1).
+                        // Its own place, which the link says: one place
+                        // silent kept every gone recording's notice up
+                        // (1.19.1's review).
+                        Log.i("JemRec", "link: ${link.kind} for a recording not listed while a place did not answer; its notice kept")
+                        tell("RecVoIP could not reach the folder that holds that recording")
+                        return@launch
+                    }
                     if (recording == null) {
                         // Gone by another way than JemRec's: a file manager's.
                         link.name?.let { Trash.left(app, it) }
@@ -388,7 +398,7 @@ class MainViewModel @JvmOverloads constructor(
                 // The tap on the notice an after-call Delete left: Recently
                 // deleted, where the recording is, read afresh.
                 DeepLink.Kind.TRASH -> {
-                    refreshNow()
+                    reading.lists()
                     showScreen(Screen.TRASH)
                 }
                 // "Recording saved elsewhere"'s Choose again: home, its card
@@ -417,8 +427,9 @@ class MainViewModel @JvmOverloads constructor(
     /** Settings' Phone calls in mono is in view: asked once. */
     fun monoRevealed() = _state.update { it.copy(revealMono = false) }
 
-    /** The list's waveform fill-in stops with the screen (WaveformFill). */
-    fun stopFillingIn() = fill.stop()
+    /** The waveforms of the rows on screen worked out, for as long as this is
+     *  let run: while the screen is up (MainScreen; WaveformFill). */
+    suspend fun fillInWaveforms() = fill.whileShown()
 
     /** The screen came forward: the pairing watched from now on, and the
      *  player shows what the session plays (Playback.shown). */

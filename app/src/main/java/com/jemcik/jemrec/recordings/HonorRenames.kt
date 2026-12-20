@@ -30,13 +30,33 @@ internal object HonorRenames {
 
     private const val TAG = "JemRec"
 
-    /** [documents], the folder's files as just listed - listed again if any
+    /** [documents], the files of [tree] as just listed - listed again if any
      *  of them was renamed, and null if that listing failed: read as empty,
      *  the folder's old recordings were taken for gone through
-     *  (OldRecordingPages; review, 2026-11-18). */
+     *  (OldRecordingPages; review, 2026-11-18). The old names' after-call
+     *  notifications go after the renames, out of this one's lock: a
+     *  notice's going can wait for a Delete or Undo under way
+     *  (AfterCall.oneAtATime), which reads the folder through here - the
+     *  two locks taken the other way round (1.19.1's review, round 4). */
+    fun fix(
+        context: Context,
+        documents: List<FolderRecordings.Document>,
+        tree: Uri? = RecordingStore.treeUri(context),
+    ): List<FolderRecordings.Document>? {
+        val gone = mutableListOf<String>()
+        val listed = renameAll(context, documents, tree, gone)
+        gone.forEach { AfterCall.gone(context, it) }
+        return listed
+    }
+
     @Synchronized
-    fun fix(context: Context, documents: List<FolderRecordings.Document>): List<FolderRecordings.Document>? {
-        if (!FileNames.inHonorFolder(context)) return documents
+    private fun renameAll(
+        context: Context,
+        documents: List<FolderRecordings.Document>,
+        tree: Uri?,
+        gone: MutableList<String>,
+    ): List<FolderRecordings.Document>? {
+        if (!FileNames.isHonorFolder(tree)) return documents
         val names = documents.map { it.name }.toMutableSet()
         var renamed = 0
         var left = 0
@@ -50,7 +70,7 @@ internal object HonorRenames {
             val now = rename(context, doc.uri, to) ?: continue
             RecordingMarks.renamed(context, doc.name, now)
             // Its after-call notification, if one is up, acts on the old name.
-            AfterCall.gone(context, doc.name)
+            gone += doc.name
             names -= doc.name
             names += now
             renamed++
@@ -59,7 +79,7 @@ internal object HonorRenames {
         // would be said again at every read.
         if (renamed == 0) return documents
         Log.i(TAG, "honor names: renamed $renamed recording(s) for Honor's Phone app, $left left as they were: the name was taken")
-        return FolderRecordings.listing(context)
+        return FolderRecordings.listing(context, tree)
     }
 
     /** [uri] renamed [to]: the name it has now - a provider may make its own
