@@ -1199,3 +1199,10 @@ answering: on, after {0} s, strangers at once, greeting in the recorder	авто
 answering: on, after {0} s, strangers the same (no call log or contacts to tell them by), greeting in the recorder	автоответ:  вкл., через {0} с, незнакомым так же (нет журнала звонков или контактов), приветствие в модуле записи
 answering: on, after {0} s, strangers at once, greeting in the recorder, paused after an emergency call until {1}	автоответ:  вкл., через {0} с, незнакомым сразу, приветствие в модуле записи, на паузе после экстренного звонка до {1}
 Answers callers you don't know at once, others after {0} seconds	Незнакомым отвечает сразу, остальным — через {0} секунд
+RecVoIP is still off	RecVoIP всё ещё выключен
+Calls are not being recorded.	Звонки не записываются.
+The answering machine is off too.	Автоответчик тоже выключен.
+Turning RecVoIP on needs Wi-Fi.	Чтобы включить RecVoIP, нужен Wi-Fi.
+Remind me	Напоминать
+A notification after an hour, if RecVoIP is still off	Уведомление через час, если RecVoIP всё ещё выключен
+The phone did not offer to add the tile. Add it by hand: pull the Quick Settings panel all the way down, tap the pencil (Edit), and drag RecVoIP into the panel.	Телефон не предложил добавить плитку. Добавьте её вручную: полностью опустите панель быстрых настроек, нажмите карандаш («Изменить») и перетащите RecVoIP в панель.

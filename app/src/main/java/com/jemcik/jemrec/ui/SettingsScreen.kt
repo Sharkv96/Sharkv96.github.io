@@ -100,6 +100,7 @@ fun SettingsScreen(
 
     val haptics = LocalHapticFeedback.current
     val context = LocalContext.current
+    val view = androidx.compose.ui.platform.LocalView.current
     var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
     // Read with the rest of the state, on IO (Reading): both mean resolving
     // a dozen activities through the package manager.
@@ -531,7 +532,7 @@ fun SettingsScreen(
                     },
                     icon = SettingsIcons.Tile,
                     onClick = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        { addTile(context, vm::onTileAddAnswer) }
+                        { addTile(context, view, vm::onTileAddAnswer, vm::onTileNotOffered) }
                     } else {
                         null
                     },
@@ -1468,19 +1469,43 @@ fun DiagnosticsScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Mo
 /** Android 13 and later: ask the system to add the tile, in its own dialog,
  *  and hand its answer to [answered]. */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-private fun addTile(context: Context, answered: (Int) -> Unit) {
-    runCatching {
+private fun addTile(
+    context: Context,
+    view: android.view.View,
+    answered: (Int) -> Unit,
+    notOffered: () -> Unit,
+) {
+    var answer = false
+    val asked = runCatching {
         context.getSystemService(StatusBarManager::class.java).requestAddTileService(
             ComponentName(context, RecorderTile::class.java),
             "RecVoIP",
             Icon.createWithResource(context, R.drawable.ic_tile),
             context.mainExecutor,
         ) { result ->
+            answer = true
             Log.i("JemRec", "tile: add request answered $result")
             answered(result)
         }
     }.onFailure { Log.w("JemRec", "tile: could not ask to add it", it) }
+    if (asked.isFailure) {
+        notOffered()
+        return
+    }
+    // RecVoIP: some phones (Honor's MagicOS among them) take the request and
+    // show nothing, and never answer. Android's offer is a dialog over this
+    // window, so a window that still has the focus a moment later, with no
+    // answer, means nothing was offered.
+    view.postDelayed({
+        if (!answer && view.hasWindowFocus()) {
+            Log.i("JemRec", "tile: no offer shown")
+            notOffered()
+        }
+    }, TILE_OFFER_WAIT_MS)
 }
+
+/** RecVoIP: how long Android's offer to add the tile gets to show up. */
+private const val TILE_OFFER_WAIT_MS = 2_000L
 
 /**
  * What Start fresh does, and what it cannot: the permissions allowed are

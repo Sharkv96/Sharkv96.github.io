@@ -443,8 +443,8 @@ def shoot(look: str, theme: str, wanted: set) -> None:
 
     # Settings > When JemRec is off, below Theme: the choice as this phone has
     # it, as the answering machine's screen is.
-    if "whenoff" in wanted and scroll_to("When JemRec is off") \
-            and tap("When JemRec is off", "the when-off row", exact=True):
+    if "whenoff" in wanted and scroll_to("When RecVoIP is off") \
+            and tap("When RecVoIP is off", "the when-off row", exact=True):
         grab(into / "whenoff.png")
         shell("input keyevent KEYCODE_BACK")
         time.sleep(1)
@@ -513,6 +513,11 @@ if __name__ == "__main__":
         sys.exit()
 
     asked = sys.argv[1:]
+    # Refused before the phone is touched: `--help` shot every screen instead,
+    # over pictures nobody meant to change (2026-12-21).
+    unknown = [a for a in asked if a not in {*LOOKS, *THEMES, *SCREENS}]
+    if unknown:
+        sys.exit(f"not a look, a theme or a screen: {' '.join(unknown)}\n{__doc__[__doc__.index('Run from anywhere'):]}")
     looks = [a for a in asked if a in LOOKS] or list(LOOKS)
     themes = [a for a in asked if a in THEMES] or list(THEMES)
     wanted = {a for a in asked if a in SCREENS} or set(SCREENS)

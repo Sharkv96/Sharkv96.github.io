@@ -70,4 +70,18 @@ class DictionaryTest {
         }
         assertTrue(Dictionary.parse(file.readText()).size > 500)
     }
+
+    /** RecVoIP: the way to add the tile by hand, said when the phone did not
+     *  offer it, and the off reminder (1.21) are said in Russian. */
+    @Test fun theTileHintAndTheOffReminderAreInRussian() {
+        val file = listOf("src/main/assets/${I18n.ASSET}", "app/src/main/assets/${I18n.ASSET}")
+            .map(::File).first { it.exists() }
+        val shipped = Dictionary.parse(file.readText())
+        assertTrue(shipped.translate(com.jemcik.jemrec.ui.TILE_BY_HAND).startsWith("Телефон не предложил"))
+        assertEquals("RecVoIP всё ещё выключен", shipped.translate(com.jemcik.jemrec.recorder.OffReminder.TITLE))
+        assertEquals(
+            "Звонки не записываются. Автоответчик тоже выключен.",
+            shipped.translate(com.jemcik.jemrec.recorder.OffReminder.words(answeringMachine = true, needsWifi = false)),
+        )
+    }
 }

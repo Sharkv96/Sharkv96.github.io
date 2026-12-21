@@ -1,6 +1,6 @@
 # RecVoIP
 
-RecVoIP is a modified build of JemRec 1.20. The original notices and Apache 2.0 license are in NOTICE.md and LICENSE.
+RecVoIP is a modified build of JemRec 1.21. The original notices and Apache 2.0 license are in NOTICE.md and LICENSE.
 
 ## Build
 
@@ -18,6 +18,10 @@ Both automatic deletion rules for live recordings default to off. Items you manu
 ## Changes from JemRec 0.29
 
 The modified sources add a messenger-only recorder mode and separate Android application identity, shell process, loopback port and storage names. They also add the first-run folder picker, enable the four requested messengers by default, and use the supplied RecVoIP launcher artwork. The original app's language remains English.
+
+## 1.21-recvoip (2026-12-21)
+
+Merged JemRec 1.21, including the "RecVoIP is still off" reminder and the Remind me switch under When RecVoIP is off. The recorder's mode follows the new setup state: while setup is unfinished the recorder is off, as before for Off. The new texts are in the Russian dictionary. Quick Settings tile: when the phone does not show Android's offer to add the tile (it refuses it, the request fails, or nothing is shown within two seconds), RecVoIP says how to add the tile by hand through the Quick Settings editor.
 
 ## 1.20-recvoip (2026-12-20)
 

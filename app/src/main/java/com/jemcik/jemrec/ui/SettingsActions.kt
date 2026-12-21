@@ -493,15 +493,33 @@ internal class SettingsActions(
             StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED,
             StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> true
             StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED -> false
-            else -> return
+            else -> {
+                // RecVoIP: an error (some phones' Quick Settings do not take
+                // the request at all) used to end here without a word.
+                tileByHand()
+                return
+            }
         }
         RecorderTile.setAdded(app, added)
+        // RecVoIP: Android itself answers "not added" without asking once the
+        // offer was turned down a few times, so the way by hand is said too.
+        if (!added) tileByHand()
         state.update { it.copy(tileAdded = added) }
         if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) {
             log.tell("it is in your Quick Settings panel already")
         }
     }
+
+    /** RecVoIP: the phone did not show Android's offer to add the tile (it
+     *  refused it, failed, or never answered): say how to add it by hand. */
+    fun tileByHand() {
+        log.tell(TILE_BY_HAND)
+    }
 }
+
+/** RecVoIP: how to put the tile into the panel without Android's offer. */
+internal const val TILE_BY_HAND =
+    "The phone did not offer to add the tile. Add it by hand: pull the Quick Settings panel all the way down, tap the pencil (Edit), and drag RecVoIP into the panel."
 
 /** GitHub's newest release of JemRec, not a pre-release: its page has the
  *  APK. */

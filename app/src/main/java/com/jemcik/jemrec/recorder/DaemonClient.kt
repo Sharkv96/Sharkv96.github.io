@@ -950,12 +950,13 @@ object DaemonClient {
     /** The mode the daemon should be in right now, from the app's settings. */
     internal fun currentMode(context: Context): Int {
         val coverage = CoverageHistory.current(context)
-        if (coverage == CoverageHistory.State.OFF) return MODE_OFF
+        // SETUP is never current: only noted (CoverageHistory.State.SETUP).
+        if (coverage == CoverageHistory.State.OFF || coverage == CoverageHistory.State.SETUP) return MODE_OFF
         if (!RecordingMode.regularCalls(context)) {
             return if (coverage == CoverageHistory.State.ASK_FIRST) MODE_MESSENGERS_ASK else MODE_MESSENGERS
         }
         return when (coverage) {
-            CoverageHistory.State.OFF -> MODE_OFF
+            CoverageHistory.State.OFF, CoverageHistory.State.SETUP -> MODE_OFF
             CoverageHistory.State.AUTOMATIC -> MODE_AUTOMATIC
             CoverageHistory.State.ASK_FIRST -> MODE_ON_DEMAND
         }
