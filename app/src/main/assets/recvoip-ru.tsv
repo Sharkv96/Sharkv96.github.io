@@ -892,8 +892,6 @@ Recording stopped in the {0} test	Запись остановилась в те�
 Silent after the beep in the {0} test	Тишина после сигнала в тесте {0}
 {0} Phone calls in mono is not used for these calls.	{0} «Телефонные звонки в моно» для этих звонков не используется.
 {0}, and this phone would not record it in mono.	{0}, и этот телефон не записал бы его в моно.
-{0} Switch {1} Phone calls in mono, then test again.	{0} Переключите {1} «Телефонные звонки в моно», затем проверьте снова.
-{0} If the caller spoke, switch {1} Phone calls in mono.	{0} Если звонящий говорил, переключите {1} «Телефонные звонки в моно».
 caller's side after the beep recorded	сторона звонящего после сигнала записана
 nothing from the caller after the beep	от звонящего после сигнала ничего
 recording stopped	запись остановилась
@@ -1206,3 +1204,152 @@ Turning RecVoIP on needs Wi-Fi.	Чтобы включить RecVoIP, нужен 
 Remind me	Напоминать
 A notification after an hour, if RecVoIP is still off	Уведомление через час, если RecVoIP всё ещё выключен
 The phone did not offer to add the tile. Add it by hand: pull the Quick Settings panel all the way down, tap the pencil (Edit), and drag RecVoIP into the panel.	Телефон не предложил добавить плитку. Добавьте её вручную: полностью опустите панель быстрых настроек, нажмите карандаш («Изменить») и перетащите RecVoIP в панель.
+1 setting in the file is not one this version of RecVoIP can use	1 настройку из файла эта версия RecVoIP не поддерживает
+{0} settings in the file are not ones this version of RecVoIP can use	Эта версия RecVoIP не поддерживает несколько настроек из файла: {0}
+while phone calls are not recorded	пока телефонные звонки не записываются
+while RecVoIP asks about each call	пока RecVoIP спрашивает о каждом звонке
+the file has nobody RecVoIP can look for	в файле нет никого, кого RecVoIP мог бы найти
+RecVoIP could not read the contacts when it made the file, so the person chosen then is not in it	RecVoIP не смог прочитать контакты при создании файла, поэтому выбранного тогда человека в нём нет
+RecVoIP could not read the contacts when it made the file, so the {0} people chosen then are not in it	RecVoIP не смог прочитать контакты при создании файла, поэтому выбранных тогда людей ({0}) в нём нет
+RecVoIP could not read your contacts. Allow them and import the file again	RecVoIP не смог прочитать ваши контакты. Разрешите доступ и импортируйте файл снова
+your contacts did not answer. Import the file again	контакты не ответили. Импортируйте файл снова
+the person in the file is not in your contacts	человека из файла нет в ваших контактах
+none of the people in the file are in your contacts	никого из людей в файле нет в ваших контактах
+Chosen on this phone, not in the file: taken off the list	Выбран на этом телефоне, но его нет в файле: убран из списка
+{0}, not the same ones	{0}, но не те же
+Decides only whom the answering machine answers, {0}	Определяет только, кому отвечает автоответчик, {0}
+Allow your call log and contacts	Разрешите доступ к журналу звонков и контактам
+Honor's Phone app plays recordings from this folder only	Приложение «Телефон» от Honor воспроизводит записи только из этой папки
+Choose your recordings folder	Выберите папку для записей
+Until then, they go to the standard Recordings folder	До тех пор они сохраняются в стандартную папку Recordings
+Choose the people in Whose calls to record	Выберите людей в разделе «Чьи звонки записывать»
+Until then, it stays as it was on this phone	До тех пор остаётся как было на этом телефоне
+Add 1 person missing from your contacts	Добавьте 1 человека, которого нет в ваших контактах
+Add {0} people missing from your contacts	Добавьте людей, которых нет в ваших контактах: {0}
+{0}. Then choose them in Whose calls to record	{0}. Затем выберите их в разделе «Чьи звонки записывать»
+Turn on the answering machine	Включите автоответчик
+Record a greeting first, or use an audio file	Сначала запишите приветствие или выберите аудиофайл
+Your greeting is here already	Приветствие уже есть на этом телефоне
+Turn on Record button over calls	Включите «Кнопка записи поверх звонков»
+Android has to allow it on each phone	Android нужно разрешить это на каждом телефоне
+Turn on Show who called	Включите «Показывать, кто звонил»
+For messenger calls. Android has to allow it on each phone	Для звонков в мессенджерах. Android нужно разрешить это на каждом телефоне
+It opens a debugging port to any network, so a file never turns it on	Это открывает порт отладки для любой сети, поэтому файл никогда его не включает
+Phone calls in mono, if you need it	Телефонные звонки в моно, если нужно
+Turn it on if phone calls have only your voice here too	Включите, если и здесь в телефонных звонках слышен только ваш голос
+The file could not be saved. Try another place for it	Не удалось сохранить файл. Попробуйте другое место
+The settings file could not be saved	Не удалось сохранить файл настроек
+Settings saved, but not the people in Whose calls to record: RecVoIP could not read your contacts	Настройки сохранены, но без людей из «Чьи звонки записывать»: RecVoIP не смог прочитать ваши контакты
+That file could not be read. Copy it to the phone and try again	Не удалось прочитать этот файл. Скопируйте его на телефон и попробуйте снова
+That is not a RecVoIP settings file	Это не файл настроек RecVoIP
+A newer RecVoIP made that file. Update RecVoIP on this phone first	Этот файл создан более новой версией RecVoIP. Сначала обновите RecVoIP на этом телефоне
+This phone has no app to choose {0} with.	На этом телефоне нет приложения, чтобы выбрать {0}.
+a folder	папку
+a contact	контакт
+a file	файл
+a place for the file	место для файла
+Shows what would change before anything does	Сначала покажет, что изменится
+Most settings travel. Your recordings, the greeting, the answering machine being on and RecVoIP's pairing do not, nor does what Android asks you about on each phone. After an import RecVoIP lists what is left to do.	Переносится большинство настроек. Не переносятся записи, приветствие, включённость автоответчика, сопряжение RecVoIP и разрешения, которые Android запрашивает на каждом телефоне. После импорта RecVoIP покажет, что осталось сделать.
+Saves your choices to a file. No phone numbers: Whose calls to record is not set to chosen people	Сохраняет настройки в файл. Без номеров: в «Чьи звонки записывать» люди не выбраны
+Saves your choices to a file, without anyone you chose: RecVoIP cannot read your contacts	Сохраняет настройки в файл без выбранных людей: нет доступа к контактам
+Saves your choices to a file. No phone numbers: nobody is chosen in Whose calls to record	Сохраняет настройки в файл. Без номеров: в «Чьи звонки записывать» никто не выбран
+Saves your choices to a file, with the phone numbers of the people chosen in Whose calls to record	Сохраняет настройки в файл с номерами людей из «Чьи звонки записывать»
+Something changed on this phone meanwhile. This is what the file would change now.	Тем временем на этом телефоне что-то изменилось. Вот что файл изменит сейчас.
+Nothing else in the file would change a setting here.	Больше ничего в файле не изменит настройки здесь.
+The file would change 1 setting on this phone.	Файл изменит 1 настройку на этом телефоне.
+The file would change {0} settings on this phone.	Файл изменит настройки на этом телефоне: {0}.
+To find {0} for Whose calls to record. Without it, that stays as it is here	Чтобы найти {0} для «Чьи звонки записывать». Без этого там всё останется как здесь
+the person in the file	человека из файла
+the {0} people in the file	людей из файла ({0})
+Nothing was changed.	Ничего не изменено.
+1 setting changed.	Изменена 1 настройка.
+{0} settings changed.	Изменено настроек: {0}.
+Add a greeting first	Сначала добавьте приветствие
+That was too long for a greeting. Try again.	Слишком длинно для приветствия. Попробуйте снова.
+Another greeting was being made. Choose the file again.	В это время создавалось другое приветствие. Выберите файл снова.
+Nothing can be heard in that file.	В этом файле ничего не слышно.
+That file is too short for a greeting.	Этот файл слишком короткий для приветствия.
+That file is longer than {0} seconds.	Этот файл длиннее {0} секунд.
+This phone cannot play that file. Try an MP3 or WAV.	Этот телефон не может воспроизвести файл. Попробуйте MP3 или WAV.
+That file could not be read. Copy it to the phone and try again.	Не удалось прочитать этот файл. Скопируйте его на телефон и попробуйте снова.
+Phone calls off	Телефонные звонки выключены
+All calls off · tap to choose	Все звонки выключены · нажмите, чтобы выбрать
+Asks, messengers only	Спрашивает, только мессенджеры
+Messengers only	Только мессенджеры
+Messages only	Только сообщения
+Export or import settings	Экспорт и импорт настроек
+Export settings	Экспорт настроек
+Import settings	Импорт настроек
+Import	Импорт
+Settings saved	Настройки сохранены
+Left to do here	Осталось сделать здесь
+Your settings	Ваши настройки
+The answering machine goes off with it	Автоответчик выключится вместе с ним
+Remind me when RecVoIP is left off	Напоминать, если RecVoIP остался выключенным
+{0} (not on this phone yet)	{0} (на этом телефоне пока нет)
+For a new phone, or after a reinstall	Для нового телефона или после переустановки
+1 thing left to do here	Здесь осталось сделать 1 дело
+{0} things left to do here	Здесь осталось сделать дел: {0}
+Not recorded. Messenger calls still are	Не записываются. Звонки в мессенджерах записываются
+Not recorded. The answering machine still takes messages	Не записываются. Автоответчик по-прежнему принимает сообщения
+Not used for recording while Phone calls is off	Не используется для записи, пока «Телефонные звонки» выключены
+Phone calls are not recorded, so for now this decides only whom the answering machine answers, if it is on.	Телефонные звонки не записываются, поэтому сейчас это определяет только, кому отвечает автоответчик, если он включён.
+With Phone calls and Automatic recording on, this also decides which calls are recorded.	Если включены «Телефонные звонки» и «Автоматическая запись», это также определяет, какие звонки записываются.
+With Phone calls on, this also decides which calls are recorded.	Если «Телефонные звонки» включены, это также определяет, какие звонки записываются.
+How long a caller can speak after {0} before RecVoIP hangs up and saves the message. No limit waits for the caller to hang up, or to fall silent.	Сколько звонящий может говорить после {0}, прежде чем RecVoIP положит трубку и сохранит сообщение. «Без ограничения» ждёт, пока звонящий не положит трубку или не замолчит.
+the beep	сигнала
+your greeting	вашего приветствия
+Record what callers hear, or use an audio file	Запишите, что услышат звонящие, или выберите аудиофайл
+Use an audio file	Аудиофайл
+Reading the file...	Чтение файла...
+MP3, WAV, OGG or M4A, {0} seconds at most	MP3, WAV, OGG или M4A, не длиннее {0} секунд
+Beep after your greeting	Сигнал после приветствия
+Tells callers when to speak	Подсказывает звонящим, когда говорить
+Callers hear only your greeting	Звонящие слышат только приветствие
+RecVoIP cannot tell you anything, not even when something stops it.	RecVoIP не сможет ничего вам сообщить, даже если что-то его остановит.
+Choose which calls to record	Выберите, какие звонки записывать
+Ready to take messages. Calls are not recorded.	Готов принимать сообщения. Звонки не записываются.
+Ready to record. Records messenger calls only, automatically.	Готов к записи. Записывает только звонки в мессенджерах, автоматически.
+Ready to record. Messenger calls only, and asks before each.	Готов к записи. Только звонки в мессенджерах, с вопросом перед каждым.
+Cannot record. Phone calls and messenger calls are off.	Запись невозможна. Телефонные звонки и звонки в мессенджерах выключены.
+NO CALLS	НЕТ ЗВОНКОВ
+the recorder works; phone calls are off, and no messenger is switched on	модуль записи работает; телефонные звонки выключены, и ни один мессенджер не включён
+a messenger call would be recorded; phone calls are off	звонок в мессенджере будет записан; телефонные звонки выключены
+you would be asked to record a messenger call; phone calls are off	вас спросят, записывать ли звонок в мессенджере; телефонные звонки выключены
+automatic, phone calls off	автоматически, телефонные звонки выключены
+asks first, phone calls off	сначала спрашивать, телефонные звонки выключены
+Silent after your greeting in the {0} test	Тишина после приветствия в тесте {0}
+caller's side after the greeting recorded	сторона звонящего после приветствия записана
+nothing from the caller after the greeting	после приветствия от звонящего ничего нет
+Phone calls are off in Settings	Телефонные звонки выключены в Настройках
+This app's calls are off in Settings	Звонки этого приложения выключены в Настройках
+not used for recording	не используется для записи
+Allow its background use on App info's battery page.	Разрешите работу в фоне на странице батареи в «О приложении».
+Phone calls	Телефонные звонки
+Recorded. Turn off if your phone records them itself	Записываются. Выключите, если телефон пишет их сам
+Asked about. Turn off if your phone records them itself	С вопросом. Выключите, если телефон пишет их сам
+When it answers, your microphone is muted and your greeting plays to the caller. Their message is saved like any recording, marked as a message, and a notification tells you. While they speak you can still take the call: Talk to them in the notification, or unmute on the call screen.	Когда он отвечает, ваш микрофон выключается и звонящему проигрывается ваше приветствие. Его сообщение сохраняется как обычная запись, с пометкой «сообщение», и приходит уведомление. Пока он говорит, вы всё ещё можете взять звонок: «Поговорить» в уведомлении или включить микрофон на экране звонка.
+Best: someone calls you. The next call in three minutes is answered with a short tone and your greeting, whoever is calling - then you are asked whether they heard the greeting. Ask them to say a few words once your greeting ends, not after the tone before it: that checks a message would be recorded.	Лучше всего: вам кто-то звонит. Следующий звонок в течение трёх минут будет отвечен коротким тоном и вашим приветствием, кто бы ни звонил, — затем вас спросят, услышал ли он приветствие. Попросите сказать несколько слов, когда приветствие закончится, а не после тона перед ним: так проверяется, что сообщение запишется.
+Silent after your greeting in the {0} test.	Тишина после приветствия в тесте {0}.
+Older ones here go to Recently deleted for {0} days. Kept ones stay	Более старые — в «Недавно удалённые» на {0} дн., кроме сохранённых
+Shorter ones here go to Recently deleted for {0} days. Kept ones stay	Более короткие — в «Недавно удалённые» на {0} дн., кроме сохранённых
+The file also has {0} for this person, not in this contact	В файле у этого человека есть номера не из этого контакта: {0}
+{0} and 1 more number	{0} и ещё 1
+{0} and {1} more numbers	{0} и ещё {1}
+Not in this phone's contacts, so calls with this number are recorded	Нет в контактах этого телефона, поэтому звонки с этим номером записываются
+Not in this phone's contacts, so calls with this number are not recorded	Нет в контактах этого телефона, поэтому звонки с этим номером не записываются
+Not in this phone's contacts, so the answering machine answers this number	Нет в контактах этого телефона, поэтому автоответчик отвечает на этот номер
+Not in this phone's contacts, so the answering machine does not answer this number	Нет в контактах этого телефона, поэтому автоответчик не отвечает на этот номер
+Nothing to change: this phone has the file's settings already.	Менять нечего: на этом телефоне уже настройки из файла.
+Recording stopped in the {0} test. Switch on Phone calls in mono, then test again.	Запись остановилась в тесте {0}. Включите «Телефонные звонки в моно», затем проверьте снова.
+Recording stopped in the {0} test. Switch off Phone calls in mono, then test again.	Запись остановилась в тесте {0}. Выключите «Телефонные звонки в моно», затем проверьте снова.
+Silent after your greeting in the {0} test. If the caller spoke, switch on Phone calls in mono.	Тишина после приветствия в тесте {0}. Если звонящий говорил, включите «Телефонные звонки в моно».
+Silent after your greeting in the {0} test. If the caller spoke, switch off Phone calls in mono.	Тишина после приветствия в тесте {0}. Если звонящий говорил, выключите «Телефонные звонки в моно».
+needs Wi-Fi, about {0} s	нужен Wi-Fi, около {0} с
+anywhere, about {0} s	где угодно, около {0} с
+Answering machine: Answer after	Автоответчик: отвечать через
+Answering machine: Longest message	Автоответчик: самое длинное сообщение
+Answering machine: With Do Not Disturb on	Автоответчик: при режиме «Не беспокоить»
+Answering machine: Numbers not in your contacts	Автоответчик: номера не из контактов
+Answering machine: Beep after your greeting	Автоответчик: сигнал после приветствия
+Turn on Start without Wi-Fi	Включите «Запуск без Wi-Fi»

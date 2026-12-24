@@ -158,7 +158,7 @@ internal fun recvoipChecks(state: UiState, now: Long = System.currentTimeMillis(
                 Check("pairing", "Pairing", CheckLevel.WARN, "Android forgets it in $left days. Turn on Keep RecVoIP paired", CheckFix.SETTINGS)
         },
     )
-    if (state.regularCalls) {
+    if (state.phoneCalls) {
         add(
             if (state.canReadCallLog && state.canReadContacts) {
                 Check("calllog", "Call log and contacts", CheckLevel.OK, "Allowed")

@@ -223,6 +223,10 @@ android {
             project.findProperty("harvestStrings")?.let { test.systemProperty("recvoip.harvest", it.toString()) }
             // `-PrussianScreens=true` draws them in Russian (with -PrecordScreens=true, to look at).
             if (project.findProperty("russianScreens") == "true") test.systemProperty("recvoip.russian", "true")
+            // RecVoIP: phone calls are off on a fresh install, JemRec's tests
+            // expect them on (PhoneCallsSetting.defaultOn); RecVoIP's own
+            // tests of the default clear this.
+            test.systemProperty("recvoip.phoneCallsOn", "true")
             // Robolectric's Android 16 sets up a file descriptor through a
             // JDK internal that Java 21 keeps closed unless asked.
             test.jvmArgs("--add-opens=java.base/jdk.internal.access=ALL-UNNAMED")

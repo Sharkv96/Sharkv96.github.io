@@ -112,7 +112,7 @@ both.
 
 ## Tests
 
-4096 JVM tests, no device needed - 3143 for the app, 941 for the daemon and
+4317 JVM tests, no device needed - 3346 for the app, 959 for the daemon and
 12 for the ADB client:
 
     ./gradlew test
@@ -885,7 +885,18 @@ hang-up - Recorded, not saved yet, then Answering machine test, never Not
 recorded (1.16.1) - and a test call's greeting moved under it - the stand-in call
 taking communication mode over it, on Android 14 and later - stopped and
 played again on the call-screening route, and again on the call's voice path
-once the mode is back. Then another app's call through
+once the mode is back. Its greeting from an audio file (`greeting_file`, 1.22;
+its files are made by `ffmpeg`, which the Mac needs): an
+MP3 chosen in Android's own picker, JemRec's process ended under it, is the
+greeting whole - each of its two notes as long and as high as in the file - and
+is played whole into a call; a text file named .mp3 is refused, and the picker
+left with Back changes nothing; with the beep switched off on the screen, a
+call's greeting is shorter by the beep alone and its message is kept; a
+greeting exactly as long as the recorder's is sent to it by JemRec's next look
+if it was missed, and not again by the one after, and reaches a recorder that was
+stopped as it was chosen; and nine
+kinds of file (MP3, WAV in 16, 24 bits and floats, Opus, Vorbis, AAC, FLAC, 8 to
+96 kHz) are read whole. Then another app's call through
 Telecom, as Google Meet's are (a stand-in call of the debug build's own): left
 alone, a contact's phone call rung in over it recorded on its own and ended
 where it was hung up, and the stand-in's row in the call log not counted as a
@@ -1212,7 +1223,17 @@ Meet and as Teams, the stand-in call from `shellserver/probe/standin`
 recorded, each with its tag, and, as imo, two it plays the rule's wrong way - its call as
 media (`--es usage media`) and the audio mode never set (`--ez mode false`) -
 not recorded, with Copy a report saying which part of the rule each missed;
-removed after. Then Settings' About: the installed version shown as the
+removed after. Then phone calls switched off in Settings (`phone_calls_off`,
+1.24), the row tapped as a person taps it: in Automatic and in Ask first a
+call each way leaves no recording, no question and no wake of the app, and the
+Calls tab reads it as switched off; from Android 14 a stand-in's call as imo is
+recorded, or asked about, and before it the header's *Cannot record* opens the
+row at a tap; a caller is answered and taken over, the message kept and
+nothing recorded after it, which the call's notification says; switched on
+again, a call is recorded, and one it is switched off during is recorded to its
+end - or, its recorder ended then, to that moment, the one brought back leaving
+the rest and the notification saying so until the hang-up; and a question up as
+it is switched off goes with the call. Then Settings' About: the installed version shown as the
 package has it, and *Newest version* handing GitHub's newest release to the
 browser (Android's record of the start). Then Wi-Fi coming back: with a kick of the keep-alive failed twice off Wi-Fi
 and a minute or more from its next try, and no screen up, Wi-Fi's own run has
@@ -1387,6 +1408,11 @@ once and an ended recorder brought back by a kick (`doze`); and the app's
 process ended in the background - `am kill`, which ends an app's process only
 once it is safe to, in the background, as Android does for the memory - and
 JemRec back on the screen and the home tab it was left on (`process_death`).
+And its settings through a file (`settings_file`, 1.23): saved and opened in
+Android's own screens, JemRec's process ended under each, every setting but the
+messenger apps back as it was, those the recorder keeps in it too, the people
+of *Whose calls to record* found by their numbers among contacts made anew, and
+what no file may touch left alone.
 And that a call's recording is a valid Ogg Opus stream by RFC 7845 - each
 page's position where its last packet ends, the last page marked - read from
 its bytes without the app's code, and every recording this install owns so

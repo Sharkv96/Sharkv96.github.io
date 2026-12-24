@@ -18,6 +18,7 @@ class RecVoipChecksTest {
 
     /** Everything as it should be. */
     private val fine = UiState(
+        phoneCalls = false,
         enabled = true,
         daemonRunning = true,
         batteryRestricted = false,
@@ -92,8 +93,8 @@ class RecVoipChecksTest {
 
     @Test fun theCallLogIsCheckedOnlyWithRegularCalls() {
         assertFalse(recvoipChecks(fine, now).any { it.key == "calllog" })
-        assertEquals(CheckLevel.WARN, of(fine.copy(regularCalls = true), "calllog").level)
-        assertEquals(CheckLevel.OK, of(fine.copy(regularCalls = true, canReadCallLog = true, canReadContacts = true), "calllog").level)
+        assertEquals(CheckLevel.WARN, of(fine.copy(phoneCalls = true), "calllog").level)
+        assertEquals(CheckLevel.OK, of(fine.copy(phoneCalls = true, canReadCallLog = true, canReadContacts = true), "calllog").level)
     }
 
     @Test fun homesCardIsForRedChecksNotPutAway() {

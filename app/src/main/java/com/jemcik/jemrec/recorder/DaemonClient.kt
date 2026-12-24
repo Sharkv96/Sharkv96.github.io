@@ -8,12 +8,13 @@ import android.util.Log
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.edit
 import com.jemcik.jemrec.Prefs
-import com.jemcik.jemrec.capture.RecordingMode
 import com.jemcik.jemrec.answering.AnsweringMachine
 import com.jemcik.jemrec.answering.Greeting
 import com.jemcik.jemrec.calls.CallTracking
 import com.jemcik.jemrec.calls.CoverageHistory
 import com.jemcik.jemrec.calls.VoipApps
+import com.jemcik.jemrec.capture.PhoneCallsSetting
+import com.jemcik.jemrec.capture.RecordingMode
 import com.jemcik.jemrec.hex
 import com.jemcik.jemrec.recordings.MonoCallsSetting
 import com.jemcik.jemrec.recordings.QualitySetting
@@ -207,9 +208,10 @@ object DaemonClient {
     const val MODE_OFF = 0
     const val MODE_AUTOMATIC = 1
     const val MODE_ON_DEMAND = 2
-    const val MODE_MESSENGERS = 3
-    /** RecVoIP: messenger calls only, each asked about first. */
-    const val MODE_MESSENGERS_ASK = 4
+    /** The same two for messenger calls alone, phone calls switched off
+     *  (PhoneCallsSetting; the recorder's CallDecisions.forCall). */
+    const val MODE_AUTOMATIC_APPS = 3
+    const val MODE_ON_DEMAND_APPS = 4
 
     /**
      * What a daemon answers a ping with: the protocol version it speaks and,
@@ -494,24 +496,39 @@ object DaemonClient {
     /** Answer the ringing call [delayMs] after it began to ring, or take the
      *  go-ahead back (negative). [rangAt] is when this app saw the ring, on
      *  SystemClock.elapsedRealtime - the daemon's clock too: it ignores a
-     *  go-ahead for a ring that has ended since. The daemon's state after,
-     *  or null. */
+     *  go-ahead for a ring that has ended since. With whether the greeting
+     *  ends in the beep ([beep]). The daemon's state after, or null. */
     suspend fun goAhead(context: Context, delayMs: Int, rangAt: Long): String? =
         ask(
             context, COMMAND_GO_AHEAD,
-            java.nio.ByteBuffer.allocate(12).putInt(delayMs).putLong(rangAt).array(),
+            java.nio.ByteBuffer.allocate(13).putInt(delayMs).putLong(rangAt).put(beep(context)).array(),
             readMs = 1_500,
         )
+
+    /**
+     * Whether the greeting ends in the beep (AnsweringMachine.beep), as a
+     * go-ahead and a test's arming end with it: said for each call, where a
+     * fourth part of the machine's settings line would be read as "off" by a
+     * recorder from before 1.22, which can run on for days off Wi-Fi after
+     * an update. That one reads past this, and beeps.
+     */
+    private fun beep(context: Context): Byte = if (AnsweringMachine.beep(context)) 1 else 0
 
     /** During a message: Talk to them, or Hang up. */
     suspend fun handOver(context: Context, talk: Boolean): Boolean =
         ask(context, COMMAND_HANDOVER, byteArrayOf((if (talk) 'T' else 'H').code.toByte()), readMs = 1_500)
             ?.startsWith("HAND ") == true
 
-    /** How many bytes of greeting the daemon has; null if it cannot say. */
-    suspend fun greetingBytes(context: Context): Long? =
-        ask(context, COMMAND_GREETING, byteArrayOf('Q'.code.toByte()))
-            ?.takeIf { it.startsWith("GREETING ") }?.substringAfter(' ')?.toLongOrNull()
+    /** Which greeting the daemon has; null if it cannot say. */
+    suspend fun greetingId(context: Context): Greeting.Id? =
+        parseGreeting(ask(context, COMMAND_GREETING, byteArrayOf('Q'.code.toByte())))
+
+    /** "GREETING 96000 1a2b3c4d", "GREETING 0" for none, and "GREETING 96000"
+     *  from a recorder before 1.22. */
+    internal fun parseGreeting(line: String?): Greeting.Id? {
+        val words = line?.takeIf { it.startsWith("GREETING ") }?.trim()?.split(' ') ?: return null
+        return Greeting.Id(words[1].toLongOrNull() ?: return null, words.getOrNull(2))
+    }
 
     /** Start recording a greeting take from the microphone - the daemon's,
      *  not this app's, which holds no microphone permission. */
@@ -555,7 +572,7 @@ object DaemonClient {
             val payload = java.nio.ByteBuffer.allocate(5 + pcm.size)
                 .put('P'.code.toByte()).putInt(pcm.size).put(pcm).array()
             open(context, COMMAND_GREETING, payload, readMs = 10_000).use { socket ->
-                socket.getInputStream().bufferedReader().readLine() == "GREETING ${pcm.size}"
+                parseGreeting(socket.getInputStream().bufferedReader().readLine())?.same(Greeting.idOf(pcm)) == true
             }
         }.getOrDefault(false)
     }
@@ -569,16 +586,18 @@ object DaemonClient {
      * recorder has the app's greeting, or none as the app has none.
      */
     suspend fun syncGreeting(context: Context): Boolean = settingSends.withLock {
-        val there = greetingBytes(context) ?: return@withLock false
-        val here = Greeting.file(context)
-        when {
-            // Read where it may be gone: deleted between the look and the
-            // read, it threw, and nothing caught it.
-            Greeting.present(context) && there != here.length() ->
-                runCatching { here.readBytes() }.getOrNull()?.let { upload(context, it) } ?: false
-            !Greeting.present(context) && there > 0 ->
-                ask(context, COMMAND_GREETING, byteArrayOf('D'.code.toByte())) != null
-            else -> true
+        val there = greetingId(context) ?: return@withLock false
+        // The screens' pushes come here on the main thread, and a look reads
+        // the greeting whole.
+        withContext(Dispatchers.IO) {
+            when {
+                Greeting.id(context).same(there) -> true
+                // Read where it may be gone: deleted between the look and the
+                // read, it threw, and nothing caught it.
+                Greeting.present(context) ->
+                    runCatching { Greeting.file(context).readBytes() }.getOrNull()?.let { upload(context, it) } ?: false
+                else -> ask(context, COMMAND_GREETING, byteArrayOf('D'.code.toByte())) != null
+            }
         }
     }
 
@@ -606,7 +625,7 @@ object DaemonClient {
     suspend fun armTest(context: Context, incoming: Boolean, number: String = "", arming: Long = 0): TestArming? =
         withContext(Dispatchers.IO) {
             val payload = byteArrayOf('A'.code.toByte(), if (incoming) 1 else 0) + nameFrame(number) +
-                java.nio.ByteBuffer.allocate(8).putLong(arming).array()
+                java.nio.ByteBuffer.allocate(9).putLong(arming).put(beep(context)).array()
             // A recorder before 0.31 starts an outgoing test's call before
             // it answers, with `am`, which it runs there with no time limit
             // (its wakes allow `am` ten seconds a try): a longer wait for
@@ -948,18 +967,14 @@ object DaemonClient {
     }
 
     /** The mode the daemon should be in right now, from the app's settings. */
-    internal fun currentMode(context: Context): Int {
-        val coverage = CoverageHistory.current(context)
-        // SETUP is never current: only noted (CoverageHistory.State.SETUP).
-        if (coverage == CoverageHistory.State.OFF || coverage == CoverageHistory.State.SETUP) return MODE_OFF
-        if (!RecordingMode.regularCalls(context)) {
-            return if (coverage == CoverageHistory.State.ASK_FIRST) MODE_MESSENGERS_ASK else MODE_MESSENGERS
-        }
-        return when (coverage) {
-            CoverageHistory.State.OFF, CoverageHistory.State.SETUP -> MODE_OFF
-            CoverageHistory.State.AUTOMATIC -> MODE_AUTOMATIC
-            CoverageHistory.State.ASK_FIRST -> MODE_ON_DEMAND
-        }
+    internal fun currentMode(context: Context): Int = when (CoverageHistory.current(context)) {
+        CoverageHistory.State.OFF -> MODE_OFF
+        // Never current: only noted (CoverageHistory.State.SETUP).
+        CoverageHistory.State.SETUP -> MODE_OFF
+        CoverageHistory.State.AUTOMATIC -> MODE_AUTOMATIC
+        CoverageHistory.State.ASK_FIRST -> MODE_ON_DEMAND
+        CoverageHistory.State.PHONE_CALLS_OFF ->
+            if (RecordingMode.of(context) == RecordingMode.AUTOMATIC) MODE_AUTOMATIC_APPS else MODE_ON_DEMAND_APPS
     }
 
     /**
@@ -1178,14 +1193,21 @@ object DaemonClient {
     /**
      * Push the recording policy to the daemon: OFF (recorder switch off),
      * AUTOMATIC (record every call from off-hook), or ON_DEMAND (record nothing
-     * until the user answers the start-of-call prompt with yes). The shell UID
-     * cannot read the app's prefs, so the daemon has to be told. Best-effort;
-     * a daemon that has never been told records nothing.
+     * until the user answers the start-of-call prompt with yes), or either of
+     * those for messenger calls alone. The shell UID cannot read the app's
+     * prefs, so the daemon has to be told. Best-effort; a daemon that has never
+     * been told records nothing.
+     *
+     * True once it is in the [mode]: it answers with the one in force, and one
+     * from before 1.24 keeps the mode it had when sent one it does not know.
+     * With any answer taken for a yes, the self-test would say "corrected" of
+     * a recorder still recording phone calls. That one is replaced at the next
+     * start, its build being another.
      */
     private suspend fun setDaemonMode(context: Context, mode: Int): Boolean = withContext(Dispatchers.IO) {
         runCatching {
             open(context, COMMAND_SET_ENABLED, byteArrayOf(mode.toByte()), readMs = 1_500).use { socket ->
-                socket.getInputStream().bufferedReader().readLine()?.toIntOrNull() == mode
+                socket.getInputStream().bufferedReader().readLine()?.trim() == mode.toString()
             }
         }.getOrDefault(false)
     }
@@ -1239,14 +1261,14 @@ object DaemonClient {
         val greeting: Boolean? = null,
         /** The settings as the recorder holds them, each in the form this
          *  app sends it - the messenger apps' list, the bit rate, the call
-         *  form, the answering machine's "on,seconds,route" - and the
-         *  greeting's length (0 for none); null from a recorder before 1.14,
-         *  which does not say (SettingsSync). */
+         *  form, the answering machine's "on,seconds,route" - and which
+         *  greeting it has; null from a recorder before 1.14, which does not
+         *  say (SettingsSync). */
         val voipList: String? = null,
         val quality: String? = null,
         val form: String? = null,
         val answering: String? = null,
-        val greetingBytes: Long? = null,
+        val greetingId: Greeting.Id? = null,
     )
 
     /** "WATCH 1 since=... watching=1 looper=ok ..."; null for anything else,
@@ -1277,7 +1299,7 @@ object DaemonClient {
             quality = fields["quality"],
             form = fields["form"],
             answering = fields["answering"],
-            greetingBytes = long("greetingbytes"),
+            greetingId = long("greetingbytes")?.let { Greeting.Id(it, fields["greetingsum"]?.ifEmpty { null }) },
         )
     }
 

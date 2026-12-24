@@ -414,6 +414,25 @@ class LogLinesTest {
                     "Ln.i(\"session: recording mode = \" + Calls.recordingMode);",
                     "static final int MODE_OFF = 0;",
                 ),
+                // settings_file (1.23): what an import told the recorder, and
+                // Ask first from it.
+                "changed, recorder: sent again:" to listOf(
+                    "changed, recorder: \${told?.let { it.words() ?: \"in step\" } ?: \"not reached\"}",
+                    "failed.isEmpty() -> \"sent again: \" + stale.joinToString { it.word }",
+                ),
+                "session: recording mode = 4" to listOf(
+                    "Ln.i(\"session: recording mode = \" + Calls.recordingMode);",
+                    "static final int MODE_ON_DEMAND_APPS = 4;",
+                ),
+                // phone_calls_off (1.24): the switch, as the recorder takes it.
+                "session: recording mode = 3" to listOf(
+                    "Ln.i(\"session: recording mode = \" + Calls.recordingMode);",
+                    "static final int MODE_AUTOMATIC_APPS = 3;",
+                ),
+                "session: recording mode = 1" to listOf(
+                    "Ln.i(\"session: recording mode = \" + Calls.recordingMode);",
+                    "static final int MODE_AUTOMATIC = 1;",
+                ),
                 "recording: quality 64 kbps from the app" to listOf(
                     "Ln.i(\"recording: quality \" + Quality.words(Quality.bitRate) + \" from the app\");",
                     "(bps / 1000) + \" kbps\"",

@@ -1,6 +1,6 @@
 # RecVoIP
 
-RecVoIP is a modified build of JemRec 1.21. The original notices and Apache 2.0 license are in NOTICE.md and LICENSE.
+RecVoIP is a modified build of JemRec 1.24.1. The original notices and Apache 2.0 license are in NOTICE.md and LICENSE.
 
 ## Build
 
@@ -10,7 +10,7 @@ Use JDK 21 and the Android SDK with platforms 36 and 37 and Build Tools 36.0.0. 
 
 1. In the original JemRec, turn off recording. Keep the original installed.
 2. Open RecVoIP, select a recordings folder distinct from the original JemRec folder and complete the Android debugging/pairing steps. The folder can be changed in Settings under Saving to.
-3. In Settings under Recording, leave Record regular calls off. In Messenger calls, confirm the enabled apps. WhatsApp, Viber, Telegram and Signal are on by default when supported. The built-in Samsung recorder can remain active for regular calls.
+3. In Settings under Recording, leave Phone calls off. In Messenger calls, confirm the enabled apps. WhatsApp, Viber, Telegram and Signal are on by default when supported. The built-in Samsung recorder can remain active for regular calls.
 4. Test a regular call and one call in each enabled messenger. Check that regular calls produce no RecVoIP file and that messenger recordings are saved automatically and contain both voices. Test with the screen locked too.
 
 Both automatic deletion rules for live recordings default to off. Items you manually place in Recently deleted still follow the original trash expiration policy.
@@ -18,6 +18,14 @@ Both automatic deletion rules for live recordings default to off. Items you manu
 ## Changes from JemRec 0.29
 
 The modified sources add a messenger-only recorder mode and separate Android application identity, shell process, loopback port and storage names. They also add the first-run folder picker, enable the four requested messengers by default, and use the supplied RecVoIP launcher artwork. The original app's language remains English.
+
+## 1.24.1-recvoip (2026-12-24)
+
+Merged JemRec 1.22, 1.23, 1.24 and 1.24.1: a greeting from an audio file and the beep after it as a choice; Export or import settings; Settings, Phone calls; no crash while a recording plays on Android 17.
+
+Phone calls is JemRec's version of RecVoIP's former Record regular calls, and replaces it: the recorder's modes 3 and 4 are now JemRec's own. A phone that has not touched the new switch keeps what it chose in the old one; a fresh install still starts with phone calls off. With phone calls off the Calls tab stays hidden, as before. The answering machine now keeps working with phone calls off, as in JemRec: it has its own switch.
+
+The settings file says RecVoIP, carries the language switch too, and a file the original JemRec exported is read as well. The new texts are in the Russian dictionary.
 
 ## 1.21-recvoip (2026-12-21)
 
@@ -62,7 +70,7 @@ JemRec 1.18 merged: your own side of a messenger call raised by up to 18 dB wher
 
 JemRec 1.17.2 and 1.17.3 merged: no crash when started just after an Android restart, and the stopped-in-the-background warning more reliable on Android 15 and newer. RecVoIP adds its checks.
 
-Checks, in Diagnostics: recording, battery (Unrestricted), notifications, display over other apps (with the button over calls), the recordings folder, music and audio, who called (notification access and its listener bound - a tap rebinds it), messengers on and installed, the pairing (kept, or the days left; counted from pairings made since 1.17.3), and the call log and contacts with regular calls on. Green, amber or red; a tap goes where it is put right. A red check puts a card on home until put away, and again when another goes red.
+Checks, in Diagnostics: recording, battery (Unrestricted), notifications, display over other apps (with the button over calls), the recordings folder, music and audio, who called (notification access and its listener bound - a tap rebinds it), messengers on and installed, the pairing (kept, or the days left; counted from pairings made since 1.17.3), and the call log and contacts with phone calls on. Green, amber or red; a tap goes where it is put right. A red check puts a card on home until put away, and again when another goes red.
 
 ## 1.17.1 (2026-12-11)
 
@@ -74,7 +82,7 @@ The working copy and the signing key of 0.29-1.15 were lost with a cloud session
 
 What RecVoIP changes, in one place:
 - Identity: package com.recvoip.android, recorder package com.recvoip.shell, port 28473, files under /data/local/tmp/recvoip-*, its own notification listener and call service, "RecVoIP" in every text and as the Wireless debugging pairing name.
-- Recording: Record regular calls, off by default (recorder modes 3 = messengers at once, 4 = messengers asking first); with it off phone calls are left alone and the answering machine stands down. Automatic recording (off: Ask first) covers messenger calls as in JemRec.
+- Recording: Phone calls (JemRec's since 1.24; RecVoIP's Record regular calls before), off by default (recorder modes 3 = messengers at once, 4 = messengers asking first); with it off phone calls are not recorded. Until 1.24.1-recvoip the answering machine stood down with it. Automatic recording (off: Ask first) covers messenger calls as in JemRec.
 - Messengers: WhatsApp, Telegram (all builds), Telegram+ (org.telegram.plus), Signal and Viber on by default.
-- Screen: with regular calls off no Calls tab, no call-log offers, Phone calls in mono greyed, and the header says Messengers / Messengers, ask first.
+- Screen: with phone calls off no Calls tab and no call-log offers; the header says so in JemRec's words (Messengers only).
 - Setup asks for a recordings folder first.

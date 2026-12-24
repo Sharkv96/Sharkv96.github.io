@@ -15,6 +15,7 @@ import com.jemcik.jemrec.recordings.FileNames
 import com.jemcik.jemrec.ui.AnswerUi
 import com.jemcik.jemrec.ui.AppScaffold
 import com.jemcik.jemrec.ui.Screen
+import com.jemcik.jemrec.ui.SettingsSpot
 import com.jemcik.jemrec.ui.UiState
 import com.jemcik.jemrec.ui.theme.Look
 import com.jemcik.jemrec.ui.theme.LookChoice
@@ -52,7 +53,7 @@ class SettingsScreenshots : ScreenTest() {
      *  restart" brought into view - asked once the row is laid out (review
      *  round 10). */
     @Test fun theBackgroundTapBringsItsRowIntoView() {
-        settings(Fixtures.ready().copy(autoStartLabel = "Auto-launch", revealBackground = true))
+        settings(Fixtures.ready().copy(autoStartLabel = "Auto-launch", settingsSpot = SettingsSpot.BACKGROUND))
         compose.waitForIdle()
         compose.onNodeWithText("Survive a restart").assertIsDisplayed()
     }
@@ -145,7 +146,7 @@ class SettingsScreenshots : ScreenTest() {
      *  asks, its yes waiting its turn - stays live: Settings greyed some of
      *  these where home did not (reviews, 2026-11-18). */
     @Test fun whatIsTakenAtOnceStaysLiveWhileBusy() {
-        settings(Fixtures.ready().copy(canReadCallLog = false, regularCalls = true, canReadContacts = false, busy = true))
+        settings(Fixtures.ready().copy(canReadCallLog = false, phoneCalls = true, canReadContacts = false, busy = true))
         compose.onNodeWithText("Allow").assertIsEnabled()
         compose.onNodeWithText("Start fresh").performScrollTo().assertIsEnabled()
     }
@@ -172,7 +173,7 @@ class SettingsScreenshots : ScreenTest() {
     }
 
     @Test fun overviewAsksForTheCallLog() {
-        settings(Fixtures.ready().copy(canReadCallLog = false, regularCalls = true, canReadContacts = false))
+        settings(Fixtures.ready().copy(canReadCallLog = false, phoneCalls = true, canReadContacts = false))
         snap("settings-ask-call-log")
     }
 
@@ -212,6 +213,31 @@ class SettingsScreenshots : ScreenTest() {
             ),
         )
         snap("whose-calls-ask-first")
+    }
+
+    /** Phone calls off with no messenger on and no answering machine: the row
+     *  is red, and the header's tap brings it into view. */
+    @Test fun phoneCallsOffWithNothingLeftToRecord() {
+        settings(Fixtures.ready().copy(phoneCalls = false, voipEnabled = emptySet(), settingsSpot = SettingsSpot.PHONE_CALLS))
+        compose.onNodeWithText("No call will be recorded").assertIsDisplayed()
+        snap("settings-phone-calls-off-nothing-left")
+    }
+
+    @Test fun phoneCallsOffWithMessengersOn() {
+        settings(Fixtures.ready().copy(phoneCalls = false))
+        compose.onNodeWithText("Not recorded. Messenger calls still are").assertIsDisplayed()
+        snap("settings-phone-calls-off")
+    }
+
+    /** The messengers' own row keeps its plain mark: "only" is the header's. */
+    @Test fun phoneCallsOffDeck() {
+        settings(Fixtures.ready().copy(phoneCalls = false), look = LookChoice(Look.DECK))
+        snap("settings-phone-calls-off-deck")
+    }
+
+    @Test fun phoneCallsOffMultitrack() {
+        settings(Fixtures.ready().copy(phoneCalls = false), look = LookChoice(Look.MULTITRACK))
+        snap("settings-phone-calls-off-multitrack")
     }
 
     @Test fun whoseCallsWithoutPermission() {

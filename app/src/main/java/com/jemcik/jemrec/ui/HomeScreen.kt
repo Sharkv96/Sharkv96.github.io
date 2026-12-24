@@ -172,7 +172,7 @@ fun HomeScreen(
     // over, the row not drawn - or it waited, and a later change to the list
     // jumped to it while the user was elsewhere.
     // RecVoIP: the call log serves regular calls alone.
-    val offer = state.offerCallLog && state.recordings.isNotEmpty() && state.regularCalls
+    val offer = state.offerCallLog && state.recordings.isNotEmpty() && state.phoneCalls
     // Not over a list not read yet: it showed over nothing, at every cold
     // open, before "No recordings yet." (review, 2026-11-18).
     val tip = !state.selectHintSeen && !state.selecting && !state.listUnread
@@ -266,6 +266,7 @@ fun HomeScreen(
                 NotificationsOffCard(
                     off,
                     askFirst = !state.automatic,
+                    recordsCalls = marks(state, answering = false).recordsCalls,
                     button = callButtonWorks(state),
                     onTurnOn = turnOnNotifications,
                     onNotNow = { vm.dismissNotificationsOff(off) },
@@ -277,8 +278,9 @@ fun HomeScreen(
         if (battery) {
             item {
                 BatteryRestrictedCard(
-                    askFirst = !state.automatic,
+                    askFirst = !state.automatic && marks(state, answering = false).recordsCalls,
                     trackingOff = !state.callTracking,
+                    recordsCalls = marks(state, answering = false).recordsCalls,
                     onOpen = vm::openBatterySettings,
                     onNotNow = vm::dismissBatteryNotice,
                 )
@@ -604,12 +606,16 @@ private fun placeInList(name: String, cards: Int, tip: Boolean, days: List<Pair<
 private fun NotificationsOffCard(
     off: NotificationHealth.Off,
     askFirst: Boolean,
+    recordsCalls: Boolean,
     button: Boolean,
     onTurnOn: () -> Unit,
     onNotNow: () -> Unit,
 ) {
     val (title, text) = when (off) {
         NotificationHealth.Off.ALL -> "Notifications are off" to when {
+            // Phone calls off, and no messenger on: none to ask about or keep.
+            !recordsCalls ->
+                "RecVoIP cannot tell you anything, not even when something stops it."
             askFirst && !button ->
                 "Ask first asks whether to record each call in a notification, so while " +
                     "RecVoIP's notifications are off, no call is recorded. Nor can it tell " +
@@ -644,7 +650,7 @@ private fun NotificationsOffCard(
         text = text,
         action = "Turn on",
         onAction = onTurnOn,
-        onNotNow = if (NotificationHealth.dismissable(off, askFirst && !button)) onNotNow else null,
+        onNotNow = if (NotificationHealth.dismissable(off, askFirst && recordsCalls && !button)) onNotNow else null,
     )
 }
 
@@ -653,12 +659,18 @@ private fun NotificationsOffCard(
  *  the notice off, but not in Ask first, where calls go unasked and so
  *  unrecorded (BatteryHealth.dismissable). Shown only while JemRec is on. */
 @Composable
-private fun BatteryRestrictedCard(askFirst: Boolean, trackingOff: Boolean, onOpen: () -> Unit, onNotNow: () -> Unit) {
+private fun BatteryRestrictedCard(
+    askFirst: Boolean,
+    trackingOff: Boolean,
+    recordsCalls: Boolean,
+    onOpen: () -> Unit,
+    onNotNow: () -> Unit,
+) {
     NoticeCard(
         title = com.jemcik.jemrec.system.BatteryHealth.TITLE,
         // App info names its page "App battery usage" (Android 17 AVD, whose
         // page has "Allow background usage"), "Battery" before.
-        text = com.jemcik.jemrec.system.BatteryHealth.words(askFirst, trackingOff),
+        text = com.jemcik.jemrec.system.BatteryHealth.words(askFirst, trackingOff, recordsCalls),
         action = "Open App info",
         onAction = onOpen,
         onNotNow = if (com.jemcik.jemrec.system.BatteryHealth.dismissable(askFirst)) onNotNow else null,

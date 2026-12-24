@@ -118,7 +118,7 @@ class RecorderUpTest {
         recorder.replies["W"] = "WATCH 1 since=1 watching=1 looper=ok mode=0 call=0 events=0 lastevent=0 " +
             "offhooks=0 lastoffhook=0 recording=0 voip=0 voiparmed=0 tracking=${if (wanted.tracking) 1 else 0} " +
             "answer=0 greeting=0 voipapps=${wanted.messengers} quality=${wanted.quality} form=${wanted.form} " +
-            "answering=${wanted.answering} greetingbytes=${wanted.greetingBytes}"
+            "answering=${wanted.answering} greetingbytes=${wanted.greeting.bytes} greetingsum=${wanted.greeting.sum.orEmpty()}"
         assertTrue("the switch on: a mode other than Off is wanted", wanted.mode != 0)
 
         assertTrue(CaptureDaemon.revive(context))
@@ -206,7 +206,7 @@ class RecorderUpTest {
     @Test fun aModeSendWaitsForOneUnderWayAndSendsTheSwitchAsItIsThen() = runBlocking {
         up()
         // RecVoIP: with regular calls recorded too, JemRec's modes and checks.
-        com.jemcik.jemrec.capture.RecordingMode.setRegularCalls(context, true)
+        com.jemcik.jemrec.capture.PhoneCallsSetting.set(context, true)
         val sends = { recorder!!.heard.filter { it.key == "E" } }
         // The first send - a screen's check, say - is slow to be answered...
         val first = CountDownLatch(1)
@@ -230,6 +230,29 @@ class RecorderUpTest {
             listOf(CaptureDaemon.MODE_AUTOMATIC, CaptureDaemon.MODE_OFF),
             sends().map { it.payload.single().toInt() },
         )
+    }
+
+    /** Every mode the settings make, as the recorder numbers them, and taken
+     *  as sent only when it answers with it: one from before 1.24 keeps the
+     *  mode it had, and goes on recording phone calls. */
+    @Test fun theModeSentIsTheSettingsAndTheRecordersAnswerIsRead() = runBlocking {
+        up()
+        fun mode(automatic: Boolean, phoneCalls: Boolean): Int {
+            RecordingMode.set(context, if (automatic) RecordingMode.AUTOMATIC else RecordingMode.ON_DEMAND)
+            PhoneCallsSetting.set(context, phoneCalls)
+            return CaptureDaemon.currentMode(context)
+        }
+        assertEquals(CaptureDaemon.MODE_AUTOMATIC, mode(automatic = true, phoneCalls = true))
+        assertEquals(CaptureDaemon.MODE_ON_DEMAND, mode(automatic = false, phoneCalls = true))
+        assertEquals(CaptureDaemon.MODE_ON_DEMAND_APPS, mode(automatic = false, phoneCalls = false))
+        assertEquals(CaptureDaemon.MODE_AUTOMATIC_APPS, mode(automatic = true, phoneCalls = false))
+        recorder!!.replies["E"] = "1"
+        assertFalse("still in mode 1", CaptureDaemon.sendMode(context))
+        recorder!!.replies["E"] = "3"
+        assertTrue(CaptureDaemon.sendMode(context))
+        assertEquals(3, recorder!!.heard.last { it.key == "E" }.payload.single().toInt())
+        RecorderSwitch.set(context, false)
+        assertEquals("off is off", CaptureDaemon.MODE_OFF, CaptureDaemon.currentMode(context))
     }
 
     @Test fun anOffWhoseSwitchIsOnAgainAfterItsModeSendStopsNoService() = runBlocking {
@@ -265,10 +288,35 @@ class RecorderUpTest {
             .doWork()
     }
 
+    /** Phone calls switched off: one with no recording is no missed one, by
+     *  the check itself - CallVault warns that a check not told of the switch
+     *  reports every call left alone. Switched on again, neither is one made
+     *  while it was off; one after it is. */
+    @Test fun withPhoneCallsOffTheMissedCallCheckReportsNone() = runBlocking {
+        up()
+        shadowOf(context).grantPermissions(Manifest.permission.READ_CALL_LOG)
+        val log = FakeCallLog.install()
+        val now = System.currentTimeMillis()
+        fun covered(sinceMs: Long) = Prefs.of(context).edit().putLong("calls_covered_since", sinceMs).commit()
+        fun reported() = org.robolectric.shadows.ShadowLog.getLogs().count { it.msg.orEmpty().startsWith("missed: ") && "with no recording" in it.msg }
+        log.add(at = now - 20 * 60_000, type = android.provider.CallLog.Calls.INCOMING_TYPE, seconds = 60)
+        PhoneCallsSetting.set(context, false)
+        covered(now - 60 * 60_000)
+        com.jemcik.jemrec.calls.MissedCalls.check(context)
+        assertEquals("reported with phone calls off", 0, reported())
+        PhoneCallsSetting.set(context, true)
+        com.jemcik.jemrec.calls.MissedCalls.check(context)
+        assertEquals("one made while it was off, reported", 0, reported())
+        // The same call, were it made with the switch on: the check does look.
+        covered(now - 60 * 60_000)
+        com.jemcik.jemrec.calls.MissedCalls.check(context)
+        assertEquals(1, reported())
+    }
+
     @Test fun aKeepAliveRunWithTheRecorderUpCollectsThenLooksForMissedCalls() {
         up()
         // RecVoIP: with regular calls recorded too, JemRec's modes and checks.
-        com.jemcik.jemrec.capture.RecordingMode.setRegularCalls(context, true)
+        com.jemcik.jemrec.capture.PhoneCallsSetting.set(context, true)
         // The missed-call check reads the call log, and asks nothing without it.
         shadowOf(context).grantPermissions(Manifest.permission.READ_CALL_LOG)
         assertEquals(Result.success(), keepAlive())

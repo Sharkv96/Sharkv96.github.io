@@ -64,6 +64,11 @@ final class Calls {
      *  at its start (the "_joined" tag, Checks.recfileTag). */
     static volatile boolean callJoined;
 
+    /** The app was told of the call up, by a start's wake: its end is told
+     *  too (CallDecisions.endWakes). A message's own wake is AnswerEffects',
+     *  and its outcome says as much. */
+    private static volatile boolean callTold;
+
     /** The wake extras that say a call was joined mid-call, or none. */
     static String[] joinedExtra() {
         return callJoined ? new String[] {"--ez", "joined", "true"} : new String[0];
@@ -94,7 +99,6 @@ final class Calls {
     static @Nullable String beginRecording(boolean incoming, @Nullable String app,
             @Nullable Boolean appIncoming) {
         synchronized (LOCK) {
-            if (app == null && !CallDecisions.regularCallsAllowed(recordingMode)) return null;
             if (activeRecording != null) {
                 Ln.w("recording: a call is already being recorded");
                 return activeRecording.name;
@@ -169,7 +173,6 @@ final class Calls {
      */
     static void onCallStart(boolean incoming, boolean joined, @Nullable String app, @Nullable Boolean appIncoming) {
         synchronized (LOCK) {
-            if (app == null && !CallDecisions.regularCallsAllowed(recordingMode)) return;
             AnswerMachine machine = Answering.answerMachine;
             CallDecisions.Start start = CallDecisions.start(callActive, app != null, callVoipApp != null,
                     machine != null && machine.takingMessage(),
@@ -181,6 +184,7 @@ final class Calls {
             }
             if (!callActive) {
                 callSeq++;
+                callTold = false;
             }
             callActive = true;
             // A call up ends every capture of the recorder's own, recorded or
@@ -209,11 +213,12 @@ final class Calls {
             }
         }
         RecordingSession running = activeRecording;
-        switch (CallDecisions.byMode(CallDecisions.effectiveMode(recordingMode, app != null), running != null)) {
+        switch (CallDecisions.byMode(recordingMode, app != null, running != null)) {
             case RECORD:
                 String name = beginRecording(incoming, app, appIncoming);
                 if (name != null) {
                     // The app shows a "recording" notification; no audio needed.
+                    callTold = true;
                     Wakes.wake(Wakes.ACTION_CALL_STARTED, incoming, name, app, joinedExtra());
                 }
                 break;
@@ -223,29 +228,33 @@ final class Calls {
                 // asked again, "Not now" would stop nothing. (It runs: the
                 // decision is this only while one does.)
                 if (running != null) {
+                    callTold = true;
                     Wakes.wake(Wakes.ACTION_CALL_STARTED, incoming, running.name, app, joinedExtra());
                 }
                 break;
             case ASK:
                 // Nothing is captured yet. Ask; an empty rec-file says "prompt".
                 Ln.i("recording: on-demand, asking before recording");
+                callTold = true;
                 Wakes.wake(Wakes.ACTION_CALL_STARTED, incoming, "", app, joinedExtra());
                 break;
             default:
-                Ln.i("recording: switched off, not recording this call");
+                Ln.i(recordingMode == CallDecisions.MODE_OFF ? "recording: switched off, not recording this call"
+                        : "recording: phone calls are switched off, not recording this one");
                 break;
         }
     }
 
     /**
-     * Ask first, and the user took over a call the answering machine answered:
-     * the recording so far is the message - kept as one, or dropped with no
-     * word in it - and nothing more is recorded unless the user says so at the
-     * Record prompt this puts up. A recording started there is the user's
-     * own: at the call's end it is named as taken, from before its first
-     * sample (Checks.takenRecfile: "_from0"), and kept whole.
+     * The user took over a call the answering machine answered, in Ask first
+     * or with phone calls switched off: the recording so far is the message -
+     * kept as one, or dropped with no word in it - and nothing more is
+     * recorded unless the user says so at the Record prompt this puts up
+     * ([asks]: Ask first). A recording started there is the user's own: at the
+     * call's end it is named as taken, from before its first sample
+     * (Checks.takenRecfile: "_from0"), and kept whole.
      */
-    static void splitOffMessage(AnswerMachine.Outcome part) {
+    static void splitOffMessage(AnswerMachine.Outcome part, boolean asks) {
         synchronized (LOCK) {
             RecordingSession rec = activeRecording;
             CallDecisions.Split split = CallDecisions.split(callActive, rec != null, part.speechAt != 0);
@@ -280,8 +289,13 @@ final class Calls {
             }
         }
         // Even with nothing recorded - a recording that could not start: the
-        // prompt is what tells the app the message is over.
-        Wakes.wake(Wakes.ACTION_CALL_STARTED, callIncoming, "", null);
+        // prompt is what tells the app the message is over, or, with nothing
+        // to ask, that it was taken.
+        if (asks) {
+            Wakes.wake(Wakes.ACTION_CALL_STARTED, callIncoming, "", null);
+        } else {
+            Wakes.wake(Wakes.ACTION_MESSAGE_TAKEN, true, "", null);
+        }
     }
 
     private static void stopRecording(@Nullable AnswerMachine.Outcome outcome) {
@@ -503,7 +517,7 @@ final class Calls {
         // ended it - was turned away while that one ran; it is the call now.
         CallWatch watch = CallWatch.callWatch;
         if (watch != null && watch.phoneCallUp()) {
-            Ln.i("recording: the messenger call gave way to a phone call; recording that");
+            Ln.i("recording: the messenger call gave way to a phone call");
             onCallStart(watch.phoneCallRang(), false, null, null);
         }
     }
@@ -559,7 +573,7 @@ final class Calls {
             }
             AnswerTest.testState = "done";
         }
-        if (CallDecisions.endWakes(wasRecording, recordingMode, app != null)) {
+        if (CallDecisions.endWakes(wasRecording, recordingMode, app != null, callTold || outcome != null)) {
             Wakes.wake(Wakes.ACTION_CALL_ENDED, callIncoming, "", app);
         }
         if (outcome != null) {

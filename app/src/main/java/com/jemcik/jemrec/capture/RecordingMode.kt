@@ -23,13 +23,6 @@ enum class RecordingMode {
 
     companion object {
         private const val KEY = "recording_mode"
-        private const val KEY_REGULAR = "record_regular_calls"
-
-        fun regularCalls(context: Context): Boolean = Prefs.of(context).getBoolean(KEY_REGULAR, false)
-
-        fun setRegularCalls(context: Context, enabled: Boolean) {
-            Prefs.of(context).edit { putBoolean(KEY_REGULAR, enabled) }
-        }
 
         /** Automatic by default: it is what a call recorder is for, and the
          *  user chose to install one. */

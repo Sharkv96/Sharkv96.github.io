@@ -1,7 +1,6 @@
 // Modified for RecVoIP from JemRec 0.29.
 package com.jemcik.jemrec.calls
 
-import com.jemcik.jemrec.capture.RecordingMode
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
@@ -35,10 +34,11 @@ import java.util.Locale
  * ONLY WHERE A RECORDING WAS OWED
  *
  * Automatic mode only - in ask-first a call without a recording is usually one
- * the user said no to. Only calls since the user last changed the recorder
- * switch or the mode, because a call made while it was off is not a missed
- * one. Only calls long enough to have been worth it, and over long enough ago
- * that the save had its chance. Only with call-log access, which is optional;
+ * the user said no to - and only with phone calls recorded at all. Only
+ * calls since the user last changed the recorder switch, the mode or Phone
+ * calls, because a call made while it was off is not a missed one. Only calls
+ * long enough to have been worth it, and over long enough ago that the save
+ * had its chance. Only with call-log access, which is optional;
  * without it this does nothing and the self-test says it could not check.
  *
  * What counts as recorded is the ledger (see CallLedger), not the files on
@@ -65,7 +65,7 @@ internal object MissedCalls {
     /** Reported calls stay listed this long unless the notification is cleared. */
     private const val LIST_FOR_MS = 24L * 60 * 60 * 1000
 
-    /** The recorder switch or the mode changed: calls before now were made
+    /** The recorder switch, the mode or Phone calls changed: calls before now were made
      *  under other rules and are not this check's business. */
     fun coverageChanged(context: Context) {
         Prefs.of(context).edit { putLong(KEY_COVERED_SINCE, System.currentTimeMillis()) }
@@ -90,7 +90,7 @@ internal object MissedCalls {
 
     suspend fun check(context: Context) {
         if (!CallLogLookup.granted(context)) return
-        if (!RecordingMode.regularCalls(context) || !CoverageHistory.automatic(context)) return
+        if (!CoverageHistory.automatic(context)) return
         // A call in progress is not in the log yet, and its recording is not
         // saved yet. Ask again after it - and after a ring: Android mutes
         // every notification while telephony is not idle (AOSP

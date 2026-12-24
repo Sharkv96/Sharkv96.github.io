@@ -105,34 +105,24 @@ fun SettingsScreen(
     // Read with the rest of the state, on IO (Reading): both mean resolving
     // a dozen activities through the package manager.
     val autoStart = state.autoStartLabel
-    // The background row brought into view for the "stopped in the
-    // background" warning's tap, which opens Settings: at its top it showed
-    // nothing of it (review round 9).
-    val background = remember { BringIntoViewRequester() }
-    // Once its row is drawn - only on a phone with such a screen, its name
-    // read on IO, which may land after the tap - and laid out: asked before
-    // the first layout, the request does nothing (review round 10; the
-    // narrowing row waits a frame the same way).
-    androidx.compose.runtime.LaunchedEffect(state.revealBackground, autoStart) {
-        if (state.revealBackground && autoStart != null) {
+    // The row a tap elsewhere sends the user to brought into view: at its
+    // top Settings showed nothing of it (review round 9).
+    val spots = remember { SettingsSpot.entries.associateWith { BringIntoViewRequester() } }
+    // Once the row is drawn - the background's only on a phone with such a
+    // screen, its name read on IO, which may land after the tap - and laid
+    // out: asked before the first layout, the request does nothing (review
+    // round 10; the narrowing row waits a frame the same way).
+    androidx.compose.runtime.LaunchedEffect(state.settingsSpot, autoStart) {
+        val spot = state.settingsSpot
+        if (spot != null && (spot != SettingsSpot.BACKGROUND || autoStart != null)) {
             androidx.compose.runtime.withFrameNanos { }
-            runCatching { background.bringIntoView() }
-            vm.backgroundRevealed()
+            runCatching { spots.getValue(spot).bringIntoView() }
+            vm.spotShown()
         }
     }
     // Left before then - no such screen on this phone: not revealed the
     // next time Settings opens.
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.backgroundRevealed(); vm.monoRevealed() } }
-    // Phone calls in mono, the same way, for the answering machine's
-    // Messages row: the switch it names, far down the page.
-    val mono = remember { BringIntoViewRequester() }
-    androidx.compose.runtime.LaunchedEffect(state.revealMono) {
-        if (state.revealMono) {
-            androidx.compose.runtime.withFrameNanos { }
-            runCatching { mono.bringIntoView() }
-            vm.monoRevealed()
-        }
-    }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.spotShown() } }
 
 
     if (state.confirmingReset) {
@@ -188,7 +178,7 @@ fun SettingsScreen(
             intro = KEPT_AND_TRASH,
             choices = Retention.SHORT_CHOICES,
             selected = state.autoDeleteShorterThan,
-            label = { if (it == 0) "Off" else "Shorter than $it seconds" },
+            label = ::shortSummary,
             onChoose = { vm.setAutoDelete(shorterThan = it) },
             onDismiss = { dialog = null },
             enabled = !state.busy,
@@ -235,8 +225,8 @@ fun SettingsScreen(
         // Only while it is worth offering. Once granted there is nothing to
         // do here, and the recordings list shows the result better than a
         // settings row saying "on" ever could.
-        // RecVoIP: the call log serves regular calls alone.
-        if (!state.canReadCallLog && state.regularCalls) {
+        // RecVoIP: the call log serves phone calls alone.
+        if (!state.canReadCallLog && state.phoneCalls) {
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.secondaryContainer,
@@ -265,22 +255,11 @@ fun SettingsScreen(
         // The four settings the header marks carry its mark here, where their
         // icon would be: one function decides both (headerMark).
         val answer by vm.answer.state.collectAsState()
-        val headerFacts = marks(state, answer.enabled)
+        // Phone calls off is said by its own row, not in the messengers' mark
+        // ("MSG ONLY", too wide for it) nor by the mode's, set all the same.
+        val headerFacts = rowMarks(state, answer.enabled)
         val status = rowStatus(state)
         SettingsGroup("Recording") {
-            row {
-                SwitchRow(
-                    title = "Record regular calls",
-                    summary = if (state.regularCalls) {
-                        "Phone calls are recorded as well as messenger calls"
-                    } else {
-                        "Off: only the messenger calls you enable are recorded"
-                    },
-                    checked = state.regularCalls,
-                    enabled = !state.busy,
-                    onCheckedChange = vm::setRegularCalls,
-                )
-            }
             row {
                 SwitchRow(
                     title = "Automatic recording",
@@ -301,22 +280,41 @@ fun SettingsScreen(
             if (!state.automatic || state.callButton) {
                 val refused = state.callButton && !state.automatic && state.overlayAllowed == false
                 row {
+                    Box(Modifier.bringIntoViewRequester(spots.getValue(SettingsSpot.RECORD_BUTTON))) {
+                        SwitchRow(
+                            title = "Record button over calls",
+                            summary = when {
+                                !state.callButton -> "Asks with a button on the call screen instead of a pop-up"
+                                state.automatic -> "Only while Automatic recording is off"
+                                refused -> "Not shown: needs Display over other apps. Switch off and on to allow it"
+                                else -> "Stays on the call screen until you answer it or the call ends"
+                            },
+                            summaryColor = if (refused) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            icon = SettingsIcons.RecordButton,
+                            checked = state.callButton,
+                            onCheckedChange = vm::setCallButton,
+                        )
+                    }
+                }
+            }
+            row {
+                val phone = phoneCallsSummary(state, answer.enabled)
+                Box(Modifier.bringIntoViewRequester(spots.getValue(SettingsSpot.PHONE_CALLS))) {
                     SwitchRow(
-                        title = "Record button over calls",
-                        summary = when {
-                            !state.callButton -> "Asks with a button on the call screen instead of a pop-up"
-                            state.automatic -> "Only while Automatic recording is off"
-                            refused -> "Not shown: needs Display over other apps. Switch off and on to allow it"
-                            else -> "Stays on the call screen until you answer it or the call ends"
-                        },
-                        summaryColor = if (refused) {
+                        title = "Phone calls",
+                        summary = phone.text,
+                        summaryColor = if (phone.nothing) {
                             MaterialTheme.colorScheme.error
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
-                        icon = SettingsIcons.RecordButton,
-                        checked = state.callButton,
-                        onCheckedChange = vm::setCallButton,
+                        icon = SettingsIcons.Dialpad,
+                        checked = state.phoneCalls,
+                        onCheckedChange = vm::setPhoneCalls,
                     )
                 }
             }
@@ -324,7 +322,7 @@ fun SettingsScreen(
                 val rules = rulesSummary(state)
                 SettingsRow(
                     title = "Whose regular calls to record",
-                    enabled = state.regularCalls,
+                    enabled = state.phoneCalls,
                     summary = rules.text,
                     summaryColor = if (rules.nothing) {
                         MaterialTheme.colorScheme.error
@@ -338,7 +336,6 @@ fun SettingsScreen(
             row {
                 SettingsRow(
                     title = "Answering machine",
-                    enabled = state.regularCalls,
                     summary = answerSummary(answer, strangersAtOnce(answer, state)),
                     mark = headerMark(Marked.ANSWERING, headerFacts, status),
                     onClick = { vm.showScreen(Screen.ANSWERING_MACHINE) },
@@ -462,11 +459,7 @@ fun SettingsScreen(
             row {
                 SettingsRow(
                     title = "Auto-delete old recordings",
-                    summary = if (state.autoDeleteAfterDays == 0) {
-                        "Never"
-                    } else {
-                        "Older than ${ageChoice(state.autoDeleteAfterDays)}"
-                    },
+                    summary = oldSummary(state.autoDeleteAfterDays),
                     mark = headerMark(Marked.AUTO_DELETE, headerFacts, status),
                     onClick = { dialog = SettingsDialog.OLD },
                 )
@@ -474,11 +467,7 @@ fun SettingsScreen(
             row {
                 SettingsRow(
                     title = "Auto-delete short calls",
-                    summary = if (state.autoDeleteShorterThan == 0) {
-                        "Off"
-                    } else {
-                        "Shorter than ${state.autoDeleteShorterThan} seconds"
-                    },
+                    summary = shortSummary(state.autoDeleteShorterThan),
                     icon = SettingsIcons.Timer,
                     onClick = { dialog = SettingsDialog.SHORT },
                 )
@@ -554,18 +543,20 @@ fun SettingsScreen(
             // StartWithoutWifi. What it costs is in the summary whichever way
             // it is set: an open port is not a detail to find out later.
             row {
-                SwitchRow(
-                    title = "Start without Wi-Fi",
-                    summary = startWithoutWifiSummary(state),
-                    summaryColor = if (startWithoutWifiFailed(state)) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    icon = SettingsIcons.WifiOff,
-                    checked = state.startWithoutWifi,
-                    onCheckedChange = vm::setStartWithoutWifi,
-                )
+                Box(Modifier.bringIntoViewRequester(spots.getValue(SettingsSpot.START_WITHOUT_WIFI))) {
+                    SwitchRow(
+                        title = "Start without Wi-Fi",
+                        summary = startWithoutWifiSummary(state),
+                        summaryColor = if (startWithoutWifiFailed(state)) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        icon = SettingsIcons.WifiOff,
+                        checked = state.startWithoutWifi,
+                        onCheckedChange = vm::setStartWithoutWifi,
+                    )
+                }
             }
             // Setup's debugging question, answerable again. USB debugging is
             // not a choice while JemRec is on - the recorder needs it - so the
@@ -606,6 +597,24 @@ fun SettingsScreen(
             }
         }
 
+        // The settings themselves, taken to another phone or past a reinstall
+        // (SettingsFile). With an import's list not done, how much of it is
+        // left: the screen is where the user comes back to it.
+        SettingsGroup("Your settings") {
+            row {
+                SettingsRow(
+                    title = "Export or import settings",
+                    summary = when (val left = if (state.settingsFile.imported != null) leftToDo(state.settingsFile.left, state, answer).size else 0) {
+                        0 -> "For a new phone, or after a reinstall"
+                        1 -> "1 thing left to do here"
+                        else -> "$left things left to do here"
+                    },
+                    icon = SettingsIcons.Transfer,
+                    onClick = { vm.showScreen(Screen.SETTINGS_FILE) },
+                )
+            }
+        }
+
         SettingsGroup("Troubleshooting") {
             // ONLY WHERE THERE IS SOMETHING TO OPEN. On a phone with no launch
             // manager this row would be an offer to fix something that is not
@@ -618,7 +627,7 @@ fun SettingsScreen(
                         summary = surviveSummary(autoStart),
                         icon = Icons.Filled.Refresh,
                         onClick = { AutoStart.open(context) },
-                        modifier = Modifier.bringIntoViewRequester(background),
+                        modifier = Modifier.bringIntoViewRequester(spots.getValue(SettingsSpot.BACKGROUND)),
                     )
                 }
             }
@@ -630,7 +639,7 @@ fun SettingsScreen(
             // ARCHITECTURE) - its test call names this switch since 1.15.
             // See MonoCallsSetting for why it is a choice.
             row {
-                Box(Modifier.bringIntoViewRequester(mono)) {
+                Box(Modifier.bringIntoViewRequester(spots.getValue(SettingsSpot.MONO))) {
                     SwitchRow(
                         title = "Phone calls in mono",
                         summary = if (state.monoCalls) {
@@ -640,9 +649,6 @@ fun SettingsScreen(
                         },
                         icon = SettingsIcons.CallMerge,
                         checked = state.monoCalls,
-                        // RecVoIP: messenger calls are captured another way; this
-                        // is for regular calls alone.
-                        enabled = state.regularCalls,
                         onCheckedChange = vm::setMonoCalls,
                     )
                 }
@@ -705,6 +711,11 @@ private const val KEPT_AND_TRASH = "Recordings you mark to keep are never remove
 
 /** An age to choose, in the header's words for it (ageWords) - or Never. */
 private fun ageChoice(days: Int): String = if (days == 0) "Never" else ageWords(days)
+
+/** The two auto-delete rows' summaries. */
+internal fun oldSummary(days: Int): String = if (days == 0) "Never" else "Older than ${ageChoice(days)}"
+
+internal fun shortSummary(seconds: Int): String = if (seconds == 0) "Off" else "Shorter than $seconds seconds"
 
 /** "Play recordings" in Settings' words. Without a proximity sensor the
  *  earpiece at the ear is not offered, and the default reads as the
@@ -779,7 +790,7 @@ private fun qualityDetail(quality: RecordingQuality): String {
 
 /** A format's name - the same words in the dialog and on the row, so the row
  *  shows the option that was picked. */
-private fun fileNamesLabel(format: FileNames.Format): String = when (format) {
+internal fun fileNamesLabel(format: FileNames.Format): String = when (format) {
     FileNames.Format.DATE -> "Date and time"
     FileNames.Format.DATE_AND_CALLER -> "With the caller"
     FileNames.Format.DATE_AND_NUMBER -> "With the phone number"
@@ -805,9 +816,14 @@ internal class RulesSummary(val text: String, val nothing: Boolean = false)
  * the two cannot disagree - they were two copies of this, and a fix to one
  * (all but nobody read "except calls with 0 contacts") had to be made twice.
  */
-private enum class RulesCase { ASKS, EVERY, CONTACTS, ALL_BUT, CONTACTS_BUT, STRANGERS, SOME_AND_STRANGERS, SOME, NOTHING }
+private enum class RulesCase { PHONE_CALLS_OFF, ASKS, EVERY, CONTACTS, ALL_BUT, CONTACTS_BUT, STRANGERS, SOME_AND_STRANGERS, SOME, NOTHING }
+
+/** The rules decide only whom the answering machine answers: phone calls are
+ *  not recorded, or JemRec asks about each (CallRules.applies). */
+private fun rulesForMachineOnly(state: UiState): Boolean = !state.phoneCalls || !state.automatic
 
 private fun rulesCase(state: UiState): RulesCase {
+    if (!state.phoneCalls) return RulesCase.PHONE_CALLS_OFF
     // Ask first asks about every call, whoever it is with (CallRules.applies):
     // none of what follows is true of it, "no call" least of all.
     if (!state.automatic) return RulesCase.ASKS
@@ -840,9 +856,23 @@ private fun rulesCase(state: UiState): RulesCase {
 private fun people(state: UiState): String =
     state.ruleChosen.size.let { if (it == 1) "1 contact" else "$it contacts" }
 
+/** Phone calls' row: on, what is done with them and what the switch is for,
+ *  and off what is still
+ *  recorded - in red where nothing is, as the header then says it cannot
+ *  record (Marks.nothingOn). */
+internal fun phoneCallsSummary(state: UiState, answering: Boolean): RulesSummary = when {
+    state.phoneCalls -> RulesSummary((if (state.automatic) "Recorded" else "Asked about") + ". Turn off if your phone records them itself")
+    // The messengers installed come with the first reading.
+    state.listUnread -> RulesSummary("Not recorded")
+    marks(state, answering).messengers -> RulesSummary("Not recorded. Messenger calls still are")
+    answering -> RulesSummary("Not recorded. The answering machine still takes messages")
+    else -> RulesSummary("No call will be recorded", nothing = true)
+}
+
 internal fun rulesSummary(state: UiState): RulesSummary {
     val people = people(state)
     return when (rulesCase(state)) {
+        RulesCase.PHONE_CALLS_OFF -> RulesSummary("Not used for recording while Phone calls is off")
         RulesCase.ASKS -> RulesSummary("Not used for recording while Automatic recording is off")
         RulesCase.EVERY -> RulesSummary("Every call")
         RulesCase.CONTACTS -> RulesSummary("Your contacts, not other numbers")
@@ -859,6 +889,10 @@ internal fun rulesSummary(state: UiState): RulesSummary {
 internal fun rulesSentence(state: UiState): RulesSummary {
     val people = people(state)
     return when (rulesCase(state)) {
+        RulesCase.PHONE_CALLS_OFF -> RulesSummary(
+            "Phone calls are not recorded, so for now this decides only whom the answering machine " +
+                "answers, if it is on.",
+        )
         RulesCase.ASKS -> RulesSummary(
             "RecVoIP asks about each call, so for now this decides only whom the answering machine " +
                 "answers, if it is on.",
@@ -876,12 +910,12 @@ internal fun rulesSentence(state: UiState): RulesSummary {
     }
 }
 
-/** What is asked for, or said, over the chosen contacts. In Ask first, what
- *  the list still decides: whom the answering machine answers. */
+/** What is asked for, or said, over the chosen contacts. In Ask first, or with
+ *  phone calls off, what the list still decides: whom the answering machine answers. */
 internal fun rulesListLine(state: UiState): String {
     val leaveOut = state.ruleContacts == CallRules.Contacts.ALL_BUT
     return when {
-        !state.automatic -> when {
+        rulesForMachineOnly(state) -> when {
             state.ruleChosen.isEmpty() && leaveOut -> "Add the contacts the answering machine should not answer."
             state.ruleChosen.isEmpty() -> "Add the contacts the answering machine should answer."
             leaveOut -> "The answering machine should not answer these contacts"
@@ -901,6 +935,8 @@ internal fun rulesListLine(state: UiState): String {
  * when tracking came, to 1.17.
  */
 internal fun rulesFooter(state: UiState): String = when {
+    !state.phoneCalls && !state.automatic -> "With Phone calls and Automatic recording on, this also decides which calls are recorded."
+    !state.phoneCalls -> "With Phone calls on, this also decides which calls are recorded."
     !state.automatic -> "With Automatic recording on, this also decides which calls are recorded."
     state.callTracking ->
         "RecVoIP looks up who a call is with as it rings, and one left out here leaves no recording. " +
@@ -916,7 +952,7 @@ internal fun rulesFooter(state: UiState): String = when {
  *  back, the answering machine answers nobody: it cannot tell who is calling
  *  (AnsweringMachine.decide). */
 internal fun rulesWithoutPermission(state: UiState): String {
-    val needs = if (state.automatic) {
+    val needs = if (!rulesForMachineOnly(state)) {
         "No call is left out. To leave some out - record only your contacts' calls, say, or " +
             "everyone's but a few people's - RecVoIP needs to read your call log and contacts, to " +
             "tell who a call was with."
