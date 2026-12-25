@@ -11,8 +11,8 @@ import android.provider.Settings
 import android.util.Log
 import com.jemcik.jemrec.R
 import com.jemcik.jemrec.calls.deleteChannelWhenSafe
+import com.jemcik.jemrec.text.words
 import com.jemcik.jemrec.ui.PairingService
-import com.jemcik.jemrec.i18n.localized
 
 /**
  * Typing the pairing code from the notification shade, without leaving Settings.
@@ -43,7 +43,7 @@ import com.jemcik.jemrec.i18n.localized
 object PairingNotification {
 
     private const val TAG = "JemRec"
-    private const val CHANNEL_ID = "jemrec.pairing.v2"
+    internal const val CHANNEL_ID = "jemrec.pairing.v2"
     private const val LEGACY_CHANNEL_ID = "jemrec.pairing"
 
     /**
@@ -67,7 +67,7 @@ object PairingNotification {
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                "Pairing",
+                words(R.string.setup_pairing_channel),
                 // HIGH so it is easy to find in a shade opened over Settings.
                 // Silent, because it appears while the user is mid-task.
                 NotificationManager.IMPORTANCE_HIGH,
@@ -80,13 +80,11 @@ object PairingNotification {
         )
 
         val builder = Notification.Builder(context, CHANNEL_ID)
-            .setContentTitle("RecVoIP — pairing")
-            .setContentText(text ?: "Open the pairing dialog, then type the code here.")
+            .setContentTitle(words(R.string.setup_pairing_notification_title))
+            .setContentText(text ?: words(R.string.setup_pairing_notification_short))
             .setStyle(
                 Notification.BigTextStyle().bigText(
-                    text ?: "In Settings, open Wireless debugging and tap \"Pair device " +
-                        "with pairing code\". Then swipe this shade down over it and type " +
-                        "the six digits here — you never have to leave the dialog."
+                    text ?: words(R.string.setup_pairing_notification_text)
                 )
             )
             .setSmallIcon(R.drawable.ic_notify_send)
@@ -97,7 +95,7 @@ object PairingNotification {
 
         if (withReply) {
             val remoteInput = RemoteInput.Builder(KEY_CODE)
-                .setLabel("6-digit code")
+                .setLabel(words(R.string.setup_pairing_code_hint))
                 .build()
 
             // Delivered STRAIGHT to the foreground service, the way Shizuku does
@@ -115,7 +113,7 @@ object PairingNotification {
 
             builder.addAction(
                 Notification.Action.Builder(
-                    com.jemcik.jemrec.calls.AfterCall.actionIcon(R.drawable.ic_notify_send), "Enter code", pending,
+                    com.jemcik.jemrec.calls.AfterCall.actionIcon(R.drawable.ic_notify_send), words(R.string.setup_enter_code), pending,
                 ).addRemoteInput(remoteInput).build()
             )
         }
@@ -125,7 +123,7 @@ object PairingNotification {
 
     fun show(context: Context, text: String? = null, withReply: Boolean = true) {
         context.getSystemService(NotificationManager::class.java)
-            .notify(NOTIFICATION_ID, localized(build(context, text, withReply)))
+            .notify(NOTIFICATION_ID, build(context, text, withReply))
         Log.i(TAG, "pairing notification: shown")
     }
 

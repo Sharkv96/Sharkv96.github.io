@@ -167,7 +167,7 @@ class BehaviourTest : ScreenTest() {
         // Each row, and the title its screen opens with. Recently deleted is
         // drawn by a different branch of the scaffold from the others.
         for ((row, title) in listOf(
-            "Whose regular calls to record" to Screen.WHOSE_CALLS,
+            "Whose calls to record" to Screen.WHOSE_CALLS,
             "Messenger calls" to Screen.MESSENGER_CALLS,
             "Recently deleted" to Screen.TRASH,
             "Diagnostics" to Screen.DIAGNOSTICS,
@@ -203,6 +203,32 @@ class BehaviourTest : ScreenTest() {
         assertEquals("https://github.com/jemcik/JemRec/releases/latest", opened.dataString)
         // The screen stays where it was.
         assertEquals(Screen.SETTINGS, vm.state.value.screen)
+    }
+
+    /** Android's own page for JemRec's language, from 13. */
+    @Test fun languageOpensAndroidsPage() {
+        val vm = viewModel(Fixtures.ready().copy(screen = Screen.SETTINGS))
+        showApp(vm)
+        compose.onNodeWithText("Language").performScrollTo().performClick()
+        compose.waitForIdle()
+        val opened = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
+        assertEquals(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS, opened.action)
+        assertEquals("package:${RuntimeEnvironment.getApplication().packageName}", opened.dataString)
+    }
+
+    /** On 12, which has no such page, no row either. */
+    @Test fun noLanguageRowWhereAndroidHasNoPageForIt() {
+        val sdk = android.os.Build.VERSION.SDK_INT
+        val vm = viewModel(Fixtures.ready().copy(screen = Screen.SETTINGS))
+        try {
+            org.robolectric.util.ReflectionHelpers.setStaticField(android.os.Build.VERSION::class.java, "SDK_INT", 32)
+            assertFalse(com.jemcik.jemrec.system.AppLanguage.hasPage)
+            showApp(vm)
+            compose.onNodeWithText("Theme").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("Language").assertDoesNotExist()
+        } finally {
+            org.robolectric.util.ReflectionHelpers.setStaticField(android.os.Build.VERSION::class.java, "SDK_INT", sdk)
+        }
     }
 
     /** Quality chosen in its dialog: kept, on the row at once, the dialog
@@ -803,7 +829,7 @@ class BehaviourTest : ScreenTest() {
         val take = Any()
         compose.runOnUiThread { Greeting.make(take) }
         compose.waitForIdle()
-        Greeting.ended("Nothing was heard. Hold the phone as for a call, and speak.")
+        Greeting.ended { "Nothing was heard. Hold the phone as for a call, and speak." }
         compose.runOnUiThread { Greeting.made(take) }
         compose.waitForIdle()
         assertNull(vm.answer.state.value.greetingProblem)

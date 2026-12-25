@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Added for RecVoIP: the text of what RecVoIP has and JemRec has not. -->
+<resources>
+    <!-- Setup's first step: a recordings folder of RecVoIP's own. -->
+    <string name="recvoip_folder_title">Choose a recordings folder</string>
+    <string name="recvoip_folder_text">RecVoIP saves recordings automatically in this folder. You can change it later in Settings.</string>
+    <string name="recvoip_folder_choose">Choose folder</string>
+    <string name="recvoip_folder_not_kept">Could not keep access to that folder. Choose another folder.</string>
+    <!-- Said when the phone did not offer to add the Quick Settings tile. -->
+    <string name="recvoip_tile_by_hand">The phone did not offer to add the tile. Add it by hand: pull the Quick Settings panel all the way down, tap the pencil (Edit), and drag RecVoIP into the panel.</string>
+    <!-- Diagnostics: RecVoIP's checks, and home's card when one is red. -->
+    <string name="recvoip_checks_title">Checks</string>
+    <plurals name="recvoip_checks_off">
+        <item quantity="one">Something is switched off</item>
+        <item quantity="other">%1$s things are switched off</item>
+    </plurals>
+    <string name="recvoip_checks_off_text">Calls may go unrecorded until they are put right.</string>
+    <string name="recvoip_checks_open">Open checks</string>
+    <!-- A check on home's card. %1$s: its name, %2$s: what it found. -->
+    <string name="recvoip_check_line">%1$s: %2$s</string>
+    <string name="recvoip_check_recording">Recording</string>
+    <string name="recvoip_check_battery">Battery</string>
+    <string name="recvoip_check_notifications">Notifications</string>
+    <string name="recvoip_check_overlay">Display over other apps</string>
+    <string name="recvoip_check_folder">Recordings folder</string>
+    <string name="recvoip_check_audio">Music and audio</string>
+    <string name="recvoip_check_names">Who called</string>
+    <string name="recvoip_check_messengers">Messengers</string>
+    <string name="recvoip_check_pairing">Pairing</string>
+    <string name="recvoip_check_calllog">Call log and contacts</string>
+    <string name="recvoip_check_recorder_off">RecVoIP is switched off</string>
+    <string name="recvoip_check_recorder_running">On, and the recorder is running</string>
+    <string name="recvoip_check_recorder_down">The recorder is not running</string>
+    <string name="recvoip_check_battery_restricted">{restricted}: Android stops RecVoIP in the background</string>
+    <string name="recvoip_check_battery_unrestricted">Unrestricted</string>
+    <string name="recvoip_check_battery_optimised">Optimised: set it to Unrestricted, so Android does not stop RecVoIP</string>
+    <string name="recvoip_check_not_read">Not read yet</string>
+    <string name="recvoip_check_notifications_off">Off for RecVoIP</string>
+    <string name="recvoip_check_notifications_question_off">Ask first\'s question is off: no call can be asked about</string>
+    <string name="recvoip_check_notifications_some_off">Some of RecVoIP\'s notifications are off or quiet</string>
+    <string name="recvoip_check_allowed">Allowed</string>
+    <string name="recvoip_check_overlay_not_needed">Not needed: Record button over calls is off</string>
+    <string name="recvoip_check_overlay_allowed">Allowed, for the button over calls</string>
+    <string name="recvoip_check_overlay_not_allowed">Not allowed: the button over calls cannot show</string>
+    <string name="recvoip_check_folder_lost">The chosen folder can no longer be reached</string>
+    <string name="recvoip_check_folder_reachable">Reachable</string>
+    <string name="recvoip_check_audio_allowed">Allowed: older recordings are listed</string>
+    <string name="recvoip_check_audio_not_allowed">Not allowed: recordings from before a reinstall are not listed</string>
+    <string name="recvoip_check_names_off">Show who called is off: messenger calls are not named</string>
+    <string name="recvoip_check_names_listening">Reading the messengers\' call notifications</string>
+    <string name="recvoip_check_names_dropped">On, but Android is not passing RecVoIP the notifications: tap to reconnect</string>
+    <string name="recvoip_check_messengers_none">No messenger switched on is installed</string>
+    <string name="recvoip_check_pairing_kept">Kept: Android does not forget it</string>
+    <string name="recvoip_check_pairing_within_day">Android forgets it within a day. Turn on Keep RecVoIP paired</string>
+    <string name="recvoip_check_calllog_not_allowed">Not allowed: regular calls are not named</string>
+    <plurals name="recvoip_check_pairing_days">
+        <item quantity="one">Android forgets it %1$s day after it is made. Turn on Keep RecVoIP paired</item>
+        <item quantity="other">Android forgets it %1$s days after it is made. Turn on Keep RecVoIP paired</item>
+    </plurals>
+    <plurals name="recvoip_check_pairing_left">
+        <item quantity="one">Android forgets it in %1$s day. Turn on Keep RecVoIP paired</item>
+        <item quantity="other">Android forgets it in %1$s days. Turn on Keep RecVoIP paired</item>
+    </plurals>
+</resources>

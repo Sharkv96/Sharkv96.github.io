@@ -7,10 +7,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import com.jemcik.jemrec.text.EnglishText
+import org.junit.Rule
 import org.junit.Test
 
 /** RecVoIP's checklist (RecVoipChecks): what is green, amber and red. */
 class RecVoipChecksTest {
+    @get:Rule val english = EnglishText()
 
     private val whatsApp = VoipApps.KNOWN.first { it.pkg == "com.whatsapp" }
     private val day = 86_400_000L

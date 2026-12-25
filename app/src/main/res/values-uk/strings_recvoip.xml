@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Added for RecVoIP: its own text, in Ukrainian. -->
+<resources>
+    <string name="recvoip_folder_title">Виберіть папку для записів</string>
+    <string name="recvoip_folder_text">RecVoIP автоматично зберігає записи в цю папку. Змінити її можна потім у налаштуваннях.</string>
+    <string name="recvoip_folder_choose">Вибрати папку</string>
+    <string name="recvoip_folder_not_kept">Не вдалося зберегти доступ до цієї папки. Виберіть іншу папку.</string>
+    <string name="recvoip_tile_by_hand">Телефон не запропонував додати плитку. Додайте її вручну: повністю розгорніть панель швидких налаштувань, торкніться олівця (Змінити) і перетягніть RecVoIP на панель.</string>
+    <string name="recvoip_checks_title">Перевірки</string>
+    <plurals name="recvoip_checks_off">
+        <item quantity="one">Вимкнено: %1$s пункт</item>
+        <item quantity="few">Вимкнено: %1$s пункти</item>
+        <item quantity="many">Вимкнено: %1$s пунктів</item>
+        <item quantity="other">Вимкнено: %1$s пункти</item>
+    </plurals>
+    <string name="recvoip_checks_off_text">Виклики можуть не записуватися, доки це не виправлено.</string>
+    <string name="recvoip_checks_open">Відкрити перевірки</string>
+    <string name="recvoip_check_line">%1$s: %2$s</string>
+    <string name="recvoip_check_recording">Запис</string>
+    <string name="recvoip_check_battery">Батарея</string>
+    <string name="recvoip_check_notifications">Сповіщення</string>
+    <string name="recvoip_check_overlay">Поверх інших додатків</string>
+    <string name="recvoip_check_folder">Папка для записів</string>
+    <string name="recvoip_check_audio">Музика й аудіо</string>
+    <string name="recvoip_check_names">Хто дзвонив</string>
+    <string name="recvoip_check_messengers">Месенджери</string>
+    <string name="recvoip_check_pairing">Сполучення</string>
+    <string name="recvoip_check_calllog">Журнал викликів і контакти</string>
+    <string name="recvoip_check_recorder_off">RecVoIP вимкнено</string>
+    <string name="recvoip_check_recorder_running">Увімкнено, рекордер працює</string>
+    <string name="recvoip_check_recorder_down">Рекордер не працює</string>
+    <string name="recvoip_check_battery_restricted">«{restricted}»: Android зупиняє RecVoIP у фоні</string>
+    <string name="recvoip_check_battery_unrestricted">Без обмежень</string>
+    <string name="recvoip_check_battery_optimised">Оптимізовано: виберіть «Без обмежень», щоб Android не зупиняв RecVoIP</string>
+    <string name="recvoip_check_not_read">Ще не перевірено</string>
+    <string name="recvoip_check_notifications_off">Вимкнено для RecVoIP</string>
+    <string name="recvoip_check_notifications_question_off">Запитання «Спершу питати» вимкнено: про жоден виклик не можна запитати</string>
+    <string name="recvoip_check_notifications_some_off">Деякі сповіщення RecVoIP вимкнено або без звуку</string>
+    <string name="recvoip_check_allowed">Дозволено</string>
+    <string name="recvoip_check_overlay_not_needed">Не потрібно: кнопку запису поверх викликів вимкнено</string>
+    <string name="recvoip_check_overlay_allowed">Дозволено, для кнопки поверх викликів</string>
+    <string name="recvoip_check_overlay_not_allowed">Не дозволено: кнопка поверх викликів не з’явиться</string>
+    <string name="recvoip_check_folder_lost">Вибрана папка більше недоступна</string>
+    <string name="recvoip_check_folder_reachable">Доступна</string>
+    <string name="recvoip_check_audio_allowed">Дозволено: старіші записи показано</string>
+    <string name="recvoip_check_audio_not_allowed">Не дозволено: записи з часу до перевстановлення не показано</string>
+    <string name="recvoip_check_names_off">Показ того, хто дзвонив, вимкнено: виклики в месенджерах без імен</string>
+    <string name="recvoip_check_names_listening">Читаються сповіщення месенджерів про виклики</string>
+    <string name="recvoip_check_names_dropped">Увімкнено, але Android не передає RecVoIP сповіщення: торкніться, щоб підключити знову</string>
+    <string name="recvoip_check_messengers_none">Жоден увімкнений месенджер не встановлено</string>
+    <string name="recvoip_check_pairing_kept">Збережено: Android його не забуває</string>
+    <string name="recvoip_check_pairing_within_day">Android забуде його протягом дня. Увімкніть «Не розривати сполучення»</string>
+    <string name="recvoip_check_calllog_not_allowed">Не дозволено: звичайні виклики без імен</string>
+    <plurals name="recvoip_check_pairing_days">
+        <item quantity="one">Android забуває його через %1$s день після створення. Увімкніть «Не розривати сполучення»</item>
+        <item quantity="few">Android забуває його через %1$s дні після створення. Увімкніть «Не розривати сполучення»</item>
+        <item quantity="many">Android забуває його через %1$s днів після створення. Увімкніть «Не розривати сполучення»</item>
+        <item quantity="other">Android забуває його через %1$s дні після створення. Увімкніть «Не розривати сполучення»</item>
+    </plurals>
+    <plurals name="recvoip_check_pairing_left">
+        <item quantity="one">Android забуде його через %1$s день. Увімкніть «Не розривати сполучення»</item>
+        <item quantity="few">Android забуде його через %1$s дні. Увімкніть «Не розривати сполучення»</item>
+        <item quantity="many">Android забуде його через %1$s днів. Увімкніть «Не розривати сполучення»</item>
+        <item quantity="other">Android забуде його через %1$s дні. Увімкніть «Не розривати сполучення»</item>
+    </plurals>
+</resources>

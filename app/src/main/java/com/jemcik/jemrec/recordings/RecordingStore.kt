@@ -1,4 +1,4 @@
-// Modified for RecVoIP from JemRec 0.29.
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.recordings
 
 import android.content.Context
@@ -13,6 +13,8 @@ import android.util.Log
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import com.jemcik.jemrec.Prefs
+import com.jemcik.jemrec.R
+import com.jemcik.jemrec.text.words
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -164,13 +166,13 @@ object RecordingStore {
 
     /** The words for a folder chosen whose name cannot be read - a
      *  drive's root, which the picker allows on a USB drive. */
-    const val CHOSEN = "the folder you chose"
+    val CHOSEN: String get() = words(R.string.calls_folder_chosen)
 
-    /** "<folder>, the folder you chose" for [described] (describe), or
-     *  the words alone where its name could not be read: said twice, they
-     *  read "the folder you chose, the folder you chose" (review,
-     *  2026-11-18). Pure. */
-    fun chosenWords(described: String): String = if (described == CHOSEN) CHOSEN else "$described, $CHOSEN"
+    /** The name in [described] (describe), for a sentence with "<folder>, the
+     *  folder you chose"; null where it could not be read, which has a
+     *  sentence of its own: said twice, the words read "the folder you chose,
+     *  the folder you chose" (review, 2026-11-18). Pure. */
+    fun nameOf(described: String): String? = described.takeIf { it != CHOSEN }
 
     /** What to show the user, in words they can act on. */
     fun describe(context: Context): String {
@@ -269,7 +271,7 @@ object RecordingStore {
         // loss is said again: only an open of the app took it back, and a
         // drive out, back and out again was said once (review, 2026-11-18).
         if (inFolder == null && treeUri(context) != null) {
-            FolderAccess.savedElsewhere(context, if (target.uri.authority == MediaStore.AUTHORITY) relativePath() else "RecVoIP's own storage")
+            FolderAccess.savedElsewhere(context, relativePath().takeIf { target.uri.authority == MediaStore.AUTHORITY })
         } else if (inFolder != null) {
             FolderAccess.reached(context)
         }

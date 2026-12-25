@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.ui
 
 import android.annotation.SuppressLint
@@ -10,12 +11,14 @@ import android.service.quicksettings.TileService
 import androidx.core.content.edit
 import com.jemcik.jemrec.DeepLink
 import com.jemcik.jemrec.Prefs
+import com.jemcik.jemrec.R
 import com.jemcik.jemrec.TurnOffQuestionActivity
 import com.jemcik.jemrec.recorder.DebugSwitchesOff
 import com.jemcik.jemrec.recorder.RecorderSwitch
 import com.jemcik.jemrec.recorder.switchesOff
 import com.jemcik.jemrec.recorder.takesTheRecorder
 import com.jemcik.jemrec.setup.Setup
+import com.jemcik.jemrec.text.words
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -120,14 +123,14 @@ class RecorderTile : TileService() {
         tile.state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.label = "RecVoIP"
         tile.subtitle = when {
-            on -> "Recording calls"
-            debuggingOff -> "Off, debugging off"
-            else -> "Off"
+            on -> words(R.string.tile_on)
+            debuggingOff -> words(R.string.tile_off_debugging)
+            else -> words(R.string.tile_off)
         }
         tile.contentDescription = when {
-            on -> "RecVoIP, recording calls"
-            debuggingOff -> "RecVoIP, off, with debugging off"
-            else -> "RecVoIP, off"
+            on -> words(R.string.tile_say_on)
+            debuggingOff -> words(R.string.tile_say_off_debugging)
+            else -> words(R.string.tile_say_off)
         }
         tile.updateTile()
     }

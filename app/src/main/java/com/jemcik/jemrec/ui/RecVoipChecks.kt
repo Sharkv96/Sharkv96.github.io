@@ -10,9 +10,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.MaterialTheme
 import androidx.core.content.edit
 import com.jemcik.jemrec.Prefs
+import com.jemcik.jemrec.R
 import com.jemcik.jemrec.calls.VoipApps
 import com.jemcik.jemrec.calls.VoipCallNotes
 import com.jemcik.jemrec.capture.DebugNotificationCleaner
+import com.jemcik.jemrec.text.counted
+import com.jemcik.jemrec.text.words
 import com.jemcik.jemrec.ui.theme.JemRecColors
 
 /**
@@ -78,92 +81,92 @@ internal data class Check(
 internal fun recvoipChecks(state: UiState, now: Long = System.currentTimeMillis()): List<Check> = buildList {
     add(
         when {
-            !state.enabled -> Check("recorder", "Recording", CheckLevel.BAD, "RecVoIP is switched off", CheckFix.SETTINGS)
-            state.daemonRunning -> Check("recorder", "Recording", CheckLevel.OK, "On, and the recorder is running")
-            else -> Check("recorder", "Recording", CheckLevel.BAD, "The recorder is not running", CheckFix.START_RECORDER)
+            !state.enabled -> Check("recorder", words(R.string.recvoip_check_recording), CheckLevel.BAD, words(R.string.recvoip_check_recorder_off), CheckFix.SETTINGS)
+            state.daemonRunning -> Check("recorder", words(R.string.recvoip_check_recording), CheckLevel.OK, words(R.string.recvoip_check_recorder_running))
+            else -> Check("recorder", words(R.string.recvoip_check_recording), CheckLevel.BAD, words(R.string.recvoip_check_recorder_down), CheckFix.START_RECORDER)
         },
     )
     add(
         when {
             state.batteryRestricted == true ->
-                Check("battery", "Battery", CheckLevel.BAD, "Restricted: Android stops RecVoIP in the background", CheckFix.APP_INFO)
-            state.batteryUnrestricted == true -> Check("battery", "Battery", CheckLevel.OK, "Unrestricted")
+                Check("battery", words(R.string.recvoip_check_battery), CheckLevel.BAD, words(R.string.recvoip_check_battery_restricted), CheckFix.APP_INFO)
+            state.batteryUnrestricted == true -> Check("battery", words(R.string.recvoip_check_battery), CheckLevel.OK, words(R.string.recvoip_check_battery_unrestricted))
             state.batteryUnrestricted == false ->
-                Check("battery", "Battery", CheckLevel.WARN, "Optimised: set it to Unrestricted, so Android does not stop RecVoIP", CheckFix.APP_INFO)
-            else -> Check("battery", "Battery", CheckLevel.OFF, "Not read yet")
+                Check("battery", words(R.string.recvoip_check_battery), CheckLevel.WARN, words(R.string.recvoip_check_battery_optimised), CheckFix.APP_INFO)
+            else -> Check("battery", words(R.string.recvoip_check_battery), CheckLevel.OFF, words(R.string.recvoip_check_not_read))
         },
     )
     val n = state.notificationSwitches
     add(
         when {
-            n == null -> Check("notifications", "Notifications", CheckLevel.OFF, "Not read yet")
-            n.all -> Check("notifications", "Notifications", CheckLevel.BAD, "Off for RecVoIP", CheckFix.NOTIFICATIONS)
+            n == null -> Check("notifications", words(R.string.recvoip_check_notifications), CheckLevel.OFF, words(R.string.recvoip_check_not_read))
+            n.all -> Check("notifications", words(R.string.recvoip_check_notifications), CheckLevel.BAD, words(R.string.recvoip_check_notifications_off), CheckFix.NOTIFICATIONS)
             n.askFirst && !state.automatic ->
-                Check("notifications", "Notifications", CheckLevel.BAD, "Ask first's question is off: no call can be asked about", CheckFix.NOTIFICATIONS)
+                Check("notifications", words(R.string.recvoip_check_notifications), CheckLevel.BAD, words(R.string.recvoip_check_notifications_question_off), CheckFix.NOTIFICATIONS)
             n.askFirst || n.problems || (n.askFirstQuiet && !state.automatic) ->
-                Check("notifications", "Notifications", CheckLevel.WARN, "Some of RecVoIP's notifications are off or quiet", CheckFix.NOTIFICATIONS)
-            else -> Check("notifications", "Notifications", CheckLevel.OK, "Allowed")
+                Check("notifications", words(R.string.recvoip_check_notifications), CheckLevel.WARN, words(R.string.recvoip_check_notifications_some_off), CheckFix.NOTIFICATIONS)
+            else -> Check("notifications", words(R.string.recvoip_check_notifications), CheckLevel.OK, words(R.string.recvoip_check_allowed))
         },
     )
     add(
         when {
-            !state.callButton -> Check("overlay", "Display over other apps", CheckLevel.OFF, "Not needed: Record button over calls is off")
-            state.overlayAllowed == true -> Check("overlay", "Display over other apps", CheckLevel.OK, "Allowed, for the button over calls")
+            !state.callButton -> Check("overlay", words(R.string.recvoip_check_overlay), CheckLevel.OFF, words(R.string.recvoip_check_overlay_not_needed))
+            state.overlayAllowed == true -> Check("overlay", words(R.string.recvoip_check_overlay), CheckLevel.OK, words(R.string.recvoip_check_overlay_allowed))
             state.overlayAllowed == false ->
-                Check("overlay", "Display over other apps", CheckLevel.BAD, "Not allowed: the button over calls cannot show", CheckFix.OVERLAY)
-            else -> Check("overlay", "Display over other apps", CheckLevel.OFF, "Not read yet")
+                Check("overlay", words(R.string.recvoip_check_overlay), CheckLevel.BAD, words(R.string.recvoip_check_overlay_not_allowed), CheckFix.OVERLAY)
+            else -> Check("overlay", words(R.string.recvoip_check_overlay), CheckLevel.OFF, words(R.string.recvoip_check_not_read))
         },
     )
     add(
         if (state.folderLost) {
-            Check("folder", "Recordings folder", CheckLevel.BAD, "The chosen folder can no longer be reached", CheckFix.SETTINGS)
+            Check("folder", words(R.string.recvoip_check_folder), CheckLevel.BAD, words(R.string.recvoip_check_folder_lost), CheckFix.SETTINGS)
         } else {
-            Check("folder", "Recordings folder", CheckLevel.OK, state.folder.ifEmpty { "Reachable" })
+            Check("folder", words(R.string.recvoip_check_folder), CheckLevel.OK, state.folder.ifEmpty { words(R.string.recvoip_check_folder_reachable) })
         },
     )
     add(
         if (state.canReadAudio) {
-            Check("audio", "Music and audio", CheckLevel.OK, "Allowed: older recordings are listed")
+            Check("audio", words(R.string.recvoip_check_audio), CheckLevel.OK, words(R.string.recvoip_check_audio_allowed))
         } else {
-            Check("audio", "Music and audio", CheckLevel.WARN, "Not allowed: recordings from before a reinstall are not listed", CheckFix.APP_INFO)
+            Check("audio", words(R.string.recvoip_check_audio), CheckLevel.WARN, words(R.string.recvoip_check_audio_not_allowed), CheckFix.APP_INFO)
         },
     )
     add(
         when {
-            !state.voipNames -> Check("names", "Who called", CheckLevel.OFF, "Show who called is off: messenger calls are not named", CheckFix.MESSENGER_CALLS)
-            state.namesListening == true -> Check("names", "Who called", CheckLevel.OK, "Reading the messengers' call notifications")
+            !state.voipNames -> Check("names", words(R.string.recvoip_check_names), CheckLevel.OFF, words(R.string.recvoip_check_names_off), CheckFix.MESSENGER_CALLS)
+            state.namesListening == true -> Check("names", words(R.string.recvoip_check_names), CheckLevel.OK, words(R.string.recvoip_check_names_listening))
             state.namesListening == false ->
-                Check("names", "Who called", CheckLevel.BAD, "On, but Android is not passing RecVoIP the notifications: tap to reconnect", CheckFix.RECONNECT_NAMES)
-            else -> Check("names", "Who called", CheckLevel.OFF, "Not read yet")
+                Check("names", words(R.string.recvoip_check_names), CheckLevel.BAD, words(R.string.recvoip_check_names_dropped), CheckFix.RECONNECT_NAMES)
+            else -> Check("names", words(R.string.recvoip_check_names), CheckLevel.OFF, words(R.string.recvoip_check_not_read))
         },
     )
     val installed = state.voipInstalled.map { it.pkg }.toSet()
     val on = VoipApps.KNOWN.filter { it.pkg in state.voipEnabled && it.pkg in installed }
     add(
         if (on.isEmpty()) {
-            Check("messengers", "Messengers", CheckLevel.BAD, "No messenger switched on is installed", CheckFix.MESSENGER_CALLS)
+            Check("messengers", words(R.string.recvoip_check_messengers), CheckLevel.BAD, words(R.string.recvoip_check_messengers_none), CheckFix.MESSENGER_CALLS)
         } else {
-            Check("messengers", "Messengers", CheckLevel.OK, on.joinToString(", ") { it.settingsName })
+            Check("messengers", words(R.string.recvoip_check_messengers), CheckLevel.OK, on.joinToString(", ") { it.settingsName })
         },
     )
     val left = RecVoipChecks.daysLeft(state.pairedAt, state.pairingDays, now)
     add(
         when {
-            state.pairingKept -> Check("pairing", "Pairing", CheckLevel.OK, "Kept: Android does not forget it")
+            state.pairingKept -> Check("pairing", words(R.string.recvoip_check_pairing), CheckLevel.OK, words(R.string.recvoip_check_pairing_kept))
             left == null ->
-                Check("pairing", "Pairing", CheckLevel.WARN, "Android forgets it ${state.pairingDays} days after it is made. Turn on Keep RecVoIP paired", CheckFix.SETTINGS)
+                Check("pairing", words(R.string.recvoip_check_pairing), CheckLevel.WARN, counted(R.plurals.recvoip_check_pairing_days, state.pairingDays), CheckFix.SETTINGS)
             left <= 1 ->
-                Check("pairing", "Pairing", CheckLevel.BAD, "Android forgets it within a day. Turn on Keep RecVoIP paired", CheckFix.SETTINGS)
+                Check("pairing", words(R.string.recvoip_check_pairing), CheckLevel.BAD, words(R.string.recvoip_check_pairing_within_day), CheckFix.SETTINGS)
             else ->
-                Check("pairing", "Pairing", CheckLevel.WARN, "Android forgets it in $left days. Turn on Keep RecVoIP paired", CheckFix.SETTINGS)
+                Check("pairing", words(R.string.recvoip_check_pairing), CheckLevel.WARN, counted(R.plurals.recvoip_check_pairing_left, left), CheckFix.SETTINGS)
         },
     )
     if (state.phoneCalls) {
         add(
             if (state.canReadCallLog && state.canReadContacts) {
-                Check("calllog", "Call log and contacts", CheckLevel.OK, "Allowed")
+                Check("calllog", words(R.string.recvoip_check_calllog), CheckLevel.OK, words(R.string.recvoip_check_allowed))
             } else {
-                Check("calllog", "Call log and contacts", CheckLevel.WARN, "Not allowed: regular calls are not named", CheckFix.WHOSE_CALLS)
+                Check("calllog", words(R.string.recvoip_check_calllog), CheckLevel.WARN, words(R.string.recvoip_check_calllog_not_allowed), CheckFix.WHOSE_CALLS)
             },
         )
     }
@@ -189,10 +192,10 @@ internal fun checkColor(level: CheckLevel): Color = when (level) {
 @Composable
 internal fun FailedChecksCard(bad: List<Check>, onOpen: () -> Unit, onNotNow: () -> Unit) {
     NoticeCard(
-        title = if (bad.size == 1) "Something is switched off" else "${bad.size} things are switched off",
-        text = bad.joinToString("\n") { "${it.title}: ${it.detail}" } +
-            "\n\nCalls may go unrecorded until they are put right.",
-        action = "Open checks",
+        title = counted(R.plurals.recvoip_checks_off, bad.size),
+        text = bad.joinToString("\n") { words(R.string.recvoip_check_line, it.title, it.detail) } +
+            "\n\n" + words(R.string.recvoip_checks_off_text),
+        action = words(R.string.recvoip_checks_open),
         onAction = onOpen,
         onNotNow = onNotNow,
     )
@@ -203,7 +206,7 @@ internal fun FailedChecksCard(bad: List<Check>, onOpen: () -> Unit, onNotNow: ()
 @Composable
 internal fun RecVoipChecksGroup(state: UiState, vm: MainViewModel, modifier: Modifier = Modifier) {
     Column(modifier) {
-        SettingsGroup("Checks") {
+        SettingsGroup(words(R.string.recvoip_checks_title)) {
             for (check in recvoipChecks(state)) {
                 row {
                     SettingsRow(

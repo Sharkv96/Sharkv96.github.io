@@ -10,13 +10,13 @@ import android.util.Log
 import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.core.net.toUri
+import com.jemcik.jemrec.R
 import com.jemcik.jemrec.answering.AnsweringMachine
 import com.jemcik.jemrec.calls.AfterCall
 import com.jemcik.jemrec.calls.CallButton
 import com.jemcik.jemrec.calls.CallLogLookup
 import com.jemcik.jemrec.calls.CallRules
 import com.jemcik.jemrec.calls.CallTracking
-import com.jemcik.jemrec.calls.MissedCalls
 import com.jemcik.jemrec.calls.VoipApps
 import com.jemcik.jemrec.calls.VoipCallNotes
 import com.jemcik.jemrec.capture.AudioAccess
@@ -28,7 +28,6 @@ import com.jemcik.jemrec.playback.BothEarsSetting
 import com.jemcik.jemrec.playback.PlayThrough
 import com.jemcik.jemrec.playback.PlayThroughSetting
 import com.jemcik.jemrec.recorder.DaemonClient
-import com.jemcik.jemrec.recorder.RecorderSwitch
 import com.jemcik.jemrec.recorder.SettingsSync
 import com.jemcik.jemrec.recordings.FileNames
 import com.jemcik.jemrec.recordings.MonoCallsSetting
@@ -37,6 +36,7 @@ import com.jemcik.jemrec.recordings.RecordingQuality
 import com.jemcik.jemrec.recordings.RecordingStore
 import com.jemcik.jemrec.recordings.Retention
 import com.jemcik.jemrec.setup.Setup
+import com.jemcik.jemrec.text.words
 import com.jemcik.jemrec.ui.theme.LightDark
 import com.jemcik.jemrec.ui.theme.Look
 import com.jemcik.jemrec.ui.theme.Looks
@@ -91,7 +91,7 @@ internal class SettingsActions(
         }
         opened.onFailure {
             Log.w("JemRec", "settings: no app to open the newest release - ${it.javaClass.simpleName}")
-            log.tell("No browser on this phone to open it")
+            log.tell(words(R.string.plan_tell_no_browser))
         }
     }
 
@@ -161,21 +161,6 @@ internal class SettingsActions(
             )
         }
         reading.refresh()
-    }
-
-    /** RecVoIP: the folder chosen on setup's first-run step. A folder whose
-     *  access could not be kept is reported on the setup card, and setup is
-     *  checked again so the next step shows once one is kept. */
-    fun onSetupFolderChosen(uri: Uri, recheckSetup: () -> Unit) {
-        actions.run(Action.FOLDER_CHOSEN) {
-            val selected = withContext(Dispatchers.IO) { RecordingStore.setTree(app, uri) }
-            if (selected) {
-                state.update { it.copy(finishFailed = null) }
-                recheckSetup()
-            } else {
-                state.update { it.copy(finishFailed = "Could not keep access to that folder. Choose another folder.") }
-            }
-        }
     }
 
     /**
@@ -290,13 +275,13 @@ internal class SettingsActions(
             // Said over Android's list, which names every app, not just
             // JemRec: a snackbar would wait under it.
             if (CallButton.openSettings(app)) {
-                Toast.makeText(app, com.jemcik.jemrec.i18n.tr("Choose RecVoIP and allow it"), Toast.LENGTH_LONG).show()
+                Toast.makeText(app, words(R.string.plan_tell_overlay_choose), Toast.LENGTH_LONG).show()
             } else {
-                log.tell("This phone has no page to allow it on")
+                log.tell(words(R.string.plan_tell_overlay_no_page))
             }
         }
         if (!wanted && allowed) {
-            log.tell("Android still lets RecVoIP display over other apps. You can take that back in its settings.")
+            log.tell(words(R.string.plan_tell_overlay_still_allowed))
         }
     }
 
@@ -393,7 +378,7 @@ internal class SettingsActions(
     fun addRuleContact(contact: Uri) {
         actions.run(Action.RULE_CONTACT_ADDED) {
             val added = withContext(Dispatchers.IO) { CallRules.add(app, contact) }
-            if (!added) log.tell("could not add that contact")
+            if (!added) log.tell(words(R.string.plan_tell_contact_not_added))
             reading.now()
         }
     }
@@ -529,7 +514,7 @@ internal class SettingsActions(
             } else {
                 // Android would not let JemRec keep it: the folder before
                 // stays, and the user is told, not left to find out.
-                log.tell("Android did not let RecVoIP keep that folder. Recordings still go where they went.")
+                log.tell(words(R.string.plan_tell_folder_not_kept))
             }
             reading.now()
         }
@@ -560,20 +545,31 @@ internal class SettingsActions(
         if (!added) tileByHand()
         state.update { it.copy(tileAdded = added) }
         if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) {
-            log.tell("it is in your Quick Settings panel already")
+            log.tell(words(R.string.plan_tell_tile_there))
         }
     }
 
     /** RecVoIP: the phone did not show Android's offer to add the tile (it
      *  refused it, failed, or never answered): say how to add it by hand. */
     fun tileByHand() {
-        log.tell(TILE_BY_HAND)
+        log.tell(words(R.string.recvoip_tile_by_hand))
+    }
+
+    /** RecVoIP: the folder chosen on setup's first-run step. A folder whose
+     *  access could not be kept is reported on the setup card, and setup is
+     *  checked again so the next step shows once one is kept. */
+    fun onSetupFolderChosen(uri: Uri, recheckSetup: () -> Unit) {
+        actions.run(Action.FOLDER_CHOSEN) {
+            val selected = withContext(Dispatchers.IO) { RecordingStore.setTree(app, uri) }
+            if (selected) {
+                state.update { it.copy(finishFailed = null) }
+                recheckSetup()
+            } else {
+                state.update { it.copy(finishFailed = { words(R.string.recvoip_folder_not_kept) }) }
+            }
+        }
     }
 }
-
-/** RecVoIP: how to put the tile into the panel without Android's offer. */
-internal const val TILE_BY_HAND =
-    "The phone did not offer to add the tile. Add it by hand: pull the Quick Settings panel all the way down, tap the pencil (Edit), and drag RecVoIP into the panel."
 
 /** GitHub's newest release of JemRec, not a pre-release: its page has the
  *  APK. */

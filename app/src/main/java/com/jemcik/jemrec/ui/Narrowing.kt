@@ -46,7 +46,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import com.jemcik.jemrec.i18n.Text
+import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -78,7 +78,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.jemcik.jemrec.R
 import com.jemcik.jemrec.calls.VoipApps
+import com.jemcik.jemrec.text.words
 import com.jemcik.jemrec.ui.theme.JemRecColors
 import com.jemcik.jemrec.ui.theme.LocalLook
 import com.jemcik.jemrec.ui.theme.Look
@@ -155,7 +157,7 @@ private fun ListChip(chip: ListChip, selected: Boolean, calls: Boolean, words: B
             label = {
                 Icon(
                     chipVector(chip.kind),
-                    contentDescription = "Only calls with favourite contacts",
+                    contentDescription = words(R.string.filter_say_favourites),
                     tint = favouriteTint(selected),
                     modifier = Modifier.size(18.dp),
                 )
@@ -165,12 +167,12 @@ private fun ListChip(chip: ListChip, selected: Boolean, calls: Boolean, words: B
         ChipKind.KEPT -> IconFilterChip(
             selected,
             chipVector(chip.kind),
-            if (calls) "Only calls whose recording is kept" else "Only recordings marked to keep",
+            if (calls) words(R.string.filter_say_kept_calls) else words(R.string.filter_say_kept),
             tap,
         )
         // The calls the answering machine took.
-        ChipKind.MESSAGES -> IconFilterChip(selected, chipVector(chip.kind), "Only messages", tap)
-        ChipKind.NOT_RECORDED -> IconFilterChip(selected, chipVector(chip.kind), "Only calls not recorded", tap)
+        ChipKind.MESSAGES -> IconFilterChip(selected, chipVector(chip.kind), words(R.string.filter_say_messages), tap)
+        ChipKind.NOT_RECORDED -> IconFilterChip(selected, chipVector(chip.kind), words(R.string.filter_say_not_recorded), tap)
         // The fold-out. A filter chip in looks, a disclosure in
         // job: selected while the field is open, so the icon
         // reads as "search is showing" rather than a filter that
@@ -185,7 +187,7 @@ private fun ListChip(chip: ListChip, selected: Boolean, calls: Boolean, words: B
             label = {
                 Icon(
                     chipVector(chip.kind),
-                    contentDescription = if (calls) "Search calls" else "Search recordings",
+                    contentDescription = if (calls) words(R.string.filter_say_search_calls) else words(R.string.filter_say_search_recordings),
                     // An icon-only chip label does not inherit a
                     // visible content colour the way a text label
                     // does - untinted it came out invisible - so
@@ -277,14 +279,14 @@ internal fun NarrowingLine(by: List<String>, shown: Int, of: Int, onShowAll: () 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            "${by.joinToString(" · ")} · $shown of $of",
+            (by + words(R.string.filter_shown, shown, of)).joinToString(" · "),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
         )
-        TextButton(onClick = { haptics.tap(); onShowAll() }) { Text("Show all") }
+        TextButton(onClick = { haptics.tap(); onShowAll() }) { Text(words(R.string.filter_show_all)) }
     }
 }
 
@@ -384,7 +386,7 @@ internal fun NarrowingHeader(
                 enter = expandVertically() + fadeIn(),
                 exit = shrinkVertically() + fadeOut(),
             ) {
-                ListSearchField(narrowing, focus, "Search by name or number")
+                ListSearchField(narrowing, focus, words(R.string.filter_search_hint))
             }
         }
         if (listed) NarrowingLine(narrowedBy(narrowing.on, narrowing.query), shown = shown, of = of, onShowAll = onShowAll)
@@ -436,7 +438,7 @@ private fun NarrowingPanel(narrowing: ListNarrowing, chipsShown: Boolean) {
             }
         }
         AnimatedVisibility(visible = narrowing.searchOpen, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-            ListSearchField(narrowing, focus, "Search by name or number")
+            ListSearchField(narrowing, focus, words(R.string.filter_search_hint))
         }
     }
 }
@@ -449,7 +451,7 @@ private fun NarrowingPanel(narrowing: ListNarrowing, chipsShown: Boolean) {
 @Composable
 private fun SourceChip(source: String, selected: Boolean, onClick: () -> Unit) {
     if (source == PHONE_SOURCE) {
-        IconFilterChip(selected, chipVector(ChipKind.SOURCE), "Only phone calls", onClick)
+        IconFilterChip(selected, chipVector(ChipKind.SOURCE), words(R.string.filter_say_phone), onClick)
         return
     }
     val name = VoipApps.labelForTag(source) ?: source
@@ -464,7 +466,7 @@ private fun SourceChip(source: String, selected: Boolean, onClick: () -> Unit) {
         ),
         label = {
             if (icon != null) {
-                Image(icon, contentDescription = "Only $name calls", modifier = Modifier.size(18.dp))
+                Image(icon, contentDescription = words(R.string.filter_say_app, name), modifier = Modifier.size(18.dp))
             } else {
                 ChipLabel(name)
             }
@@ -585,7 +587,7 @@ private fun SearchField(query: String, open: Boolean, onQuery: (String) -> Unit,
             trailingIcon = {
                 if (text.text.isNotEmpty()) {
                     IconButton(onClick = { text.clearText() }) {
-                        Icon(Icons.Filled.Close, contentDescription = "Clear search")
+                        Icon(Icons.Filled.Close, contentDescription = words(R.string.filter_clear))
                     }
                 }
             },

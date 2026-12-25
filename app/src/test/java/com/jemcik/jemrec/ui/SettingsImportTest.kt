@@ -199,9 +199,7 @@ class SettingsImportTest {
         val old = settings()
         // Each of them was changed, or the trip proves nothing for it.
         val before = JSONObject(fresh)
-        // RecVoIP: the language is not switched here, the screens below being
-        // read in English (SettingsFileTest.theLanguageTravels).
-        for (name in SettingsFile.SETTINGS.map { it.name }.filter { it != "recvoip_language" } + listOf("rules_contacts", "rules_other_numbers")) {
+        for (name in SettingsFile.SETTINGS.map { it.name } + listOf("rules_contacts", "rules_other_numbers")) {
             assertFalse("$name was not changed", before.get(name).toString() == JSONObject(old).get(name).toString())
         }
         export()
@@ -215,13 +213,13 @@ class SettingsImportTest {
         open()
         assertTrue("$ui", ui.asking)
         // RecVoIP: all but the language, left as it was (above).
-        assertEquals("${ui.changes}", SettingsFile.SETTINGS.size, ui.changes.size)
+        assertEquals("${ui.changes}", SettingsFile.SETTINGS.size + 1, ui.changes.size)
         assertEquals(emptyList<String>(), ui.notUsed)
         assertEquals("nothing before Import", fresh.replace("\"rules_chosen\": []", ""), settings().replace("\"rules_chosen\": []", ""))
         import()
 
         assertEquals(old, settings())
-        assertEquals(SettingsFile.SETTINGS.size, ui.imported)
+        assertEquals(SettingsFile.SETTINGS.size + 1, ui.imported)
         assertEquals(listOf("Mum"), chosen())
         val state = vm.state.value
         assertEquals(byHand.automatic, state.automatic)

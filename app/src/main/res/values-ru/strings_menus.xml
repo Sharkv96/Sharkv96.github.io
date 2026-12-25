@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Added for RecVoIP: the Russian translation. -->
+<resources>
+    <string name="menu_wireless_debugging">Отладка по Wi-Fi</string>
+    <string name="menu_usb_debugging">Отладка по USB</string>
+    <string name="menu_developer_options">Для разработчиков</string>
+    <string name="menu_pair_with_code">Подключить устройство с помощью кода подключения</string>
+    <string name="menu_default_usb">Конфигурация USB по умолчанию</string>
+    <string name="menu_no_data_transfer">Без передачи данных</string>
+    <string name="menu_file_transfer">Передача файлов</string>
+    <string name="menu_usb_tethering">USB-модем</string>
+    <string name="menu_webcam">Веб-камера</string>
+    <string name="menu_adb_timeout">Отключить тайм-аут авторизации ADB</string>
+    <string name="menu_system">Система</string>
+    <string name="menu_app_info">О приложении</string>
+    <string name="menu_build_number">Номер сборки</string>
+    <string name="menu_about_phone">О телефоне</string>
+    <string name="menu_permissions">Разрешения</string>
+    <string name="menu_restricted">Ограничено</string>
+    <string name="menu_do_not_disturb">Не беспокоить</string>
+</resources>

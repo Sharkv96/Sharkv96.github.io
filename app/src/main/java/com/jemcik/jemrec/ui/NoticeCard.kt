@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import com.jemcik.jemrec.i18n.Text
+import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -16,6 +16,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.jemcik.jemrec.R
+import com.jemcik.jemrec.text.words
 
 /**
  * A card above the recordings that asks for something: a title, what it is
@@ -32,7 +34,7 @@ internal fun NoticeCard(
     onAction: () -> Unit,
     onNotNow: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    notNow: String = "Not now",
+    notNow: String = words(R.string.settings_notice_not_now),
     /** False while the screen is busy, for a way out whose action waits for
      *  nothing and is dropped meanwhile: greyed, as the busy table has it
      *  (ARCHITECTURE, A tap while the app is checking). The action itself

@@ -1,4 +1,3 @@
-// Modified for RecVoIP from JemRec 1.23.
 package com.jemcik.jemrec.ui
 
 import androidx.compose.foundation.layout.Arrangement
@@ -9,8 +8,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import com.jemcik.jemrec.i18n.Text
-import com.jemcik.jemrec.i18n.tr
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -18,7 +16,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
+import com.jemcik.jemrec.R
 import com.jemcik.jemrec.recordings.FileNames
+import com.jemcik.jemrec.text.counted
+import com.jemcik.jemrec.text.words
 
 /**
  * Export or import settings (SettingsFile): the two rows, then - a file
@@ -57,7 +58,7 @@ private fun ExportAndImport(state: UiState, save: () -> Unit, pick: () -> Unit) 
         SettingsGroup {
             row {
                 SettingsRow(
-                    title = "Export settings",
+                    title = words(R.string.file_export),
                     summary = file.exportProblem ?: exportSummary(state),
                     summaryColor = problemColor(file.exportProblem),
                     icon = SettingsIcons.Upload,
@@ -67,8 +68,8 @@ private fun ExportAndImport(state: UiState, save: () -> Unit, pick: () -> Unit) 
             }
             row {
                 SettingsRow(
-                    title = "Import settings",
-                    summary = file.importProblem ?: "Shows what would change before anything does",
+                    title = words(R.string.file_import),
+                    summary = file.importProblem ?: words(R.string.file_import_text),
                     summaryColor = problemColor(file.importProblem),
                     icon = SettingsIcons.Download,
                     onClick = pick,
@@ -77,8 +78,7 @@ private fun ExportAndImport(state: UiState, save: () -> Unit, pick: () -> Unit) 
             }
         }
         SettingsFooter(
-            "Most settings travel. Your recordings, the greeting, the answering machine being on and RecVoIP's pairing " +
-                "do not, nor does what Android asks you about on each phone. After an import RecVoIP lists what is left to do.",
+            words(R.string.file_footer),
         )
     }
 }
@@ -94,20 +94,19 @@ private fun problemColor(problem: String?) =
  *  nobody, so "nobody is chosen" is not said of those. */
 internal fun exportSummary(state: UiState): String = when {
     !SettingsFile.needsPeople(state.ruleContacts) ->
-        "Saves your choices to a file. No phone numbers: Whose calls to record is not set to chosen people"
+        words(R.string.file_export_text_no_people)
     !state.canReadContacts ->
-        "Saves your choices to a file, without anyone you chose: RecVoIP cannot read your contacts"
-    state.ruleChosen.isEmpty() -> "Saves your choices to a file. No phone numbers: nobody is chosen in Whose calls to record"
+        words(R.string.file_export_text_contacts_not_read)
+    state.ruleChosen.isEmpty() -> words(R.string.file_export_text_nobody)
     // Not how many: one with no number is not in it.
-    else -> "Saves your choices to a file, with the phone numbers of the people chosen in Whose calls to record"
+    else -> words(R.string.file_export_text_people)
 }
 
 /** Over the list of an import not made yet. */
 internal fun askingWords(file: SettingsFileUi): String = when {
-    file.lookedAgain -> "Something changed on this phone meanwhile. This is what the file would change now."
-    file.changes.isEmpty() -> "Nothing else in the file would change a setting here."
-    file.changes.size == 1 -> "The file would change 1 setting on this phone."
-    else -> "The file would change ${file.changes.size} settings on this phone."
+    file.lookedAgain -> words(R.string.file_asking_again)
+    file.changes.isEmpty() -> words(R.string.file_asking_nothing)
+    else -> counted(R.plurals.file_asking, file.changes.size)
 }
 
 @Composable
@@ -118,8 +117,8 @@ private fun Asking(file: SettingsFileUi, vm: MainViewModel, askForCallLog: () ->
         SettingsGroup {
             row {
                 SettingsRow(
-                    title = "Allow your call log and contacts",
-                    summary = "To find ${peopleInFile(file.left.people)} for Whose calls to record. Without it, that stays as it is here",
+                    title = words(R.string.plan_allow_title),
+                    summary = counted(R.plurals.file_allow_text, file.left.people),
                     icon = Icons.Filled.Person,
                     onClick = askForCallLog,
                     enabled = !file.working,
@@ -133,9 +132,7 @@ private fun Asking(file: SettingsFileUi, vm: MainViewModel, askForCallLog: () ->
                 row(key = change.title) {
                     SettingsRow(
                         title = change.title,
-                        // RecVoIP: each side translated on its own (the dictionary
-                        // has no "{0} → {1}", which is all slots).
-                        summary = "${tr(change.from)} → ${tr(change.to)}" + change.note?.let { "\n" + tr(it) }.orEmpty(),
+                        summary = "${change.from} → ${change.to}" + change.note?.let { "\n$it" }.orEmpty(),
                         summaryColor = if (change.alarm) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -159,9 +156,9 @@ private fun Asking(file: SettingsFileUi, vm: MainViewModel, askForCallLog: () ->
     }
     NotUsed(file.notUsed)
     if (file.changes.isEmpty()) {
-        ButtonPair(listOf("Cancel")) { _, modifier -> CancelButton(file, vm, modifier) }
+        ButtonPair(listOf(words(R.string.file_cancel))) { _, modifier -> CancelButton(file, vm, modifier) }
     } else {
-        ButtonPair(listOf("Cancel", "Import")) { i, modifier ->
+        ButtonPair(listOf(words(R.string.file_cancel), words(R.string.file_import_yes))) { i, modifier ->
             if (i == 0) {
                 CancelButton(file, vm, modifier)
             } else {
@@ -169,7 +166,7 @@ private fun Asking(file: SettingsFileUi, vm: MainViewModel, askForCallLog: () ->
                     onClick = { haptics.confirm(); vm.settingsFile.import() },
                     enabled = !file.working,
                     modifier = modifier,
-                ) { ButtonLabel("Import") }
+                ) { ButtonLabel(words(R.string.file_import_yes)) }
             }
         }
     }
@@ -182,10 +179,8 @@ private fun CancelButton(file: SettingsFileUi, vm: MainViewModel, modifier: Modi
         onClick = { haptics.tap(); vm.settingsFile.cancel() },
         enabled = !file.working,
         modifier = modifier,
-    ) { ButtonLabel("Cancel") }
+    ) { ButtonLabel(words(R.string.file_cancel)) }
 }
-
-private fun peopleInFile(people: Int): String = if (people == 1) "the person in the file" else "the $people people in the file"
 
 @Composable
 private fun Said(words: String) {
@@ -203,18 +198,17 @@ private fun Imported(state: UiState, vm: MainViewModel, askForCallLog: () -> Uni
     val answer by vm.answer.state.collectAsState()
     val file = state.settingsFile
     Said(
-        when (file.imported) {
+        when (val changed = file.imported ?: 0) {
             // Not where some of the file was not used, or somebody in it is not
             // here: that is said below.
-            0 -> if (file.notUsed.isEmpty() && file.left.missing.isEmpty()) "Nothing to change: this phone has the file's settings already." else "Nothing was changed."
-            1 -> "1 setting changed."
-            else -> "${file.imported} settings changed."
+            0 -> if (file.notUsed.isEmpty() && file.left.missing.isEmpty()) words(R.string.file_imported_same) else words(R.string.file_imported_nothing)
+            else -> counted(R.plurals.file_imported, changed)
         },
     )
     NotUsed(file.notUsed)
     val left = leftToDo(file.left, state, answer)
     if (left.isNotEmpty()) {
-        SettingsGroup("Left to do here") {
+        SettingsGroup(words(R.string.file_left_title)) {
             left.forEach { line ->
                 row(key = line.title) {
                     SettingsRow(
@@ -238,7 +232,7 @@ private fun Imported(state: UiState, vm: MainViewModel, askForCallLog: () -> Uni
             }
         }
     }
-    ButtonPair(listOf("Done")) { _, modifier ->
-        FilledTonalButton(onClick = { haptics.tap(); vm.settingsFile.cancel() }, modifier = modifier) { ButtonLabel("Done") }
+    ButtonPair(listOf(words(R.string.file_done))) { _, modifier ->
+        FilledTonalButton(onClick = { haptics.tap(); vm.settingsFile.cancel() }, modifier = modifier) { ButtonLabel(words(R.string.file_done)) }
     }
 }

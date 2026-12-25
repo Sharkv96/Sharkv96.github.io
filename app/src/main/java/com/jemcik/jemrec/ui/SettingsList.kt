@@ -34,7 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
-import com.jemcik.jemrec.i18n.Text
+import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -66,6 +66,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.jemcik.jemrec.R
+import com.jemcik.jemrec.text.words
 import com.jemcik.jemrec.ui.theme.LocalLook
 import com.jemcik.jemrec.ui.theme.Look
 import com.jemcik.jemrec.ui.theme.LookFonts
@@ -323,9 +325,9 @@ internal fun ChoiceRow(
                 buildAnnotatedString {
                     lines.forEachIndexed { index, (label, text) ->
                         if (index > 0) append("\n")
-                        withStyle(labelStyle) { append(com.jemcik.jemrec.i18n.tr(label)) }
+                        withStyle(labelStyle) { append(label) }
                         append(" ")
-                        append(com.jemcik.jemrec.i18n.tr(text))
+                        append(text)
                     }
                 },
                 style = rowSummary(),
@@ -397,7 +399,7 @@ private fun LookSwitch(checked: Boolean, enabled: Boolean) {
             ) {
                 if (checked) Led(c.keyLed, size = 6.dp)
                 Text(
-                    if (checked) "ON" else "OFF",
+                    words(if (checked) R.string.settings_switch_on else R.string.settings_switch_off),
                     fontFamily = LookFonts.engraved,
                     fontSize = 13.sp,
                     color = if (checked) c.keyOnInk else c.keyOffInk,
@@ -423,7 +425,7 @@ private fun LookSwitch(checked: Boolean, enabled: Boolean) {
             ) {
                 Led(if (checked) c.ledOn else c.ledOff, size = 7.dp, glow = checked)
                 Text(
-                    if (checked) "ON" else "OFF",
+                    words(if (checked) R.string.settings_switch_on else R.string.settings_switch_off),
                     fontFamily = LookFonts.mono,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -546,7 +548,7 @@ internal fun ButtonPair(
         // ButtonDefaults.ContentPadding), out of each share.
         val room = (maxWidth - gap * (labels.size - 1)) / labels.size - 48.dp
         fun fit(scale: Float) = labels.all { label ->
-            val width = measurer.measure(com.jemcik.jemrec.i18n.tr(label), style.copy(fontSize = style.fontSize * scale), maxLines = 1, softWrap = false).size.width
+            val width = measurer.measure(label, style.copy(fontSize = style.fontSize * scale), maxLines = 1, softWrap = false).size.width
             with(density) { width.toDp() } <= room
         }
         if (fit(SHRINK_AT_MOST)) {
@@ -666,10 +668,10 @@ internal fun <T> ChoiceDialog(
             }
         },
         confirmButton = action ?: {
-            TextButton(onClick = onDismiss) { Text(if (closeOnChoose) "Cancel" else "Done") }
+            TextButton(onClick = onDismiss) { Text(words(if (closeOnChoose) R.string.settings_cancel else R.string.settings_done)) }
         },
         dismissButton = if (action != null) {
-            { TextButton(onClick = onDismiss) { Text(if (closeOnChoose) "Cancel" else "Done") } }
+            { TextButton(onClick = onDismiss) { Text(words(if (closeOnChoose) R.string.settings_cancel else R.string.settings_done)) } }
         } else {
             null
         },
@@ -806,6 +808,21 @@ internal object SettingsIcons {
     // Material's Palette.
     val Palette = icon("Palette", "M12,3c-4.97,0 -9,4.03 -9,9s4.03,9 9,9c0.83,0 1.5,-0.67 1.5,-1.5 0,-0.39 -0.15,-0.74 -0.39,-1.01 -0.23,-0.26 -0.38,-0.61 -0.38,-0.99 0,-0.83 0.67,-1.5 1.5,-1.5L16,16c2.76,0 5,-2.24 5,-5 0,-4.42 -4.03,-8 -9,-8zM6.5,12c-0.83,0 -1.5,-0.67 -1.5,-1.5S5.67,9 6.5,9 8,9.67 8,10.5 7.33,12 6.5,12zM9.5,8C8.67,8 8,7.33 8,6.5S8.67,5 9.5,5s1.5,0.67 1.5,1.5S10.33,8 9.5,8zM14.5,8c-0.83,0 -1.5,-0.67 -1.5,-1.5S13.67,5 14.5,5s1.5,0.67 1.5,1.5S15.33,8 14.5,8zM17.5,12c-0.83,0 -1.5,-0.67 -1.5,-1.5S16.67,9 17.5,9s1.5,0.67 1.5,1.5 -0.67,1.5 -1.5,1.5z")
 
+    // Material's Language.
+    val Language = icon(
+        "Language",
+        "M11.99,2C6.47,2 2,6.48 2,12s4.47,10 9.99,10C17.52,22 22,17.52 22,12S17.52,2 11.99,2z" +
+            "M18.92,8h-2.95c-0.32,-1.25 -0.78,-2.45 -1.38,-3.56 1.84,0.63 3.37,1.91 4.33,3.56z" +
+            "M12,4.04c0.83,1.2 1.48,2.53 1.91,3.96h-3.82c0.43,-1.43 1.08,-2.76 1.91,-3.96z" +
+            "M4.26,14C4.1,13.36 4,12.69 4,12s0.1,-1.36 0.26,-2h3.38c-0.08,0.66 -0.14,1.32 -0.14,2 0,0.68 0.06,1.34 0.14,2L4.26,14z" +
+            "M5.08,16h2.95c0.32,1.25 0.78,2.45 1.38,3.56 -1.84,-0.63 -3.37,-1.9 -4.33,-3.56z" +
+            "M8.03,8L5.08,8c0.96,-1.66 2.49,-2.93 4.33,-3.56C8.81,5.55 8.35,6.75 8.03,8z" +
+            "M12,19.96c-0.83,-1.2 -1.48,-2.53 -1.91,-3.96h3.82c-0.43,1.43 -1.08,2.76 -1.91,3.96z" +
+            "M14.34,14L9.66,14c-0.09,-0.66 -0.16,-1.32 -0.16,-2 0,-0.68 0.07,-1.35 0.16,-2h4.68c0.09,0.65 0.16,1.32 0.16,2 0,0.68 -0.07,1.34 -0.16,2z" +
+            "M14.59,19.56c0.6,-1.11 1.06,-2.31 1.38,-3.56h2.95c-0.96,1.65 -2.49,2.93 -4.33,3.56z" +
+            "M16.36,14c0.08,-0.66 0.14,-1.32 0.14,-2 0,-0.68 -0.06,-1.34 -0.14,-2h3.38c0.16,0.64 0.26,1.31 0.26,2s-0.1,1.36 -0.26,2h-3.38z",
+    )
+
     /** Start without Wi-Fi: Material's Wifi Off. */
     val WifiOff = icon(
         "WifiOff",
@@ -839,8 +856,6 @@ internal object SettingsIcons {
             "M14,3v2h3.59l-9.83,9.83 1.41,1.41L19,6.41V10h2V3h-7z",
     )
 
-    // RecVoIP: the language switch's (Material's "Translate").
-    val Translate = icon("Translate", "M12.87,15.07l-2.54,-2.51 0.03,-0.03c1.74,-1.94 2.98,-4.17 3.71,-6.53L17,6L17,4h-7L10,2L8,2v2L1,4v1.99h11.17C11.5,7.92 10.44,9.75 9,11.35 8.07,10.32 7.3,9.19 6.69,8h-2c0.73,1.63 1.73,3.17 2.98,4.56l-5.09,5.02L4,19l5,-5 3.11,3.11 0.76,-2.04zM18.5,10h-2L12,22h2l1.12,-3h4.75L21,22h2l-4.5,-12zM15.88,17l1.62,-4.33L19.12,17h-3.24z")
     /** Use an audio file: Material's audio_file. */
     val AudioFile = icon(
         "AudioFile",

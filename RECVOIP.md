@@ -1,6 +1,6 @@
 # RecVoIP
 
-RecVoIP is a modified build of JemRec 1.24.1. The original notices and Apache 2.0 license are in NOTICE.md and LICENSE.
+RecVoIP is a modified build of JemRec 1.25. The original notices and Apache 2.0 license are in NOTICE.md and LICENSE.
 
 ## Build
 
@@ -17,7 +17,15 @@ Both automatic deletion rules for live recordings default to off. Items you manu
 
 ## Changes from JemRec 0.29
 
-The modified sources add a messenger-only recorder mode and separate Android application identity, shell process, loopback port and storage names. They also add the first-run folder picker, enable the four requested messengers by default, and use the supplied RecVoIP launcher artwork. The original app's language remains English.
+The modified sources add a messenger-only recorder mode and separate Android application identity, shell process, loopback port and storage names. They also add the first-run folder picker, enable the four requested messengers by default, and use the supplied RecVoIP launcher artwork.
+
+## 1.25-recvoip (2026-12-25)
+
+Merged JemRec 1.25, which moved all of its text out of the code into Android string resources (`res/values/strings_*.xml`) and added Ukrainian (`res/values-uk`). JemRec's name in those texts is RecVoIP; the comments are left as JemRec wrote them.
+
+Russian is now a translation of the same kind, `res/values-ru`, built from the old dictionary and completed by hand, with Russian plural forms. RecVoIP's own texts (the first-run folder step, the tile hint, the Checks in Diagnostics and home's card) are in `strings_recvoip.xml`, in English, Ukrainian and Russian. The dictionary (`recvoip-ru.tsv`, i18n/) and the "Русский язык · Russian" switch are gone: the language is the phone's, or on Android 13 and later Settings, Language (Android's own page for the app). TranslationsTest counts Russian, and ScreenTest holds every screen to its lines in Russian as well; RussianScreenshots draws a few of them, as UkrainianScreenshots does.
+
+Whose calls to record is JemRec's row again, and stays on with phone calls off: it also decides whom the answering machine answers, which works with phone calls off since 1.24.1.
 
 ## 1.24.1-recvoip (2026-12-24)
 

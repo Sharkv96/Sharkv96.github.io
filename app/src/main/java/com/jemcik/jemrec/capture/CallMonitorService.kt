@@ -1,3 +1,4 @@
+// Modified for RecVoIP from JemRec 1.16.1.
 package com.jemcik.jemrec.capture
 
 import android.app.Notification
@@ -8,6 +9,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -41,6 +43,8 @@ import com.jemcik.jemrec.recordings.RecordingLibrary
 import com.jemcik.jemrec.recordings.RecordingSaver
 import com.jemcik.jemrec.recordings.SavePlan
 import com.jemcik.jemrec.recordings.reactToCall
+import com.jemcik.jemrec.text.Words
+import com.jemcik.jemrec.text.words
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -54,7 +58,6 @@ import kotlinx.coroutines.launch
 import java.util.Date
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
-import com.jemcik.jemrec.i18n.localized
 
 /**
  * The app's presence during a call: a foreground service that exists for the
@@ -1595,7 +1598,23 @@ class CallMonitorService : Service() {
         return stopSelfResult(start)
     }
 
+    /** The language changed with this up - a call being recorded, the
+     *  machine taking a message: said again in the new one (LanguageChange).
+     *  The recorder is a process of its own, and hears nothing of it. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val now = Words.language
+        if (now == saidIn) return
+        runCatching { startForegroundCompat() }
+            .onFailure { Log.i(TAG, "monitor: not said again in $now: ${it.javaClass.simpleName}") }
+    }
+
+    /** The language the notification was last put in. */
+    @Volatile
+    private var saidIn: String? = null
+
     private fun startForegroundCompat() {
+        saidIn = Words.language
         val tap = PendingIntent.getActivity(
             this, 0, DeepLink.home(this),
             PendingIntent.FLAG_IMMUTABLE,
@@ -1626,8 +1645,8 @@ class CallMonitorService : Service() {
             // (Notification.CATEGORY_SERVICE): what this is, for the shade.
             .setCategory(Notification.CATEGORY_SERVICE)
         notice.buttonTicket?.let { ticket ->
-            builder.addAction(messageAction("Talk to them", R.drawable.ic_notify_call, ACTION_TALK, ticket))
-                .addAction(messageAction("Hang up", R.drawable.ic_notify_call_end, ACTION_HANG_UP, ticket))
+            builder.addAction(messageAction(words(R.string.calls_action_talk), R.drawable.ic_notify_call, ACTION_TALK, ticket))
+                .addAction(messageAction(words(R.string.calls_action_hang_up), R.drawable.ic_notify_call_end, ACTION_HANG_UP, ticket))
         }
         notice.recordTicket?.let { builder.addAction(RecordPrompt.keptRecord(this, it)) }
         val notification: Notification = builder
@@ -1663,10 +1682,10 @@ class CallMonitorService : Service() {
             // holding a permission the app has no use for, to describe work it
             // does not do.
             startForeground(
-                NOTIFICATION_ID, localized(notification), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
+                NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
             )
         } else {
-            startForeground(NOTIFICATION_ID, localized(notification))
+            startForeground(NOTIFICATION_ID, notification)
         }
         if (from - postedAt.getAndSet(SystemClock.uptimeMillis()) < QUICK_MS) {
             main.removeCallbacks(again)
@@ -1759,7 +1778,7 @@ class CallMonitorService : Service() {
         LEGACY_CHANNEL_IDS.forEach { manager.deleteChannelWhenSafe(it) }
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Call recording",
+            words(R.string.calls_channel_now),
             // LOW: permanently visible, so it must never make a sound.
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
@@ -1787,7 +1806,7 @@ class CallMonitorService : Service() {
      * who already has the app. A new id is the only way. The old channel is
      * deleted so it does not sit in Settings as a dead entry.
      */
-        private const val CHANNEL_ID = "jemrec.monitor.v2"
+        internal const val CHANNEL_ID = "jemrec.monitor.v2"
         private val LEGACY_CHANNEL_IDS =
             listOf("jemrec.monitor", "jemrec.ask", "jemrec.pairing")
         private const val NOTIFICATION_ID = 1

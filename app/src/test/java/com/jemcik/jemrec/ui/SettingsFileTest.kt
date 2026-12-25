@@ -203,15 +203,8 @@ class SettingsFileTest {
         assertEquals(setOf(ByHand.MONO), ours(written().put("by_hand", JSONArray(listOf("mono", "tea", 3))).toString()).byHand)
     }
 
-    /** RecVoIP: the language travels, and a file the original JemRec
-     *  wrote is read as one of RecVoIP's. */
-    @Test fun theLanguageTravelsAndJemRecsFileIsRead() {
-        com.jemcik.jemrec.i18n.I18n.set(context, true)
-        try {
-            assertTrue(written().getJSONObject("settings").getBoolean("recvoip_language"))
-        } finally {
-            com.jemcik.jemrec.i18n.I18n.set(context, false)
-        }
+    /** RecVoIP: a file the original JemRec wrote is read as one of RecVoIP's. */
+    @Test fun jemRecsFileIsRead() {
         val jemrecs = written().put("app", "JemRec").toString()
         assertTrue(SettingsFile.read(jemrecs) is Read.Ours)
         assertFalse(SettingsFile.read(written().put("app", "Other").toString()) is Read.Ours)
