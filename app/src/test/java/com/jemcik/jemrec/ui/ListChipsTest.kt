@@ -170,6 +170,28 @@ class ListChipsTest {
         callerFavorite = favorite, kept = kept, message = message,
     )
 
+    /** The day as a keyboard types it, where the row's has a space that no
+     *  line breaks at (date_day in half of the languages). */
+    @Test fun theSearchFindsADayTypedWithAPlainSpace() {
+        val ukrainian = recording("20261223_160200_in.ogg").copy(whenLabel = "23\u00A0груд., 16:02")
+        val list = listOf(ukrainian, recording("20261021_101100_in.ogg").copy(whenLabel = "21 Oct, 10:11"))
+        for (typed in listOf("23 груд", " 23\u00A0Груд", "груд., 16")) {
+            assertEquals(typed, listOf(ukrainian), filterRecordings(list, RecordingsNarrowing(query = typed)))
+        }
+        assertEquals(listOf(list[1]), filterRecordings(list, RecordingsNarrowing(query = "21 oct")))
+        assertEquals(listOf("Should have"), labels(CallsNarrowing(query = "should\u00A0HAVE")))
+    }
+
+    /** Turkish has four letters where English has "i" and "I", and a search
+     *  finds each by any: a keyboard in either language finds the name. */
+    @Test fun theSearchFindsATurkishNameTypedEitherWay() {
+        val ibrahim = recording("20261226_160200_in.ogg").copy(caller = "İbrahim Işık")
+        val list = listOf(ibrahim, recording("20261226_101100_in.ogg").copy(caller = "Olivia Bennett"))
+        for (typed in listOf("ibrahim", "İBRAHİM", "IBRAHIM", "ışık", "Işık", "IŞIK")) {
+            assertEquals(typed, listOf(ibrahim), filterRecordings(list, RecordingsNarrowing(query = typed)))
+        }
+    }
+
     @Test fun eachChipDrawnLeavesSomeOfItsList() {
         // Whether a chip is drawn and what it leaves when on are one answer
         // (leftBy): each list's filter asked its own fields, and could have

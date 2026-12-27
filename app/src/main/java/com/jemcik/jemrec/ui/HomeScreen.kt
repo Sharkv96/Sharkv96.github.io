@@ -57,6 +57,7 @@ import com.jemcik.jemrec.recordings.Recording
 import com.jemcik.jemrec.recordings.RecordingStore
 import com.jemcik.jemrec.recordings.Trash
 import com.jemcik.jemrec.text.counted
+import com.jemcik.jemrec.text.sentences
 import com.jemcik.jemrec.text.words
 import com.jemcik.jemrec.ui.theme.JemRecColors
 import kotlinx.coroutines.flow.filterNotNull
@@ -385,11 +386,11 @@ fun HomeScreen(
                             // One line in the bar's fixed height, as an app
                             // bar's title is: at 200% text it wrapped and
                             // was cut off (Android 14's guide asks for 200%).
-                            // Shrunk before it is cut: the count comes last
-                            // in some languages (Ukrainian, 1.25).
+                            // Shrunk, and never cut: the count comes last in
+                            // some languages (Ukrainian, 1.25).
                             autoSize = oneLineAutoSize(min = 13.dp, max = MaterialTheme.typography.titleMedium.fontSize),
                             maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            softWrap = false,
                             modifier = Modifier.weight(1f),
                         )
                         // Tri-state rather than a guessed "select all" glyph:
@@ -500,7 +501,7 @@ fun HomeScreen(
                         // Conditional: on a first install there is nothing from
                         // before, and saying there is would be false.
                         Text(
-                            words(R.string.home_empty_before) + " " + AudioAccess.askFor,
+                            sentences(words(R.string.home_empty_before), AudioAccess.askFor),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -679,17 +680,13 @@ internal fun UsbDefaultCard(functions: Long, didNotStay: Boolean, onSet: () -> U
  *  calls go, what is missing from the list, and the two ways on. */
 @Composable
 private fun FolderLostCard(state: UiState, choose: () -> Unit, useStandard: () -> Unit) {
-    val honor = if (state.fileNames == FileNames.Format.HONOR) {
-        " " + words(R.string.home_folder_lost_honor)
-    } else {
-        ""
-    }
     NoticeCard(
         title = words(R.string.home_folder_lost_title),
-        text = (
+        text = sentences(
             RecordingStore.nameOf(state.folder)?.let { words(R.string.home_folder_lost_named, it) }
-                ?: words(R.string.home_folder_lost_text)
-            ) + honor,
+                ?: words(R.string.home_folder_lost_text),
+            if (state.fileNames == FileNames.Format.HONOR) words(R.string.home_folder_lost_honor) else null,
+        ),
         action = words(R.string.home_folder_lost_choose),
         onAction = choose,
         onNotNow = useStandard,

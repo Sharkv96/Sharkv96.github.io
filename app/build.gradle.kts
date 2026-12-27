@@ -147,7 +147,8 @@ android {
     // of the phone's languages an app has any text in at all. A phone in
     // Polish, then Ukrainian showed the test app in English for one library
     // word in Polish (12 and 17 AVDs, 2026-12-23). A new language goes here,
-    // and into a values folder of its own (docs/DEVELOPMENT.md).
+    // and into a values folder of its own (docs/DEVELOPMENT.md). Indonesian's
+    // is "in", the code of before 1989, which is the one Android looks for.
     // generateLocaleConfig writes the list Android 13 and later offer on
     // JemRec's own language page, from those folders.
     androidResources {
@@ -224,6 +225,9 @@ android {
         // composables under Robolectric, which needs the app's resources.
         unitTests.isIncludeAndroidResources = true
         unitTests.all { test ->
+            // Gradle's own 512 MB no longer held the screens in seven
+            // languages: 17 tests ran out of it (1.26).
+            test.maxHeapSize = "2g"
             // Screenshots are compared against the PNGs committed under
             // app/src/test/screenshots, and a difference fails the build.
             // `./gradlew testDebugUnitTest -PrecordScreens=true` writes them

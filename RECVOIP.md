@@ -1,6 +1,6 @@
 # RecVoIP
 
-RecVoIP is a modified build of JemRec 1.25. The original notices and Apache 2.0 license are in NOTICE.md and LICENSE.
+RecVoIP is a modified build of JemRec 1.27. The original notices and Apache 2.0 license are in NOTICE.md and LICENSE.
 
 ## Build
 
@@ -18,6 +18,21 @@ Both automatic deletion rules for live recordings default to off. Items you manu
 ## Changes from JemRec 0.29
 
 The modified sources add a messenger-only recorder mode and separate Android application identity, shell process, loopback port and storage names. They also add the first-run folder picker, enable the four requested messengers by default, and use the supplied RecVoIP launcher artwork.
+
+## 1.27-recvoip (2026-12-27)
+
+- Merged JemRec 1.26 and 1.27: the Calls tab shows a call's whole status, the
+  answering machine on Android 13 and 14 no longer misses a call over a sound
+  starting or ending at the wrong moment, OPPO/OnePlus/realme setup names both
+  menus, and larger or wider fonts no longer cut a tab's name.
+- RecVoIP keeps three languages: English, Ukrainian and Russian. JemRec's ten
+  new ones (values-es, -pt-rBR, -it, -ja, -zh-rCN, -tr, -de, -fr, -hi, -in),
+  their screenshots and TranslatedScreenshots are left out; PhoneLanguagesTest
+  and CapitalsTest check Russian and Ukrainian, and that a phone in another
+  language gets English.
+- Russian for 1.27's new texts; the header's notes and modes shortened to fit
+  one line (OneLineTest), as JemRec's Ukrainian ones are.
+- The recorder's new WholeList is in RecVoIP's package, com.recvoip.shell.
 
 ## 1.25-recvoip (2026-12-25)
 

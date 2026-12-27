@@ -26,6 +26,7 @@ import com.jemcik.jemrec.R
 import com.jemcik.jemrec.recordings.Recording
 import com.jemcik.jemrec.recordings.Trash
 import com.jemcik.jemrec.text.counted
+import com.jemcik.jemrec.text.dotted
 import com.jemcik.jemrec.text.words
 
 /**
@@ -96,16 +97,21 @@ fun TrashScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Modifier
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        listOfNotNull(
-                            recording.whenLabel.takeIf { recording.caller != null },
-                            recording.durationLabel,
-                            goesIn(recording),
-                        ).joinToString(" · "),
+                        dotted(
+                            listOfNotNull(
+                                recording.whenLabel.takeIf { recording.caller != null },
+                                recording.durationLabel,
+                                goesIn(recording),
+                            ),
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        // Two lines: on one, at 360 dp, "goes in 14 days" -
-                        // what this screen is for - was cut to "goes in 14 d...".
-                        maxLines = 2,
+                        // Three lines: on one, at 360 dp, "goes in 14 days" -
+                        // what this screen is for - was cut to "goes in 14 d...";
+                        // on two, in Multitrack and for a call of over an
+                        // hour, so were Spanish, Italian, Portuguese and
+                        // Ukrainian (OneLineTest, 2026-12-25).
+                        maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

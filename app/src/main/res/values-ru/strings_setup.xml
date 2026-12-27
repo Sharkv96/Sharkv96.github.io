@@ -75,6 +75,7 @@
     </plurals>
     <string name="setup_pairing_show_again">Снова показать поле для кода</string>
     <string name="setup_step_developer_under">Нажмите «%1$s» ниже и найдите «{developer_options}» — обычно в разделе «%2$s».</string>
+    <string name="setup_step_developer_under_either">Нажмите «%1$s» ниже и найдите «{developer_options}» — обычно в разделе «%2$s» или «%3$s».</string>
     <string name="setup_step_developer_top">Нажмите «%1$s» ниже и найдите «{developer_options}» — обычно в основном списке настроек.</string>
     <string name="setup_step_developer_missing">Нет такого? Сначала включите их: «{about_phone}», затем нажмите «{build_number}» семь раз.</string>
     <string name="setup_step_both_off">Включите «{usb_debugging}» и «{wireless_debugging}» — обе, в любом порядке. Кабель не нужен.</string>
@@ -186,6 +187,7 @@
     <string name="phone_menu_usb_debugging_security">Отладка по USB (настройки безопасности)</string>
     <string name="phone_menu_os_version">Версия ОС</string>
     <string name="phone_menu_startup_manager">Диспетчер автозапуска</string>
+    <string name="phone_menu_system_updates_oppo">Система и обновления (System &amp; update)</string>
     <string name="phone_menu_additional_oppo">Дополнительные настройки</string>
     <string name="phone_menu_system_optimization">Отключить оптимизацию системы (Disable system optimization)</string>
     <string name="phone_menu_disable_monitoring">Отключить мониторинг разрешений (Disable permission monitoring)</string>

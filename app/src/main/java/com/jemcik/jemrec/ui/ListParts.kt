@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.jemcik.jemrec.R
 import com.jemcik.jemrec.minutesSeconds
+import com.jemcik.jemrec.text.capitals
+import com.jemcik.jemrec.text.clauses
 import com.jemcik.jemrec.text.counted
 import com.jemcik.jemrec.text.words
 import com.jemcik.jemrec.ui.theme.LocalLook
@@ -247,7 +249,7 @@ internal fun LookHeading(
         .then(modifier)
         .semantics(mergeDescendants = true) {
             heading()
-            if (endSaid != null) contentDescription = "$title, $endSaid"
+            if (endSaid != null) contentDescription = clauses(title, endSaid)
         }
     when (LocalLook.current) {
         Look.MEMO -> Row(row, verticalAlignment = Alignment.CenterVertically) {
@@ -261,7 +263,7 @@ internal fun LookHeading(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             val engraved = TextStyle(fontFamily = LookFonts.engraved, fontSize = 12.sp, letterSpacing = 0.14.em, color = scheme.onSurfaceVariant)
-            Text(title.uppercase(), style = engraved)
+            Text(capitals(title), style = engraved)
             Box(Modifier.weight(1f).height(1.dp).background(scheme.outlineVariant))
             if (end != null) Text(end, style = engraved)
         }
@@ -286,7 +288,7 @@ internal fun LookHeading(
                         },
                     )
                 }
-                Text(title.uppercase(), style = mono.copy(fontWeight = FontWeight.SemiBold), color = c.marker)
+                Text(capitals(title), style = mono.copy(fontWeight = FontWeight.SemiBold), color = c.marker)
                 Box(Modifier.weight(1f).height(1.dp).background(c.line))
                 if (end != null) Text(end, style = mono, color = c.faint)
             }

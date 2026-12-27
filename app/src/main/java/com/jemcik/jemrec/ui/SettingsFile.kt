@@ -29,7 +29,9 @@ import com.jemcik.jemrec.recordings.RecordingQuality
 import com.jemcik.jemrec.recordings.RecordingStore
 import com.jemcik.jemrec.recordings.Retention
 import com.jemcik.jemrec.recordings.Trash
+import com.jemcik.jemrec.text.capitalFirst
 import com.jemcik.jemrec.text.counted
+import com.jemcik.jemrec.text.strung
 import com.jemcik.jemrec.text.words
 import com.jemcik.jemrec.ui.theme.LightDark
 import com.jemcik.jemrec.ui.theme.Look
@@ -350,7 +352,7 @@ internal object SettingsFile {
             note = { context, _, on -> if (!on && AnsweringMachine.enabled(context)) words(R.string.file_tracking_note) else null },
         ) { settings.saveCallTracking(it) },
         choice<Look>("look", R.string.file_theme, { Looks.choice(it).look }, { _, look -> lookName(look) }) { settings.setLook(it) },
-        choice<LightDark>("light_dark", R.string.file_light_dark, { Looks.choice(it).lightDark }, { _, choice -> lightDarkSummary(choice).replaceFirstChar(Char::uppercase) }) {
+        choice<LightDark>("light_dark", R.string.file_light_dark, { Looks.choice(it).lightDark }, { _, choice -> capitalFirst(lightDarkSummary(choice)) }) {
             settings.setLightDark(it)
         },
         choice<PlayThrough>(
@@ -407,8 +409,9 @@ internal object SettingsFile {
 
     private fun messengerWords(context: Context, apps: Set<String>): String {
         val installed = VoipApps.installed(context).map { it.pkg }
-        return VoipApps.KNOWN.filter { it.pkg in apps }
-            .joinToString(", ") { if (it.pkg in installed) it.settingsName else words(R.string.file_messenger_not_here, it.settingsName) }
-            .ifEmpty { words(R.string.file_off) }
+        return strung(
+            VoipApps.KNOWN.filter { it.pkg in apps }
+                .map { if (it.pkg in installed) it.settingsName else words(R.string.file_messenger_not_here, it.settingsName) },
+        ).ifEmpty { words(R.string.file_off) }
     }
 }

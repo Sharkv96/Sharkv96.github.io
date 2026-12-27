@@ -27,13 +27,13 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jemcik.jemrec.R
 import com.jemcik.jemrec.calls.CallHistory
 import com.jemcik.jemrec.calls.CallHistory.Kind
 import com.jemcik.jemrec.calls.CallHistory.Status
 import com.jemcik.jemrec.minutesSeconds
+import com.jemcik.jemrec.text.dotted
 import com.jemcik.jemrec.text.words
 import com.jemcik.jemrec.ui.theme.LocalLook
 import com.jemcik.jemrec.ui.theme.Look
@@ -84,7 +84,7 @@ private fun CallMeta(call: CallHistory.Call, day: Day, style: TextStyle, tint: C
  * call left unrecorded by a setting or a rule, the message mark for the
  * answering machine's, the bin for a recording since deleted. In the error
  * colour for a call nobody answered and for what should not have happened.
- * As tall as a recording's waveform line, Keep and Share included
+ * At least as tall as a recording's waveform line, Keep and Share included
  * (ThirdLineHeight).
  */
 @Composable
@@ -98,7 +98,10 @@ private fun Outcome(call: CallHistory.Call, style: TextStyle, tint: Color) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         outcomeMark(call)?.let { Icon(it, contentDescription = null, tint = color, modifier = Modifier.size(16.dp)) }
-        Text(outcomeWords(call), style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // As many lines as it takes: held to one, Deck cut two of these in
+        // English and 19 in the translations, for a call of 12:34 at 360 dp,
+        // and nearly all at twice the text size (1.26, CallStatusLinesTest).
+        Text(outcomeWords(call), style = style, color = color)
     }
 }
 
@@ -113,8 +116,7 @@ private fun outcomeMark(call: CallHistory.Call): ImageVector? = when (call.statu
 /** What became of the call, in a few words, with how long it was where it
  *  connected: "3:12 · Recording was off". */
 internal fun outcomeWords(call: CallHistory.Call): String =
-    listOfNotNull(callLength(call.seconds).takeIf { call.status != Status.NOT_CONNECTED }, statusWords(call))
-        .joinToString(" · ")
+    dotted(listOfNotNull(callLength(call.seconds).takeIf { call.status != Status.NOT_CONNECTED }, statusWords(call)))
 
 /** What became of a call with no recording, in a few words. */
 private fun statusWords(call: CallHistory.Call): String = when (call.status) {

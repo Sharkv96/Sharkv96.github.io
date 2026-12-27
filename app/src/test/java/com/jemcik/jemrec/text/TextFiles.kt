@@ -52,8 +52,14 @@ internal class TextFiles(private val folder: File) {
                 .orEmpty().associate { it.name to TextFiles(it) }
         }
 
-        /** Each translation's language, as Android tags one: "uk", "pt-BR". */
-        val languages: List<String> by lazy { translations.keys.map { it.removePrefix("values-").replace("-r", "-") } }
+        /** The language of a folder, as Android tags one: "uk", "pt-BR" - and
+         *  "id", whose folder has Indonesian's code of before 1989, "in": the
+         *  one Android looks for (tried on Android 16 and 17, 2026-12-26). */
+        fun languageOf(folder: String): String =
+            folder.removePrefix("values-").replace("-r", "-").let { mapOf("in" to "id", "iw" to "he", "ji" to "yi")[it] ?: it }
+
+        /** Each translation's language. */
+        val languages: List<String> by lazy { translations.keys.map(::languageOf) }
 
         /** aapt's reading of a text: white space as one space unless in
          *  quotes, a backslash's escapes undone. */
@@ -84,3 +90,15 @@ internal class TextFiles(private val folder: File) {
         }
     }
 }
+
+/** A character of Chinese or Japanese writing, where a line may be broken
+ *  before or after any and words have no spaces between. */
+internal fun isWide(c: Char): Boolean = when (Character.UnicodeScript.of(c.code)) {
+    Character.UnicodeScript.HAN, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA -> true
+    else -> c == 'ー'
+}
+
+/** A space beside a mark of Chinese's or Japanese's, which has its own room:
+ *  what English's way of joining two texts leaves. */
+internal fun spacedAsEnglish(text: String): Boolean =
+    Regex("""[。！？，、；：」”）] | [。！？，、；：）」”（「“]""").containsMatchIn(text)

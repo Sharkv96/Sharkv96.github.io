@@ -66,7 +66,10 @@ import com.jemcik.jemrec.setup.Setup
 import com.jemcik.jemrec.system.AppLanguage
 import com.jemcik.jemrec.system.AutoStart
 import com.jemcik.jemrec.text.counted
+import com.jemcik.jemrec.text.dotted
 import com.jemcik.jemrec.text.phoneName
+import com.jemcik.jemrec.text.sentences
+import com.jemcik.jemrec.text.strung
 import com.jemcik.jemrec.text.words
 import com.jemcik.jemrec.ui.theme.JemRecColors
 import com.jemcik.jemrec.ui.theme.LocalLookChoice
@@ -358,7 +361,7 @@ fun SettingsScreen(
             row {
                 SettingsRow(
                     title = words(R.string.settings_theme_title),
-                    summary = LocalLookChoice.current.let { "${lookName(it.look)} · ${lightDarkSummary(it.lightDark)}" },
+                    summary = LocalLookChoice.current.let { dotted(listOf(lookName(it.look), lightDarkSummary(it.lightDark))) },
                     icon = SettingsIcons.Palette,
                     onClick = { vm.showScreen(Screen.THEME) },
                 )
@@ -911,10 +914,10 @@ internal fun rulesWithoutPermission(state: UiState): String {
     val needs = if (!rulesForMachineOnly(state)) {
         words(R.string.settings_rules_needs_access)
     } else {
-        rulesSentence(state).text + " " + words(R.string.settings_rules_needs_access_machine)
+        sentences(rulesSentence(state).text, words(R.string.settings_rules_needs_access_machine))
     }
     val chosenBefore = state.ruleContacts != CallRules.Contacts.ALL || !state.ruleOtherNumbers
-    return if (chosenBefore) needs + " " + words(R.string.settings_rules_machine_waits) else needs
+    return if (chosenBefore) sentences(needs, words(R.string.settings_rules_machine_waits)) else needs
 }
 
 /**
@@ -994,8 +997,7 @@ internal fun startWithoutWifiFailed(state: UiState): Boolean =
 internal fun messengerSummary(state: UiState): String = when {
     !state.voipSupported -> words(R.string.settings_messengers_old_android)
     state.voipInstalled.isEmpty() -> words(R.string.settings_messengers_none)
-    else -> state.voipInstalled.filter { it.pkg in state.voipEnabled }
-        .joinToString(", ") { it.settingsName }
+    else -> strung(state.voipInstalled.filter { it.pkg in state.voipEnabled }.map { it.settingsName })
         .ifEmpty { words(R.string.settings_messengers_off) }
 }
 
@@ -1083,12 +1085,15 @@ private fun FileNamesDialog(
         footer = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    when (state.fileNames) {
-                        FileNames.Format.DATE -> words(R.string.settings_names_about_date)
-                        FileNames.Format.DATE_AND_CALLER -> words(R.string.settings_names_about_caller)
-                        FileNames.Format.DATE_AND_NUMBER -> words(R.string.settings_names_about_number)
-                        FileNames.Format.HONOR -> words(R.string.settings_names_about_honor, FileNames.HONOR_FOLDER)
-                    } + " " + words(R.string.settings_names_about_new_only),
+                    sentences(
+                        when (state.fileNames) {
+                            FileNames.Format.DATE -> words(R.string.settings_names_about_date)
+                            FileNames.Format.DATE_AND_CALLER -> words(R.string.settings_names_about_caller)
+                            FileNames.Format.DATE_AND_NUMBER -> words(R.string.settings_names_about_number)
+                            FileNames.Format.HONOR -> words(R.string.settings_names_about_honor, FileNames.HONOR_FOLDER)
+                        },
+                        words(R.string.settings_names_about_new_only),
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 if (needsCallLog) {
@@ -1474,8 +1479,8 @@ internal fun startFreshWords(handsBack: Boolean): String {
     val does = words(if (handsBack) R.string.settings_fresh_does else R.string.settings_fresh_does_12)
     val stays = words(R.string.settings_fresh_stays)
     return listOf(
-        does + " " + words(R.string.settings_fresh_setup),
-        if (handsBack) stays else words(R.string.settings_fresh_permissions_12) + " " + stays,
+        sentences(does, words(R.string.settings_fresh_setup)),
+        if (handsBack) stays else sentences(words(R.string.settings_fresh_permissions_12), stays),
         words(R.string.settings_fresh_closes),
         words(R.string.settings_fresh_recordings),
     ).joinToString("\n\n")

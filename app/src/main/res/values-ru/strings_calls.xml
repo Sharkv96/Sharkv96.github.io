@@ -47,8 +47,8 @@
         <item quantity="many">%1$s, %2$s в %3$s частях. Звука нет.</item>
         <item quantity="other">%1$s, %2$s в %3$s частях. Звука нет.</item>
     </plurals>
-    <string name="calls_silent_why">Так бывает при звонках через Wi-Fi Calling, а на некоторых телефонах всегда.</string>
-    <string name="calls_silent_why_mono">Так бывает при звонках через Wi-Fi Calling, а на некоторых телефонах всегда; там может помочь «Телефонные звонки в моно» (Настройки, Устранение неполадок).</string>
+    <string name="calls_silent_why">Так бывает при звонках через Wi-Fi, а на некоторых телефонах всегда.</string>
+    <string name="calls_silent_why_mono">Так бывает при звонках через Wi-Fi, а на некоторых телефонах всегда; там может помочь «Телефонные звонки в моно» (Настройки, Устранение неполадок).</string>
     <string name="calls_silent_self_test">Запустите самопроверку, чтобы проверить этот телефон.</string>
     <string name="calls_moved_one">Перемещено в «Недавно удалённые», где её можно восстановить в течение %1$s дн.</string>
     <string name="calls_moved_both">Обе части перемещены в «Недавно удалённые», где их можно восстановить в течение %1$s дн.</string>

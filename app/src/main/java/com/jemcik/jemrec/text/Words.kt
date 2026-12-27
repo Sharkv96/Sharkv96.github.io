@@ -76,7 +76,7 @@ object Words {
     internal fun here(): Source =
         inEnglish.get() ?: checkNotNull(source) { "No text yet: JemRecApp sets it; a test off the phone takes the EnglishText rule" }
 
-    /** The language the text is in, "en" or "uk": what the file read says of
+    /** The language the text is in, "en", "uk" or "pt-BR": what the file read says of
      *  itself. Not the phone's first language, which may be one JemRec is
      *  not in. */
     val language: String get() = words(R.string.language)
@@ -119,7 +119,7 @@ private class AppWords(private val app: Context) : Words.Source {
      * its configuration names, not by that of the text it found
      * (ResourcesImpl.getPluralRule, AOSP 12 to 17). On a phone in a language
      * JemRec is not in, the text is English and was counted as the phone's:
-     * "1 calls" in Japanese, "21 call" in Russian (1.25's review). So counted
+     * "1 calls" in Korean, "21 call" in Russian (1.25's review). So counted
      * from resources whose language is the text's own, made once for it.
      */
     override fun counted(id: Int, n: Int, args: Array<out Any>): String {
@@ -145,11 +145,52 @@ private class AppWords(private val app: Context) : Words.Source {
 }
 
 /** [items] as a sentence has them: "a", "a and b", "a, b and c" - with [or],
- *  "a, b or c". Each must be a text that stands by itself. */
+ *  "a, b or c". Each must be a text that stands by itself. Chinese and
+ *  Japanese put a space round "and" beside a Latin name ("Jitsi Meet 和
+ *  Zoom") and none beside their own characters. */
 fun listed(items: List<String>, or: Boolean = false): String {
     if (items.size < 2) return strung(items)
     return words(if (or) R.string.list_or else R.string.list_and, strung(items.dropLast(1)), items.last())
+        .replace(SPACE_AMONG_WIDE, "")
 }
+
+/** Chinese and Japanese characters, their marks and Chinese quotes. */
+private const val WIDE = "[\\u2E80-\\u9FFF\\uF900-\\uFAFF\\uFF00-\\uFF60\\u201C\\u201D]"
+private val SPACE_AMONG_WIDE = Regex("(?<=$WIDE) (?=$WIDE)")
+
+/** One sentence after another, the ones there are, as the language writes them:
+ *  English puts a space between, Chinese and Japanese nothing (Android's own
+ *  Settings: 0 of 339 and 0 of 386 texts have one after a full stop). */
+fun sentences(vararg parts: String?): String =
+    parts.filterNotNull().reduceOrNull { a, b -> words(R.string.text_then, a, b) }.orEmpty()
+
+/** What stands between two sentences, or a label and what it says: a space, or
+ *  nothing ([sentences]). */
+fun gap(): String = words(R.string.text_then, "", "")
+
+/** Parts of one sentence that each say something, one after another: "restored
+ *  3, could not do 2". Not a list of things ([strung]): Chinese has another
+ *  comma for those. */
+fun clauses(vararg parts: String?): String =
+    parts.filterNotNull().reduceOrNull { a, b -> words(R.string.clause_then, a, b) }.orEmpty()
+
+/** [text] in capitals, as its own language writes them: Turkish has "İ" for
+ *  "i". Kotlin's uppercase() is English's in every language, and made
+ *  "Bildirimler" BILDIRIMLER: letters Turkish has, in another word. */
+fun capitals(text: String): String = text.uppercase(Words.locale)
+
+/** A messenger's name in capitals. It is of no language: by Turkish's rules
+ *  Viber was VİBER in Deck and Multitrack. */
+fun capitalsOfName(name: String): String = name.uppercase(Locale.ROOT)
+
+/** [text] with a capital first, for one that begins a line where it was
+ *  written to stand inside one ([capitals]). */
+fun capitalFirst(text: String): String = text.replaceFirstChar { it.titlecase(Words.locale) }
+
+/** [items] in one line, a dot between: "21 Oct, 16:02 · 4:12". The dot stays
+ *  with the words before it: in French and German, whose lines are longer, a
+ *  second line began with one (the trash's pictures, 2026-12-26). */
+fun dotted(items: List<String>): String = items.joinToString("\u00A0· ")
 
 /** [items] one after another: "a, b, c". */
 fun strung(items: List<String>): String =

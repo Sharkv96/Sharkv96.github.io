@@ -15,6 +15,7 @@ import com.jemcik.jemrec.calls.VoipApps
 import com.jemcik.jemrec.calls.VoipCallNotes
 import com.jemcik.jemrec.capture.DebugNotificationCleaner
 import com.jemcik.jemrec.text.counted
+import com.jemcik.jemrec.text.listed
 import com.jemcik.jemrec.text.words
 import com.jemcik.jemrec.ui.theme.JemRecColors
 
@@ -146,7 +147,7 @@ internal fun recvoipChecks(state: UiState, now: Long = System.currentTimeMillis(
         if (on.isEmpty()) {
             Check("messengers", words(R.string.recvoip_check_messengers), CheckLevel.BAD, words(R.string.recvoip_check_messengers_none), CheckFix.MESSENGER_CALLS)
         } else {
-            Check("messengers", words(R.string.recvoip_check_messengers), CheckLevel.OK, on.joinToString(", ") { it.settingsName })
+            Check("messengers", words(R.string.recvoip_check_messengers), CheckLevel.OK, listed(on.map { it.settingsName }))
         },
     )
     val left = RecVoipChecks.daysLeft(state.pairedAt, state.pairingDays, now)
