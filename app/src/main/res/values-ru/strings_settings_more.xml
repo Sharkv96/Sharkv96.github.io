@@ -46,6 +46,7 @@
     <string name="file_cancel">Отмена</string>
     <string name="file_import_yes">Импорт</string>
     <string name="file_done">Готово</string>
+    <string name="file_change">%1$s → %2$s</string>
     <string name="file_automatic">Автоматическая запись</string>
     <string name="file_phone_calls">Телефонные звонки</string>
     <string name="file_answer_after">Автоответчик: отвечать через</string>

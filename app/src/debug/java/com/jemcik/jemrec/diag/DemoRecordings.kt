@@ -54,6 +54,9 @@ import java.util.Locale
 /** The diag preference behind GlobalSettings.actAsHidden. */
 internal const val HIDE_SETTINGS_KEY = "act_as_hidden_settings"
 
+/** The diag preference behind GlobalSettings.actAsWirelessHidden. */
+internal const val HIDE_WIRELESS_KEY = "act_as_hidden_wireless"
+
 /** The diag preference behind EarWatch.actAsEarpiece. */
 internal const val EARPIECE_KEY = "act_as_earpiece"
 
@@ -190,21 +193,21 @@ internal object DemoRecordings {
     )
 
     private val CALLS = listOf(
-        Call(14, true, "Olivia Bennett", "+442079460958", 252, 1_992_294,
+        Call(14, true, "Olivia Bennett", "+442079460958", 252, 756_000,
             favorite = true, photo = "demo_face_1"),
-        Call(3 * 60 + 20, false, "Marcus Chen", "+14155550136", 725, 5_663_129,
+        Call(3 * 60 + 20, false, "Marcus Chen", "+14155550136", 725, 2_175_000,
             photo = "demo_face_2", app = "whatsapp"),
-        Call(6 * 60 + 5, true, "+44 7700 900461", "+447700900461", 47, 360_448, message = true),
+        Call(6 * 60 + 5, true, "+44 7700 900461", "+447700900461", 47, 141_000, message = true),
         // 158 s in all: 47 s, 13 s lost while the recorder started again,
         // then 98 s.
-        Call(26 * 60 - 1, false, "Priya Raman", "+919820098200", 98, 780_288,
+        Call(26 * 60 - 1, false, "Priya Raman", "+919820098200", 98, 294_000,
             partOf = Recording.PartOf(2, 2)),
-        Call(26 * 60, false, "Priya Raman", "+919820098200", 47, 374_784,
+        Call(26 * 60, false, "Priya Raman", "+919820098200", 47, 141_000,
             partOf = Recording.PartOf(1, 2), callSeconds = 158),
-        Call(2 * 24 * 60 + 3 * 60, true, "Daniel Okafor", "+2348031234567", 2462, 18_664_653),
-        Call(4 * 24 * 60 + 90, false, "477", "477", 79, 618_496),
-        Call(9 * 24 * 60 + 5 * 60, true, "Sofia Marchetti", "+390612345678", 534, 4_089_446, app = "meet"),
-        Call(23 * 24 * 60 + 7 * 60, false, null, null, 15, 120_832),
+        Call(2 * 24 * 60 + 3 * 60, true, "Daniel Okafor", "+2348031234567", 2462, 7_386_000),
+        Call(4 * 24 * 60 + 90, false, "477", "477", 79, 237_000),
+        Call(9 * 24 * 60 + 5 * 60, true, "Sofia Marchetti", "+390612345678", 534, 1_602_000, app = "meet"),
+        Call(23 * 24 * 60 + 7 * 60, false, null, null, 15, 45_000),
     )
 
     fun recordings(context: Context): List<Recording> {
@@ -225,6 +228,8 @@ internal object DemoRecordings {
                 incoming = call.incoming,
                 durationLabel = minutesSeconds(call.seconds.toLong()),
                 sizeLabel = size(call.bytes),
+                sizeBytes = call.bytes,
+                durationMillis = call.seconds * 1000L,
                 caller = call.caller,
                 callerPhoto = call.photo?.let {
                     "android.resource://${context.packageName}/drawable/$it".toUri()
@@ -278,6 +283,10 @@ class DemoProvider : ContentProvider() {
         if (DiagPrefs.of(context).getBoolean(HIDE_SETTINGS_KEY, false)) {
             com.jemcik.jemrec.system.GlobalSettings.actAsHidden = true
             Log.i("JemRec", "diag: acting as if Android hid adb_enabled and development_settings_enabled")
+        }
+        if (DiagPrefs.of(context).getBoolean(HIDE_WIRELESS_KEY, false)) {
+            com.jemcik.jemrec.system.GlobalSettings.actAsWirelessHidden = true
+            Log.i("JemRec", "diag: acting as if Android hid adb_wifi_enabled")
         }
         // Each decoder read held up while files/decoder-pause is there, for
         // the emulator checks (decoder_pause). Set with the `decoderpause`

@@ -204,6 +204,17 @@
     <string name="share_ogg">Оригинал (.ogg)</string>
     <string name="share_cancel">Отмена</string>
     <string name="share_converting">Конвертация в .m4a…</string>
+    <string name="details_length">Длительность</string>
+    <string name="details_size">Размер</string>
+    <string name="details_sound">Звук</string>
+    <string name="details_file">Файл</string>
+    <string name="details_folder">Папка</string>
+    <string name="details_mono">моно</string>
+    <string name="details_stereo">стерео</string>
+    <string name="details_khz">%1$s\u00A0кГц</string>
+    <string name="details_kbps">в среднем около %1$s\u00A0кбит/\u2060с</string>
+    <string name="details_unread">Не удалось прочитать</string>
+    <string name="details_own_storage">Собственная память RecVoIP</string>
     <string name="row_play_action">Воспроизвести</string>
     <string name="row_selected">Выбрано</string>
     <string name="row_not_selected">Не выбрано</string>
@@ -217,6 +228,7 @@
     <string name="row_kept">Сохраняется — нажмите, чтобы не сохранять</string>
     <string name="row_keep">Сохранить: не удалять автоматически</string>
     <string name="row_share">Поделиться</string>
+    <string name="row_details">Подробности</string>
     <string name="row_on_earpiece">Играет через динамик у уха — нажмите для громкоговорителя</string>
     <string name="row_on_speaker">Играет через громкоговоритель — нажмите для динамика у уха</string>
     <string name="row_collapse">Свернуть плеер</string>

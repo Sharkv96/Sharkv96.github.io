@@ -1,6 +1,6 @@
 # RecVoIP
 
-RecVoIP is a modified build of JemRec 1.27. The original notices and Apache 2.0 license are in NOTICE.md and LICENSE.
+RecVoIP is a modified build of JemRec 1.29.2. The original notices and Apache 2.0 license are in NOTICE.md and LICENSE.
 
 ## Build
 
@@ -18,6 +18,19 @@ Both automatic deletion rules for live recordings default to off. Items you manu
 ## Changes from JemRec 0.29
 
 The modified sources add a messenger-only recorder mode and separate Android application identity, shell process, loopback port and storage names. They also add the first-run folder picker, enable the four requested messengers by default, and use the supplied RecVoIP launcher artwork.
+
+## 1.29.2-recvoip (2026-12-29)
+
+- Merged JemRec 1.28-1.29.2: a recording's details (the ⓘ in the player),
+  files in the folder that were not recorded no longer pass for calls,
+  Hebrew and Arabic names in the right order in a line, and on Android 17
+  QPR2 Wireless debugging is no longer switched off.
+- Hebrew (values-iw) is left out like JemRec's other new languages, with its
+  screenshots and the tests of the app in Hebrew (RightToLeftTest,
+  ReadingOrderTest, PhoneMenusTest: those methods only); TextFiles no longer
+  insists a right-to-left language is there.
+- Russian for the new texts; the Russian XML writes its no-break spaces as
+  \u00A0, as TranslationsTest reads them.
 
 ## 1.27-recvoip (2026-12-27)
 

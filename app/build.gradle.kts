@@ -148,7 +148,8 @@ android {
     // Polish, then Ukrainian showed the test app in English for one library
     // word in Polish (12 and 17 AVDs, 2026-12-23). A new language goes here,
     // and into a values folder of its own (docs/DEVELOPMENT.md). Indonesian's
-    // is "in", the code of before 1989, which is the one Android looks for.
+    // is "in" and Hebrew's "iw", the codes of before 1989, which are the ones
+    // Android looks for.
     // generateLocaleConfig writes the list Android 13 and later offer on
     // JemRec's own language page, from those folders.
     androidResources {

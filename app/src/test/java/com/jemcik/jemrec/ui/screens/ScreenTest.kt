@@ -30,7 +30,9 @@ import androidx.compose.ui.text.MultiParagraph
 import androidx.compose.ui.text.MultiParagraphIntrinsics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.resolveDefaults
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.viewModelScope
 import androidx.media3.session.MediaController
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
@@ -61,6 +63,7 @@ import com.jemcik.jemrec.ui.theme.Looks
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.job
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -71,6 +74,7 @@ import org.robolectric.Shadows.shadowOf
 import java.io.File
 import java.util.Locale
 import java.util.TimeZone
+import kotlin.math.ceil
 
 /**
  * What the screen tests share: the real composables drawn under Robolectric,
@@ -202,6 +206,12 @@ abstract class ScreenTest {
             }
         }
         shownFontScale = fontScale
+        // The phone's own too: a dialog or a sheet is a window of its own, and
+        // takes its text size from the phone, not from the density given below.
+        if (fontScale != 1f) {
+            RuntimeEnvironment.setFontScale(fontScale)
+            compose.activityRule.scenario.recreate()
+        }
         switched = SwitchedText(RuntimeEnvironment.getApplication(), Words.here()).also { Words.source = it }
         compose.setContent {
             val density = LocalDensity.current
@@ -255,7 +265,10 @@ abstract class ScreenTest {
     private fun readInOtherLanguages(name: String, capture: (String, RoborazziOptions) -> Unit) {
         val text = switched ?: return
         // Drawn in a translation to begin with (UkrainianScreenshots).
-        if (Words.language != "en") return
+        if (Words.language != "en") {
+            if (Words.language in TextFiles.RIGHT_TO_LEFT) assertEquals(name, emptyList<String>(), outOfOrder())
+            return
+        }
         // Nor where a test holds the clock, for a cursor that never stops
         // blinking: the changed text would not come to rest either.
         if (!compose.mainClock.autoAdvance) return
@@ -269,8 +282,10 @@ abstract class ScreenTest {
         wrong += said().flatMap(SwitchedText::unmarked).flatMap(::notGiven).map { "left in the code: $it" }
         for (language in TextFiles.languages) {
             say(SwitchedText.Shown.Translated(language))
+            assertEquals("$name: the language the screen is in", language, Words.language)
             if (shownFontScale == 1f) wrong += summaryLines().filter { it.second > 3 }.map { "${it.second} lines: ${it.first}" }
             wrong += cutOff().filter { it.first !in cutInEnglish }.map { "cut off: ${it.second}" }
+            if (language in TextFiles.RIGHT_TO_LEFT) wrong += outOfOrder()
             // Joined in the code as English joins: a space after "。" (Words.kt).
             if (language in setOf("ja", "zh-CN")) wrong += said().filter(::spacedAsEnglish).map { "a space at a mark: $it" }
             val pictures = File("build/screens-$language")
@@ -322,6 +337,19 @@ abstract class ScreenTest {
         }?.let { node.id to it.layoutInput.text.text }
     }
 
+    /** What stands on the screen in the wrong order where Hebrew meets Latin
+     *  letters and numbers (DrawnOrder), with the text it is in. */
+    fun outOfOrder(): List<String> = nodes().filter { it.layoutInfo.isPlaced && !onlySizes(it) }.flatMap { node ->
+        val laid = mutableListOf<TextLayoutResult>()
+        node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(laid)
+        val text = laid.firstOrNull() ?: return@flatMap emptyList()
+        val said = text.layoutInput.text.text
+        // The whole screen goes the text's way; what runs with time has no words.
+        val way = if (Words.language in TextFiles.RIGHT_TO_LEFT) LayoutDirection.Rtl else LayoutDirection.Ltr
+        listOfNotNull("laid out ${text.layoutInput.layoutDirection}: $said".takeIf { text.layoutInput.layoutDirection != way && said.any(Char::isLetter) }) +
+            DrawnOrder.wrong(said, text.withDefaults()).map { "out of order: $it, in: $said" }
+    }
+
     /** How far below its box a text's last line may end: a pixel, and in
      *  Chinese and Japanese, whose letters a fallback font draws, four more a
      *  line, by which one layout of a text is taller than the next: 28 where
@@ -337,11 +365,18 @@ abstract class ScreenTest {
      * two were drawn (1.26). So one that comes out taller than its box is laid
      * out here once more, with them.
      */
-    private fun TextLayoutResult.asDrawn(): MultiParagraph = with(layoutInput) {
-        if (!text.any(::isWide) || multiParagraph.height < size.height + spare(text.text, multiParagraph)) return multiParagraph
+    private fun TextLayoutResult.asDrawn(): MultiParagraph =
+        if (!layoutInput.text.any(::isWide) || multiParagraph.height < size.height + spare(layoutInput.text.text, multiParagraph)) multiParagraph else withDefaults()
+
+    private fun TextLayoutResult.withDefaults(): MultiParagraph = with(layoutInput) {
+        val all = MultiParagraphIntrinsics(text, resolveDefaults(style, layoutDirection), placeholders, density, fontFamilyResolver)
+        // A least width is the box's, not the lines'; and one that may not
+        // wrap is as wide as it is, as is one in a row that scrolls, whose
+        // width has no end: from the right, no place in it could be told.
+        val within = constraints.copyMaxDimensions()
         MultiParagraph(
-            MultiParagraphIntrinsics(text, resolveDefaults(style, layoutDirection), placeholders, density, fontFamilyResolver),
-            constraints,
+            all,
+            if (within.hasBoundedWidth && (softWrap || overflow == TextOverflow.Ellipsis)) within else within.copy(maxWidth = ceil(all.maxIntrinsicWidth).toInt()),
             maxLines,
             overflow,
         )

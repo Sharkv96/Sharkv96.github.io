@@ -6,6 +6,7 @@ import android.os.LocaleList
 import com.jemcik.jemrec.R
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,8 +51,17 @@ class PhoneLanguagesTest {
     @Test fun ukrainian() = check("+uk-rUA", "uk", "23\u00A0груд., 16:02", "0 викликів", "1 виклик", "2 виклики", "21 виклик")
 
     @Test fun jemRecsOtherLanguagesAreEnglish() {
-        for (phone in listOf("+es-rES", "+pt-rBR", "+it-rIT", "+ja-rJP", "+zh-rCN", "+tr-rTR", "+de-rDE", "+fr-rFR", "+hi-rIN", "+in-rID")) {
+        for (phone in listOf("+es-rES", "+pt-rBR", "+it-rIT", "+ja-rJP", "+zh-rCN", "+tr-rTR", "+de-rDE", "+fr-rFR", "+hi-rIN", "+in-rID", "+iw-rIL")) {
             check(phone, "en", "23 Dec, 16:02", "0 calls", "1 call", "2 calls", "21 calls")
+        }
+    }
+
+    /** Arabic and Persian are read from the right, and RecVoIP has
+     *  neither: English. */
+    @Test fun arabicIsEnglish() {
+        for (phone in listOf("+ar-rEG", "+fa-rIR", "+ur-rPK")) {
+            check(phone, "en", "23 Dec, 16:02", "0 calls", "1 call", "2 calls", "21 calls")
+            assertFalse(phone, Words.rightToLeft())
         }
     }
 

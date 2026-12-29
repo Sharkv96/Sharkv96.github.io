@@ -192,6 +192,10 @@ through the real app and daemon, checking what each one leaves behind:
               screens in the language of now (1.25); then home's header in
               each other language, by a phone that gets it (1.26); from 13
               JemRec's own language, on 12 the phone's
+  right-to-left  JemRec in Hebrew: Settings' button on the left, a caller's
+              number whole in the notification after a call, and a tap three
+              quarters along the waveform from its left end plays from three
+              quarters of the call (1.28)
   recently-deleted  a recording deleted is brought back by Restore all in
               Recently deleted; deleted again, Delete all for good removes
               it, from Android's own trash as well, its file with it
@@ -474,6 +478,9 @@ STRANGER_OUT = "5551234"  # dialled; no contact
 # call to it there made it a number the user had called (16, 2026-12-19).
 NEVER_CALLED = "5557766"
 CALLER_ID = ("3034997111", "NIST Radio Station WWV")  # issue #30's call
+# Rings in for right_to_left alone: with its plus, which Hebrew's own order put
+# at the other end. A number of digits and nothing else reads right without help.
+WITH_A_PLUS = "+447700900461"
 # A contact, made here as "TestNumbered": a number Android takes for a valid US
 # one (libphonenumber's own example), so it can be given its +1.
 NUMBERED = ("2015550123", "TestNumbered")
@@ -867,6 +874,21 @@ def reach():
     return False
 
 
+def wait_on_door(predicate, timeout, what, step=0.5):
+    """wait_for adbd on a number only the door reaches (follow_port). Such a
+    wait asks again in silence, so its error had its own words alone: with
+    no way to the emulator left, it says that too, in the words DATA_NEEDED
+    looks for - only then is the radio's last answer read for a refusal.
+    start_without_wifi failed without them on the Android 12 AVD,
+    2026-12-28, mobile data refused, and the fault was not named."""
+    try:
+        return wait_for(predicate, timeout, what, step)
+    except TimeoutError as e:
+        if not reach():
+            raise TimeoutError(f"{what}: no adb to the emulator, by either way") from e
+        raise
+
+
 def connect_app():
     """The app's own ADB session, to the emulator's adbd on 5555."""
     if "connected" not in diag("connect", "--ei", "port", "5555"):
@@ -1124,11 +1146,11 @@ def set_up(apk):
     # out, as on 2026-10-26; early_end's file filling the storage; a look
     # other than Memo, whose words the checks read (review, 2026-11-18).
     set_prefs(off_mode=None, look="MEMO", light_dark="PHONE")
-    # And developer_options_read's and debugging_off_hidden's: the debug hide
-    # (kept across starts, in the diag preferences) and the word, which left
-    # on would have every later check read both settings as 0 (1.18.3's
-    # review round 1).
-    diag("hidesettings", "--ez", "on", "false")
+    # And developer_options_read's, debugging_off_hidden's and
+    # users_wireless_hidden's: the debug hides (kept across starts, in the
+    # diag preferences) and the word, which left on would have every later
+    # check read the settings as 0 (1.18.3's review round 1).
+    diag("hidesettings", "--ez", "on", "false", "--ez", "wireless", "false")
     set_prefs(setup_dev_options_confirmed=None)
     su("rm -f /data/local/tmp/jemrec-fill")
     allow_wifi()
@@ -4210,11 +4232,9 @@ def app_call_not_listed():
         quietly(set_prefs, call_tracking=True)
         quietly(diag, "appcall", "--es", "do", "hide", "--ez", "on", "false")
         quietly(fake_call_down)
-        adb("emu", "gsm", "cancel", CONTACT)
-        try:
-            wait_for(phone_idle, 10, "")
-        except TimeoutError:
-            print("     (the call would not end after app_call_not_listed)")
+        quietly(adb, "emu", "gsm", "cancel", CONTACT)
+        quietly(wait_for, phone_idle, 10, "the call to end after app_call_not_listed")
+        flush_saved()  # last: the boot comes a second later
     for report in reports:
         stretches = re.findall(r"\d s  (the call capture|the mixer)", report)
         assert stretches == ["the call capture", "the mixer", "the call capture"], f"stretches {stretches}:\n{report}"
@@ -6017,12 +6037,12 @@ def channel_names():
 # A phone's languages, and the folder JemRec's text for them is in: the first
 # one's own, or the one Android takes for a region JemRec has no text of its
 # own for. Taiwan's Chinese is in other characters and Polish is none of
-# JemRec's: the phone's next language, or English. Indonesian is "id", and its
-# folder has the code Android still looks for. No two neighbours in the same
-# one, or the second would pass on the first's screen.
+# JemRec's: the phone's next language, or English. Indonesian is "id" and Hebrew
+# "he", and their folders have the codes Android still looks for. No two
+# neighbours in the same one, or the second would pass on the first's screen.
 PHONES_IN = (("es-MX", "values-es"), ("pt-PT", "values-pt-rBR"), ("it-IT", "values-it"),
              ("tr-TR", "values-tr"), ("de-AT", "values-de"), ("fr-CA", "values-fr"),
-             ("hi-IN", "values-hi"), ("id-ID", "values-in"),
+             ("hi-IN", "values-hi"), ("id-ID", "values-in"), ("he-IL", "values-iw"),
              ("ja-JP", "values-ja"), ("zh-SG", "values-zh-rCN"), ("zh-TW", "values"),
              ("zh-TW,ja-JP", "values-ja"), ("pl-PL,es-ES", "values-es"))
 
@@ -6117,6 +6137,85 @@ def language():
     return f"{saved_as}; its notification, the channels and the screens in Ukrainian, home in every other language, then English again from no process"
 
 
+# Unicode's marks that keep a name, a number or a time whole in a line of
+# Hebrew (text/ReadingOrder.kt), and nothing anybody sees.
+ORDER_MARKS = re.compile("[\u200e\u200f\u2066-\u2069]")
+
+
+def right_to_left():
+    """JemRec in Hebrew, its screens mirrored and what runs with time not:
+    Settings' button is on the left, the notification after a call names the
+    caller's number with the mark that keeps it whole - without it Android
+    showed "+44 7700" as "7700 44+" - and a tap three quarters along
+    the waveform from its left end goes to three quarters of the call. Mirrored
+    with the rest, it went to one quarter. What the letters look like is the
+    screen tests' to say (DrawnOrder)."""
+    def text(name):
+        return app_words("values-iw", name)
+
+    def node(label):
+        return next((n for n in re.findall(r"<node [^>]*>", ui()) if text(label) in labels(n)), None)
+
+    try:
+        set_language("he-IL")
+        sh("input keyevent KEYCODE_WAKEUP")
+        sh("wm dismiss-keyguard")
+        sh(f"am start -W -n {PKG}/.MainActivity")
+        ready = text("header_say_auto")
+        wait_for(lambda: header_says(ready), 20, "home's header in Hebrew")
+        width = int(re.findall(r"(\d+)x\d+", sh("wm size"))[-1])
+        gear = wait_for(lambda: node("home_open_settings"), 15, "Settings' button")
+        assert bounds(gear)[2] <= width / 2, f"Settings' button is at {bounds(gear)} of {width}"
+        past_recent_end()
+        sh("logcat -c")
+        ring_in(WITH_A_PLUS, ring_s=2, talk_s=16)
+        saved_as = exact("_in_")
+        _, seconds, name = saved()
+
+        def titled():
+            # JemRec's own alone: the phone app's for the call has the number too.
+            shade = sh("dumpsys notification --noredact").split("NotificationRecord(")
+            titles = [re.search(r"android\.title=String \((.*)\)", n) for n in shade if f" pkg={PKG} " in n.split("\n")[0]]
+            return next((t.group(1) for t in titles if t and WITH_A_PLUS[1:] in digits(t.group(1))), None)
+        title = wait_for(titled, 20, "the notification after the call, with the caller's number")
+        assert title.startswith("\u200e+"), f"the number has no mark before it: {title!r}"
+
+        # Its row, read without the marks as the other checks read one.
+        sh(f"am start -W -n {PKG}/.MainActivity")
+
+        def played():
+            row = recording_row(WITH_A_PLUS[1:], name, seconds, ORDER_MARKS.sub("", ui()))
+            if row is None:
+                return False
+            x1, y1, x2, y2 = bounds(row)
+            sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+            # A tap can be lost as the list settles (play_row).
+            try:
+                return wait_for(lambda: session_is("PLAYING"), 4, "the recording to play")
+            except TimeoutError:
+                return False
+        wait_for(played, 30, "the recording to play at a tap on its row")
+        sh("input keyevent KEYCODE_MEDIA_PAUSE")
+        wait_for(lambda: session_is("PAUSED"), 10, "it to pause")
+        x1, y1, x2, y2 = bounds(wait_for(lambda: node("row_position"), 15, "the waveform"))
+        wanted = seconds * 750
+
+        def position():
+            now = session()
+            return now[1] if now else None
+        before = wait_for(session, 10, "the player's position")[1]
+        assert before < wanted - 3000, f"at {before / 1000:.1f} s before the tap already"
+        sh(f"input tap {x1 + (x2 - x1) * 3 // 4} {(y1 + y2) // 2}")
+        wait_for(lambda: (at := position()) is not None and abs(at - wanted) < 1500, 10,
+                 f"a tap three quarters along to go to {wanted / 1000:.1f} s of {seconds:.1f}")
+        at = wait_for(session, 10, "the player's position")[1] / 1000
+    finally:
+        quietly(end_any_call)
+        quietly(set_language, "")
+        sh(f"am force-stop {PKG}")
+    return f"{saved_as}; Settings on the left, {ORDER_MARKS.sub('', title)} whole, three quarters along at {at:.1f} s of {seconds:.1f}"
+
+
 def process_death():
     """Android may end JemRec's process while it is out of sight, and the
     user coming back finds it where they left it: the screen and the home
@@ -6128,17 +6227,6 @@ def process_death():
     first tab."""
     launcher = (f"am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "
                 f"-f 0x10200000 -n {PKG}/{NAMESPACE}.MainActivity")
-
-    def tab_picked(label):
-        # Compose marks the tab selected and draws its name in a child:
-        # the Android 17 AVD's dump has selected="true" on a View with no
-        # text, and "Calls" on the TextView inside it (2026-11-18).
-        try:
-            tabs = ElementTree.fromstring(ui()).iter("node")
-        except ElementTree.ParseError:
-            return False  # a dump cut short: look again
-        return any(tab.get("selected") == "true" and any(label in (n.get("text"), n.get("content-desc")) for n in tab.iter("node"))
-                   for tab in tabs)
 
     def in_front():
         return PKG in sh("dumpsys activity activities | grep -E 'topResumedActivity|ResumedActivity:'")
@@ -6211,6 +6299,19 @@ def header_says(words, dump=None):
     dump is what accessibility gets: since 1.4 Memo's title is no node of its
     own either - TalkBack said it twice (the Honor, 2026-11-20)."""
     return f'content-desc="{words}' in (dump if dump is not None else ui())
+
+
+def tab_picked(label):
+    """Whether home is on the tab [label]. Compose marks the tab selected and
+    draws its name in a child: the Android 17 AVD's dump has selected="true"
+    on a View with no text, and "Calls" on the TextView inside it
+    (2026-11-18)."""
+    try:
+        tabs = ElementTree.fromstring(ui()).iter("node")
+    except ElementTree.ParseError:
+        return False  # a dump cut short: look again
+    return any(tab.get("selected") == "true" and any(label in (n.get("text"), n.get("content-desc")) for n in tab.iter("node"))
+               for tab in tabs)
 
 
 def tap_until(label, shown, timeout, what):
@@ -6772,6 +6873,93 @@ def marks(key):
     xml = app_file(PREFS)
     m = re.search(rf'<set name="{key}">(.*?)</set>', xml, re.S)
     return set(re.findall(r"<string>(.*?)</string>", m.group(1), re.S)) if m else set()
+
+
+def details_sheet():
+    """The player's Details as it is on screen: its lines, each by what stands
+    over it, and under "" those above them; None while it is not up, or its
+    file not yet read."""
+    texts = [" ".join(html.unescape(t).split()) for t in re.findall(r' text="([^"]+)"', ui())]
+    names = ("Length", "Size", "Sound", "File", "Folder")
+    if any(n not in texts for n in names) or "\u2026" in texts:
+        return None
+    return {n: texts[texts.index(n) + 1] for n in names} | {"": " | ".join(texts[:texts.index("Length")])}
+
+
+def recording_details():
+    """The player's Details: the length held against Android's media index,
+    the rest against the file itself - its name and folder, its size, and what
+    its own first page says of its sound (OpusHead). From the Recordings tab,
+    then from the Calls tab, where the same player is that call's. Then the file spoilt under the open
+    player - its first four bytes, which make it Ogg - and Details asked
+    again: the sound could not be read, and the rest stands. Put back after,
+    for the checks that play it (played_recording). On the phone the app reads
+    the file through MediaStore; Robolectric's tests have a stand-in there
+    (DetailsTest)."""
+    seconds, name = played_recording()
+    path = f"{RECORDINGS}/{name}"
+    size = int(sh(f"stat -c %s '{path}'").strip())
+    millis = wait_for(lambda: media_row(name), 10, "the recording in Android's media index")[1]
+    first = head(name)
+    at = first.index(b"OpusHead")
+    channels, rate = first[at + 9], int.from_bytes(first[at + 12:at + 16], "little")
+    kbps = math.floor(size * 8 / millis + 0.5)
+
+    def calls_open():
+        """The Calls tab the one selected, and a player on it."""
+        x = ui()
+        nodes = re.findall(r"<node [^>]*>", x)
+        word = next((bounds(n) for n in nodes if "Calls" in labels(n)), None)
+        return word is not None and on_screen("Details", x) and any(
+            a <= word[0] and b <= word[1] and c >= word[2] and d >= word[3]
+            for a, b, c, d in (bounds(n) for n in nodes if 'selected="true"' in n))
+
+    def closed():
+        sh("input keyevent KEYCODE_BACK")
+        wait_for(lambda: on_screen("Details"), 10, "the player again as Back closes the sheet")
+
+    must = {
+        "Length": f"{millis // 60000}:{millis // 1000 % 60:02d}",
+        "Size": f"{size / 1048576:.1f} MB" if size >= 1048576 else f"{size // 1024} KB",
+        "Sound": f"Opus, {'stereo' if channels == 2 else 'mono'}, {rate // 1000} kHz, about {kbps} kbps on average",
+        "File": name,
+        "Folder": RECORDINGS.removeprefix("/sdcard/"),
+    }
+    mode = "conv=notrunc bs=1 count=4 2>/dev/null"
+    try:
+        sh("input keyevent KEYCODE_WAKEUP")
+        sh("wm dismiss-keyguard")
+        sh(f"am force-stop {PKG}")
+        sh(f"am start -W -n {PKG}/.MainActivity")
+        wait_for(lambda: play_row(STRANGER_OUT, name, seconds), 30, "the recording to play from its row")
+        said = tap_until("Details", details_sheet, 20, "the details, from Recordings")
+        above = said.pop("")
+        assert said == must, f"Details says {said}, the file {must}"
+        # The number is the title, as nobody is saved under it.
+        assert STRANGER_OUT in digits(above) and "Phone call" in above and "Outgoing" in above and \
+            f"{name[:4]}, {name[9:11]}:{name[11:13]}" in above, f"above them it says {above}"
+        closed()
+        tap_until("Calls", calls_open, 20, "the Calls tab, the player open on it")
+        said = tap_until("Details", details_sheet, 20, "the details, from Calls")
+        above = said.pop("")
+        assert said == must, f"from the Calls tab it says {said}, the file {must}"
+        assert STRANGER_OUT in digits(above) and "Outgoing" in above, f"from the Calls tab, above them: {above}"
+        closed()
+        # Nobody's to play until it is whole again.
+        PLAYED.pop("call", None)
+        sh(f"dd if=/dev/zero of='{path}' {mode}")
+        assert not head(name).startswith(b"OggS"), "the file was not spoilt"
+        spoilt = tap_until("Details", details_sheet, 20, "the details of a file that cannot be read")
+        spoilt.pop("")
+        assert spoilt == must | {"Sound": "Could not be read"}, f"with the file spoilt it says {spoilt}"
+        closed()
+    finally:
+        quietly(sh, f"printf OggS | dd of='{path}' {mode}")
+        sh(f"am force-stop {PKG}")
+    assert head(name) == first, "the recording was not put back as it was"
+    wait_for(lambda: (media_row(name) or (0, 0))[1] == millis, 20, "Android's media index with the recording's length again")
+    PLAYED["call"] = (seconds, name)
+    return f"{must['Sound']}, {must['Size']}, from both tabs; the file spoilt: could not be read"
 
 
 def reinstall():
@@ -7742,6 +7930,7 @@ def _allowed_again_or_boot(why):
     if not quietly(_allow_again_after_restart, why):
         boot_after_check(f"the Wi-Fi's allowance, which Android 12 forgets as its framework starts, "
                          f"not given again after {why}")
+        flush_saved()  # it can fail in about 10 s, after a call just saved
 
 
 def _forget_wifi_allowed():
@@ -8788,6 +8977,7 @@ def unlocking_start():
         quietly(sh, f"cmd statusbar remove-tile {tile}")
         if not here or not back:
             boot_after_check("Android not back as the checks expect it after its unlock was held")
+            flush_saved()  # a failure can come here with its call just ended
     try:
         wait_for(lambda: (p := daemon_pid()) and p != pid and p, 60,
                  "a fresh recorder in place of the one that lived through the restart")
@@ -9280,6 +9470,89 @@ def wireless_between_starts():
                 f"off again by the recorder, which kept its process (pid {pid}); the user's left on")
     finally:
         quietly(su, f"iptables -D {rule}")
+        quietly(sh, "settings put global adb_wifi_enabled 0")
+        start_recorder_after()
+
+
+def users_wireless_hidden():
+    """The user's Wireless debugging left on by a start that cannot read its
+    switch (#244, 1.29.2, tmp/issue-244/PLAN.md). Android 17 QPR2 tells an app
+    it is off, until the app has seen it change: so JemRec's process is ended
+    first (`am kill`), as Android ends one for memory and a restart does -
+    without it the 17 image tells the truth, and wireless_between_starts
+    passed there with the fault in. The emulators before 17 do not hide it,
+    and there the debug build does (hidesettings). Port 5555 shut to the app,
+    so that only Wireless debugging starts the recorder. Off first, and the
+    recorder and the process gone: no server found, so it is switched on, and
+    off after the start, as on every phone - which leaves no earlier start's
+    note of it as JemRec's either. Then on, from the shell, and both gone
+    again: the start finds adbd's server, leaves the switch, and does not ask
+    the recorder to switch it off. 1.29.1 switched it on as its own and it
+    went off."""
+    assert _wifi_allowed(), "the AVD's Wi-Fi is not allowed for Wireless debugging (set_up's allow_wifi)"
+    hides = int(sh("getprop ro.build.version.sdk").strip()) >= 37
+    start_recorder()
+    uid = re.search(r"(?:userId|appId)=(\d+)", sh(f"dumpsys package {PKG}")).group(1)
+    rule = f"OUTPUT -p tcp --dport 5555 -m owner --uid-owner {uid} -j REJECT"
+
+    def started(what):
+        """The recorder brought back by a process of JemRec's that has read
+        nothing yet: what its revive logged."""
+        diag("disconnect")
+        log_before = revive_log()
+        sh("input keyevent KEYCODE_HOME")
+        time.sleep(2)
+        app = sh(f"pidof {PKG}").strip()
+
+        def ended():
+            # Asked again while it works: `am kill` leaves one that is in use.
+            sh(f"am kill {PKG}")
+            return not app or sh(f"pidof {PKG}").strip() != app
+        wait_for(ended, 20, "JemRec's process ended")
+        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        wait_for(lambda: daemon_pid() is None, 10, "the recorder gone")
+        diag("check", wait=120)
+        text = revive_since(log_before)
+        assert "revive: recorder up (connect CONNECTED)" in text, \
+            f"{what}: the recorder did not come back over Wireless debugging: " + " | ".join(text.splitlines()[-4:])
+        assert "revive: Wireless debugging cannot be read" in text, f"{what}: the switch was read: nothing was tested"
+        return log_before
+
+    su(f"iptables -I {rule}")
+    try:
+        if not hides:
+            diag("hidesettings", "--ez", "wireless", "true")
+        sh("settings put global adb_wifi_enabled 0")
+        wait_for(lambda: global_setting("adb_wifi_enabled") == "0" and not _tls_ports(), 15, "Wireless debugging off")
+        log_off = started("off")
+        text = revive_since(log_off)
+        assert "its server does not answer" in text, "a server was found with the switch off"
+        assert "revive: Wireless debugging TURN_ON" in text, "the revive did not switch Wireless debugging on"
+        wait_for(lambda: global_setting("adb_wifi_enabled") == "0", 15, "Wireless debugging off again after the start")
+        assert "revive: Wireless debugging off - the recorder says SWITCHED_OFF" in revive_since(log_off), \
+            "the recorder was not the one to switch it off"
+        # Its own words: a connect on 5555, shut to the app here, may say
+        # "Connection refused".
+        assert "Android refused Wireless debugging" not in revive_since(log_off), \
+            "a switch that went on was taken for a refusal"
+
+        sh("settings put global adb_wifi_enabled 1")
+        wait_for(lambda: global_setting("adb_wifi_enabled") == "1", 10, "Wireless debugging on")
+        _answer_questions(allow=True)
+        wait_for(_tls_ports, 15, "adbd's Wireless debugging port")
+        log_user = started("on")
+        text = revive_since(log_user)
+        assert "its server answers: it is on" in text, "the server of a switch that is on was not found"
+        assert "revive: Wireless debugging LEAVE" in text, "the user's Wireless debugging was switched"
+        time.sleep(6)
+        assert "the recorder says" not in revive_since(log_user), "the recorder was asked to switch the user's off"
+        assert global_setting("adb_wifi_enabled") == "1", "the user's Wireless debugging went off"
+        return (f"hidden by {'Android' if hides else 'the debug build'}: off, switched on for the start and off again "
+                "after; the user's found by adbd's server and left on")
+    finally:
+        quietly(su, f"iptables -D {rule}")
+        if not hides:
+            quietly(diag, "hidesettings", "--ez", "wireless", "false")
         quietly(sh, "settings put global adb_wifi_enabled 0")
         start_recorder_after()
 
@@ -10418,6 +10691,108 @@ def folder_of_many():
         start_recorder_after()
     return (f"{first[0]} lengths read in {first[1]} ms at the first opening, none at the second, 1 after one file was "
             f"written; {last} waveforms for the rows on screen")
+
+
+def other_apps_files():
+    """A chosen folder that is not JemRec's alone (1.29.1). A call made and
+    one that came in are saved there. Beside the first, a sound of another
+    program's, named by its date and time two seconds later as other
+    recorders do; and the second renamed, as a person does in a file manager,
+    its date and time kept. The sound's row names nobody and its title as it
+    plays is its time; on the Calls tab the call made plays JemRec's file; and
+    the renamed one has the number of its own call, which its tags say came
+    in. Until 1.29.1 the sound had the number of the call made, played for it
+    there as a phone call, and the renamed one had that number too. By the
+    player's Details, which say the file."""
+    folder = f"/sdcard/{PICKED}"
+    sh(f"rm -rf {folder}; mkdir -p {folder}")
+
+    def open_app():
+        sh("input keyevent KEYCODE_WAKEUP")
+        sh("wm dismiss-keyguard")
+        sh(f"am force-stop {PKG}")
+        sh(f"am start -W -n {PKG}/.MainActivity")
+
+    def details(play, what):
+        """What Details says of what [play] taps, and the title it plays by."""
+        title = wait_for(play, 30, f"{what} to play")[2]
+        said = tap_until("Details", details_sheet, 20, f"the details of {what}")
+        sh("input keyevent KEYCODE_BACK")
+        wait_for(lambda: on_screen("Details"), 10, "the player again as Back closes the sheet")
+        return said, title
+
+    def row(has):
+        """The first row with a word that [has], tapped until it plays, as
+        play_row does it - once it stands where it stood a look before: the
+        list's tip comes in after a cold start and moves the rows down, and a
+        tap aimed before that plays the row above."""
+        def place():
+            return next((bounds(node) for node in re.findall(r"<node [^>]*>", ui())
+                         if any(has(label) for label in labels(node))), None)
+
+        def tapped():
+            at = place()
+            if at is None or place() != at:
+                return None
+            sh(f"input tap {(at[0] + at[2]) // 2} {(at[1] + at[3]) // 2}")
+            try:
+                return wait_for(lambda: session_is("PLAYING"), 4, "")
+            except TimeoutError:
+                return None
+        return tapped
+
+    try:
+        pick_folder(PICKED)
+        sh(f"am force-stop {PKG}")
+        start_recorder()
+        sh("logcat -c")
+        dial(STRANGER_OUT, ring_s=2, talk_s=8)
+        _, _, made = saved(folder)
+        assert re.fullmatch(r"\d{8}_\d{6}_out(_\d+)?\.ogg", made), f"the call made saved in {folder} as {made!r}"
+        # Its notice's line comes after the save's: past the clearing below
+        # it passed for the next call's (2026-12-28).
+        wait_log(r"aftercall: posted for", 20, "the after-call notification of the call made")
+        sh("logcat -c")
+        ring_in(STRANGER_IN, ring_s=2, talk_s=8)
+        _, came_s, came = saved(folder)
+        assert re.fullmatch(r"\d{8}_\d{6}_in(_\d+)?\.ogg", came), f"the call that came in saved in {folder} as {came!r}"
+        wait_log(r"aftercall: posted for", 20, "the after-call notification of the call that came in")
+        stop_for_good()
+        at = datetime.datetime.strptime(made[:15], "%Y%m%d_%H%M%S") + datetime.timedelta(seconds=2)
+        other = f"{at:%Y%m%d_%H%M%S}.ogg"
+        with tempfile.TemporaryDirectory() as here:
+            write_sound(here, other, 48000, 1, "libopus -b:a 32k")
+            adb("push", os.path.join(here, other), f"{folder}/{other}", check=True, timeout=SLOW_ADB_S)
+        renamed = f"{came[:15]} about it.ogg"
+        sh(f"mv '{folder}/{came}' '{folder}/{renamed}'")
+
+        open_app()
+        said, title = details(lambda: play_row(STRANGER_IN, renamed, came_s), "the renamed recording")
+        assert said["File"] == renamed and STRANGER_IN in digits(said[""]) and "Incoming" in said[""], \
+            f"the renamed recording's row plays {said['File']}: {said['']}"
+        assert STRANGER_IN in digits(title), f"the renamed recording plays as {title!r}"
+
+        # Its row's first word is its day and time, where a call's is who.
+        open_app()
+        said, title = details(row(lambda label: label.endswith(f" {at:%H:%M}")), "the other program's sound")
+        assert said["File"] == other, f"the row taken for the sound's plays {said['File']}: {said['']}"
+        assert "Phone call" not in said[""] and STRANGER_OUT not in digits(said[""]), f"the sound's Details say {said['']}"
+        # "Today 16:02"; past midnight "27 Dec, 23:59", which session_read
+        # cuts at its comma.
+        assert title in (f"Today {at:%H:%M}", f"{at.day} {at:%b}"), f"the sound plays as {title!r}"
+
+        open_app()
+        tap_until("Calls", lambda: tab_picked("Calls"), 20, "the Calls tab")
+        said, _ = details(row(lambda label: STRANGER_OUT in digits(label)), "the call made, on the Calls tab")
+        assert said["File"] == made, f"on the Calls tab the call made plays {said['File']}, not {made}"
+    finally:
+        quietly(leave_androids_screens)
+        quietly(set_prefs, recordings_tree_uri=None)
+        sh(f"am force-stop {PKG}")
+        sh(f"rm -rf {folder}")
+        start_recorder_after()
+    return (f"{other} played as {title!r}, nobody's; the call made plays {made} on the Calls tab; {renamed} is the "
+            f"incoming call's")
 
 
 def stopped_early():
@@ -12092,7 +12467,7 @@ def start_without_wifi():
                 # adbd restarts for it, onto JemRec's number: adb follows.
                 return wait_for(lambda: adb_ready() and port() == str(own), 30, "")
 
-            wait_for(lambda: _quietly(opened), 90, "adbd's classic door on JemRec's number", step=0)
+            wait_on_door(lambda: _quietly(opened), 90, "adbd's classic door on JemRec's number", step=0)
             wait_for(recorder_answers, 60, "the recorder back after adbd's restart")
             # Not adbd's own answer, which its restart can cut off (on the Honor
             # and the 17 AVD, 2026-10-28): the property read back after it.
@@ -12354,7 +12729,7 @@ def port_number_own():
             diag_cut_off("check")
             return wait_for(lambda: adb_ready() and port() == str(own), 30, "")
 
-        wait_for(lambda: _quietly(opened), 90, "adbd on JemRec's own number", step=0)
+        wait_on_door(lambda: _quietly(opened), 90, "adbd on JemRec's own number", step=0)
         wait_for(recorder_answers, 60, "the recorder back after adbd's restart")
         assert f"revive: port {own} opened" in revive_since(log_before), "the app never opened its port"
 
@@ -12415,7 +12790,7 @@ def port_other_used():
     follow_port(other, own)
     try:
         adb("tcpip", str(other), timeout=30)
-        wait_for(lambda: adb_ready() and port() == str(other), 60, f"the port set by adb tcpip {other}")
+        wait_on_door(lambda: adb_ready() and port() == str(other), 60, f"the port set by adb tcpip {other}")
         # No cable on an emulator to have the recorder looked at after adbd's
         # restart (CableWatch, on a phone): revives asked for.
         _revived_until_up("the recorder back after adbd's restart")
@@ -12965,17 +13340,17 @@ CHECKS = [ringing, ringing_gap, unanswered, incoming, after_call_status, rules, 
           answer_after_emergency, answer_takeover_ask_first, phone_calls_off, test_call_wifi, greeting_moves, greeting_file, app_call, mode_switch, quiet_side,
           speaker_leak, ear_echo, loud_enough, app_call_in_front, app_call_ringing, app_call_not_listed,
           messenger_recorder_lost, decoder_pause, quality, mono_capture, settings_drift, side_capture,
-          background_playback, both_ears, raise_to_listen, seek_preroll, one_window, search_field, process_death, settings_file, language,
+          background_playback, both_ears, raise_to_listen, seek_preroll, recording_details, one_window, search_field, process_death, settings_file, language, right_to_left,
           recently_deleted, recently_deleted_folder, aftercall_delete_undo, looks, reinstall, cable, cable_held_back, usb_debugging, adbd_stopped,
           hide_developer_options,
           debugging_off, debugging_off_hidden, developer_options_read, off_after_call, off_just_left, off_reminder, background, update_not_a_kill, allow_this_wifi, framework_restart_reads,
           framework_restart_message, framework_restart_own_call, unlocking_start,
-          wireless_between_starts, mdns_silent, usb_mode,
+          wireless_between_starts, users_wireless_hidden, mdns_silent, usb_mode,
           usb_default_lock, ask_button,
           refused_grant,
           listener_grant, keep_paired, pairing_card,
           new_messengers, newest_version, opus_valid, notifications_off, folder_lost, folder_out_of_reach,
-          folder_of_many, killed_mid_save, power_cut, early_end, doze,
+          folder_of_many, other_apps_files, killed_mid_save, power_cut, early_end, doze,
           # Late, these three: they turn the emulator's Wi-Fi off and on, and
           # a simulated Wi-Fi that does not come back would fail every check
           # after them - so the checks after them start the recorder themselves.
@@ -13042,7 +13417,7 @@ TAGS = {
              "app_call_in_front", "app_call_ringing", "app_call_not_listed", "stopped_early", "early_end", "doze",
              "audio_server_restart", "stall_told", "power_cut", "framework_restart_reads", "framework_restart_message",
              "framework_restart_own_call", "unlocking_start", "quiet_side", "speaker_leak", "ear_echo", "loud_enough",
-             "aftercall_delete_undo", "folder_out_of_reach", "phone_calls_off"),
+             "aftercall_delete_undo", "folder_out_of_reach", "other_apps_files", "phone_calls_off"),
     "answer": ("answering", "greeting_hangup", "greeting_hangup_by_user", "call_back", "message_recorder_lost",
                "answer_rules", "answer_strangers", "answer_after_call",
                "answer_during_voip", "mute_after_app_call",
@@ -13052,30 +13427,33 @@ TAGS = {
                   "app_call_not_listed", "messenger_recorder_lost", "new_messengers", "phone_calls_off", "quiet_side", "speaker_leak",
                   "ear_echo", "loud_enough"),
     # audio_server_restart reads a saved call's 800 levels (waveform_levels).
-    "play": ("decoder_pause", "background_playback", "both_ears", "raise_to_listen", "seek_preroll",
+    # other_apps_files reads what the media controls call a file.
+    "play": ("decoder_pause", "background_playback", "both_ears", "raise_to_listen", "seek_preroll", "other_apps_files",
              "audio_server_restart"),
     "revive": ("cable", "cable_held_back", "usb_debugging", "adbd_stopped", "hide_developer_options", "debugging_off",
                "debugging_off_hidden", "off_after_call", "off_just_left", "off_reminder",
                "settings_drift",
                "background", "update_not_a_kill", "stopped_early", "doze", "battery_restricted", "wifi_back", "messenger_recorder_lost",
                "message_recorder_lost", "framework_restart_reads", "framework_restart_message",
-               "framework_restart_own_call", "unlocking_start"),
+               "framework_restart_own_call", "unlocking_start",
+               # The revive's own rules for Wireless debugging, its files' tag.
+               "wireless_between_starts", "users_wireless_hidden"),
     "debugging": ("allow_this_wifi", "framework_restart_reads", "framework_restart_message",
-                  "framework_restart_own_call", "wireless_between_starts", "mdns_silent", "usb_mode", "usb_default_lock",
+                  "framework_restart_own_call", "wireless_between_starts", "users_wireless_hidden", "mdns_silent", "usb_mode", "usb_default_lock",
                   "start_without_wifi", "port_opened_elsewhere", "port_number_own", "port_other_used",
                   "port_note_stale",
                   "session_proof", "keep_paired", "listener_grant", "refused_grant", "pairing_card", "debugging_off",
                   "hide_developer_options", "debugging_off_hidden", "developer_options_read", "off_after_call"),
     "ask": ("answer_takeover_ask_first", "phone_calls_off", "ask_button", "notifications_off", "usb_default_lock", "battery_restricted"),
     "save": ("caller_id", "number_names", "after_call_status", "audio_server_restart", "opus_valid", "recently_deleted",
-             "recently_deleted_folder", "aftercall_delete_undo", "folder_lost", "folder_out_of_reach", "folder_of_many",
-             "killed_mid_save", "reinstall",
+             "recently_deleted_folder", "aftercall_delete_undo", "folder_lost", "folder_out_of_reach", "folder_of_many", "other_apps_files",
+             "killed_mid_save", "recording_details", "reinstall",
              "early_end", "power_cut"),
-    "screens": ("looks", "one_window", "search_field", "process_death", "settings_file", "language", "notifications_off", "newest_version",
+    "screens": ("looks", "recording_details", "one_window", "search_field", "process_death", "settings_file", "language", "right_to_left", "notifications_off", "newest_version",
                 "new_messengers", "pairing_card", "folder_out_of_reach", "folder_of_many", "off_reminder"),
-    # What only the language check reads, or reads of a file whose own tags are
+    # What only the two language checks read, or read of a file whose own tags are
     # another's: the text, the notifications said again in another language.
-    "language": ("language",),
+    "language": ("language", "right_to_left"),
 }
 # Where Android's versions differ under the code: a change to it is checked
 # in depth and in breadth.
@@ -13105,6 +13483,8 @@ VERSIONED = {
     "app_call_in_front": (34,), "app_call_ringing": (34, 35),
     "app_call_not_listed": (35,),
     "messenger_recorder_lost": (34,), "decoder_pause": (34,), "wireless_between_starts": (34,),
+    # Hidden by Android itself on 17 (its own read), by the debug build before.
+    "users_wireless_hidden": (37,),
     "usb_mode": (34,), "new_messengers": (34,), "phone_calls_off": (34,), "notifications_off": (33, 34), "start_without_wifi": (33,),
     # battery_restricted: a messenger's call from 14 (its own read), and
     # JobScheduler's dump, which says it by version: a job's line adds its
@@ -13122,7 +13502,7 @@ VERSIONED = {
     # files' until 15 (BlockCodec.untrimmed, PlainSound).
     "greeting_file": (33, 35),
     # JemRec's own language from 13, the phone's on 12 (its own read).
-    "language": (33,),
+    "language": (33,), "right_to_left": (33,),
 }
 VERSIONED_UNREAD = {
     # The emulator's caller is heard on 12 only as the line goes down, so a
@@ -14183,6 +14563,33 @@ def avd_stopped(name):
     return subprocess.run(["pgrep", "-f", avd_process(name)], capture_output=True).returncode == 1
 
 
+def flush(shell, say=print):
+    """What was saved on an emulator put on its disk, by [shell], which runs a
+    command there; said, by [say], where it was not. shut_down's `emu kill`
+    writes nothing out, and Linux keeps what was written in memory for up to
+    35 s (dirty_expire_centisecs 3000, dirty_writeback_centisecs 500, the 16
+    AVD). Cut 1.3 s after a call was saved, the 16 and 17 AVDs kept its file,
+    which JemRec syncs, and lost its row in Android's media index. Android's
+    scan put the row back 52 and 45 s after the cut, so decoder_pause, first
+    on that boot, read the list without its newest call, then with it; on the
+    16 AVD a row written just before the cut was lost 4 times of 4, and
+    flushed first, none of 4 (2026-12-28 and 29). For whoever is about to end
+    an emulator that has just saved something, and not in shut_down or
+    cold_boot: power_cut cuts through them, and what the disk holds after it
+    is what it looks at."""
+    if "flushed" not in (quietly(shell, "sync && echo flushed") or ""):
+        say("     (the emulator's disk was not flushed: what was saved last may be gone after its next boot)")
+
+
+def flush_saved():
+    """flush, for a check that asks for a boot: its last call saved first,
+    the recorder's file of it gone - JemRec deletes that once the recording is
+    in Android's media index - where the check failed with the call still up,
+    and its cleanup has only just ended it."""
+    quietly(wait_for, lambda: "jemrec_rec_" not in sh("ls /data/local/tmp"), 20, "the last call to be saved")
+    flush(sh)
+
+
 def shut_down(emulator, name):
     """AVD [name], on [emulator], shut down, and its process gone: it holds
     the port the next one is started on. Killed if it will not go."""
@@ -14975,7 +15382,7 @@ def data_connected(registry):
 
 # The numbers the checks ring in from: what a call the modem kept as it was
 # answered is from (ring_in's callers).
-RINGS_IN = (STRANGER_IN, CONTACT)
+RINGS_IN = (STRANGER_IN, CONTACT, WITH_A_PLUS)
 
 
 def cancel_rings_in():
@@ -15701,6 +16108,7 @@ def check_avds(runs, apk, wipe=False, idle=(), last=True, table=None):
     for emulator, name in running_emulators().items():
         if name in names:
             print(f"{emulator}: {name} is up: shut down, to be booted from nothing")
+            flush(lambda command: on(emulator, command))
             shut_down(emulator, name)
     for name in names:
         if not avd_stopped(name):  # up, but not on adb
@@ -15746,6 +16154,7 @@ def check_avds(runs, apk, wipe=False, idle=(), last=True, table=None):
             summary = f"not checked: {e}"
         finally:
             try:
+                flush(lambda command: on(emulator, command), lambda said: say(name, said))
                 shut_down(emulator, name)
             except Exception as e:
                 say(name, f"(not shut down: {e})")
@@ -15881,7 +16290,8 @@ def boot_after_check(why):
     that fails there is the next check's, as at any check's start - not the
     asking check's, which may have passed - or the rerun's. The last
     check's is not booted: --avds shuts its emulator down, and an emulator
-    given with --serial is said to need it (run)."""
+    given with --serial is said to need it (run). A check that can ask
+    it seconds after a call flushes that call too (flush_saved)."""
     global fresh_boot_asked
     fresh_boot_asked = why
 

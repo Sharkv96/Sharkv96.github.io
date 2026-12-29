@@ -240,8 +240,26 @@ class RecordingsListTest {
         assertEquals(0L, foreign.durationMillis)
         assertEquals("1023 B", foreign.sizeLabel)
         assertTrue(foreign.incoming)
+        // But no arrow or phone is drawn for it: nothing says it was a call.
+        assertFalse(foreign.directionKnown)
+        assertFalse(foreign.phoneCall)
+        // Nor for another recorder's, named by its time alone.
+        val dated = Recordings.describe("20261021_160200 memo.ogg", uri, 1024, 0)
+        assertFalse(dated.directionKnown)
+        assertFalse(dated.phoneCall)
+        // Noted as it was saved, it is JemRec's own, renamed since.
+        RecordingMarks.Directions.note(app, dated.name, incoming = false)
+        assertTrue(RecordingMarks.withNoted(app, listOf(dated)).single().phoneCall)
+        assertTrue(ours.directionKnown)
+        assertTrue(ours.phoneCall)
+        assertEquals(1_572_864L, ours.sizeBytes)
         // Honor's names do not say which way: outgoing until something says.
-        assertFalse(Recordings.describe("Priya Shah@+447700900123_20261020223141.ogg", uri, 1024, 0).incoming)
+        val honors = Recordings.describe("Priya Shah@+447700900123_20261020223141.ogg", uri, 1024, 0)
+        assertFalse(honors.incoming)
+        assertFalse(honors.directionKnown)
+        assertTrue(honors.phoneCall)
+        RecordingMarks.Directions.note(app, honors.name, incoming = false)
+        assertTrue(RecordingMarks.withNoted(app, listOf(honors)).single().directionKnown)
         assertEquals("1 KB", Recordings.describe("x.ogg", uri, 1024, 0).sizeLabel)
     }
 

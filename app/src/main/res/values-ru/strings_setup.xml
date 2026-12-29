@@ -125,6 +125,7 @@
     <string name="setup_pairing_wireless_off">Сопряжено! «{wireless_debugging}» выключилась сама — включите её снова. Я подключусь, как только она будет включена.</string>
     <string name="setup_pairing_connecting">Сопряжено. Подключаюсь…</string>
     <string name="setup_pairing_connecting_usb_unknown">Сопряжено. Подключаюсь… Если это долго, проверьте, что «{usb_debugging}» тоже включена.</string>
+    <string name="setup_pairing_connecting_unknown">Сопряжено. Подключение… Если это долго, проверьте, что «{wireless_debugging}» и «{usb_debugging}» включены.</string>
     <string name="setup_log_check_notifications">проверьте уведомления — код можно ввести там</string>
     <string name="setup_log_recorder_started">модуль записи запущен</string>
     <string name="setup_log_not_finished">не удалось завершить настройку: %1$s</string>
@@ -199,6 +200,8 @@
     <string name="phone_menu_never_sleeping">Приложения, которые никогда не переходят в спящий режим</string>
     <string name="phone_menu_software_information">Сведения о ПО</string>
     <string name="phone_menu_allow">Разрешить</string>
+    <string name="phone_menu_allow_network">Разрешить</string>
+    <string name="phone_menu_allow_folder">Разрешить</string>
     <string name="phone_menu_always_allow">Всегда разрешать</string>
     <string name="phone_menu_always_allow_network">Всегда разрешать в этой сети</string>
     <string name="phone_menu_use_folder">Использовать эту папку</string>

@@ -5,6 +5,9 @@ import com.jemcik.jemrec.contract.Repo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * Every translation against the English, so that a text forgotten, a number
@@ -64,7 +67,7 @@ class TranslationsTest {
             setOf("one", "many", "other"), "«»",
             sameOnPurpose = setOf(
                 "header_mark_auto", "header_mark_months", "header_mark_days", "header_short_days",
-                "calls_length_seconds", "answer_take_time", "answer_heard_no", "answer_sim_unnamed",
+                "calls_length_seconds", "answer_take_time", "answer_heard_no", "answer_sim_unnamed", "details_mono",
             ),
         ),
         "values-pt-rBR" to Rules(
@@ -78,7 +81,7 @@ class TranslationsTest {
                 "header_mark_delete_after", "header_short_days", "calls_length_seconds", "answer_take_time",
                 "answer_result_and_cleared", "filter_quoted", "menu_webcam",
                 "phone_menu_system_optimization", "phone_menu_disable_monitoring",
-                "phone_menu_monitoring", "phone_menu_background_startup",
+                "phone_menu_monitoring", "phone_menu_background_startup", "details_mono",
             ),
         ),
         "values-it" to Rules(
@@ -88,6 +91,7 @@ class TranslationsTest {
             sameOnPurpose = setOf(
                 "header_mark_auto", "header_mark_months", "calls_length_seconds", "answer_take_time",
                 "answer_heard_no", "answer_sim_unnamed", "answer_record_stop", "answer_result_and_cleared",
+                "details_file", "details_mono", "details_stereo",
                 "menu_webcam", "phone_menu_monitoring",
                 "phone_menu_background_startup",
             ),
@@ -97,7 +101,7 @@ class TranslationsTest {
             // Android's page of apps shown over others.
             quotedOtherwise = setOf("Diğer uygulamaların üzerinde göster"),
             // Android's own Turkish leaves "tethering" as it is; vivo's switch, whose Turkish name no source gives.
-            sameOnPurpose = setOf("menu_usb_tethering", "phone_menu_background_startup"),
+            sameOnPurpose = setOf("menu_usb_tethering", "phone_menu_background_startup", "details_mono", "details_stereo"),
         ),
         "values-hi" to Rules(setOf("one", "other"), "“”", latinLetters = false),
         "values-de" to Rules(
@@ -107,7 +111,7 @@ class TranslationsTest {
             sameOnPurpose = setOf(
                 "header_mark_auto", "header_mark_months", "calls_length_seconds", "answer_take_time",
                 "answer_sim_unnamed", "answer_result_and_cleared", "settings_group_debugging", "settings_theme_system", "menu_system", "menu_webcam",
-                "phone_menu_version",
+                "phone_menu_version", "row_details",
             ),
         ),
         "values-fr" to Rules(
@@ -116,7 +120,7 @@ class TranslationsTest {
             sameOnPurpose = setOf(
                 "header_mark_auto", "list_multi_clips", "row_message", "filter_messages",
                 "calls_play_message", "calls_channel_messages", "answer_messages_title",
-                "answer_minutes", "file_minutes", "answer_sim_unnamed", "answer_result_and_cleared", "menu_webcam", "phone_menu_version",
+                "answer_minutes", "file_minutes", "answer_sim_unnamed", "answer_result_and_cleared", "menu_webcam", "phone_menu_version", "details_mono",
             ),
         ),
         "values-in" to Rules(
@@ -124,7 +128,15 @@ class TranslationsTest {
             // Android's page of apps shown over others, and Zoom's setting,
             // which Zoom has only in English.
             quotedOtherwise = setOf("Tampilkan di atas aplikasi lain", "Original sound for musicians"),
-            sameOnPurpose = setOf("header_mark_auto", "menu_webcam", "settings_play_earpiece"),
+            sameOnPurpose = setOf("header_mark_auto", "menu_webcam", "settings_play_earpiece", "details_file", "details_folder", "details_mono", "details_stereo"),
+        ),
+        "values-iw" to Rules(
+            setOf("one", "two", "other"), "''",
+            // Android's page of apps shown over others, and its Quick Settings.
+            quotedOtherwise = setOf("הצגה מעל אפליקציות אחרות", "הגדרות מהירות"),
+            // vivo's switch, whose Hebrew name no source gives.
+            sameOnPurpose = setOf("phone_menu_background_startup"),
+            latinLetters = false,
         ),
     )
 
@@ -139,10 +151,12 @@ class TranslationsTest {
 
     /** Latin words a text in other letters may have: names, and what has no other form. */
     private val latinWords = setOf(
-        "JemRec", "RecVoIP", "Android", "Wi-Fi", "WI-FI", "WLAN", "MB", "KB", "B", "kbps", "OS", "USB", "GitHub", "Bluetooth", "ADB", "adb", "PIN", "SIM", "VoLTE", "G", "REC", "ON", "OFF",
+        "JemRec", "RecVoIP", "Android", "Wi-Fi", "WI-FI", "WLAN", "MB", "KB", "B", "kbps", "kHz", "OS", "USB", "GitHub", "Bluetooth", "ADB", "adb", "PIN", "SIM", "VoLTE", "G", "REC", "ON", "OFF",
         "WhatsApp", "Telegram", "Viber", "Google", "Meet", "imo", "Lite", "Zoom", "WeChat",
         "Honor", "OPPO", "OnePlus", "realme", "Xiaomi", "Galaxy", "S23", "iPhone", "Mac", "Windows",
         "MP3", "WAV", "M4A", "OGG", "m4a", "ogg",
+        // "Build number" in Android's own Hebrew.
+        "Build",
         // Folders on the phone.
         "Recordings", "Sounds", "CallRecord",
         // The switches some makers' phones show in English, beside the translation.
@@ -339,6 +353,42 @@ class TranslationsTest {
     private fun ending(text: String) =
         Regex("""(%\d\${'$'}s|\{\w+\})[”’]?(['’]\p{L}|\p{L}| (de|da|te|ta|mi|mı|mu|mü|ki)(?!\p{L}))""").containsMatchIn(text)
 
+    /**
+     * Hebrew: "in", "to", "the", "and" are one letter written together with the
+     * next word, and with a hyphen before a Latin one: "בגלקסי", "ב-WhatsApp". A
+     * place holds either, so none stands on one; a word does ("בשעה %1$s").
+     */
+    @Test fun noHebrewLetterStandsOnAPlace() {
+        for (text in listOf("ב%1\$s", "ל-%1\$s", "שיחה מ-%1\$s", "ב'{system}'", "וב-{system}", "(ל%1\$s)", "ל\u05BE%1\$s")) assertTrue(text, prefixed(text))
+        for (text in listOf("בשעה %1\$s", "של %1\$s", "'{system}'", "%1\$s, %2\$s", "אל '%1\$s'", "- %1\$s")) assertTrue(text, !prefixed(text))
+        val t = TextFiles.translations["values-iw"] ?: return
+        assertEquals(emptyList<String>(), all(t).filter { prefixed(it.second) }.map { "${it.first}: ${it.second}" })
+    }
+
+    private fun prefixed(text: String) =
+        Regex("""(?<!\p{IsHebrew})[בלמהושכ]{1,3}[-\u05BE'״]*(%\d\${'$'}s|\{\w+\})""").containsMatchIn(text)
+
+    /**
+     * Hebrew: two Latin words, or a Latin word and a number, over a comma or
+     * the end of a sentence are drawn as one Latin piece, from left to right,
+     * and the second is read first. A Hebrew word between them keeps them
+     * apart. (A place is kept whole by itself, ReadingOrder.kt - but for a
+     * number, which has nothing round it: "ב-Android: 3" was drawn "Android: 3-ב".) Nor is any
+     * mark that has no look of its own in a text: the code puts them there.
+     */
+    @Test fun hebrewKeepsLatinWordsApart() {
+        for (text in listOf("ב-JemRec, Android 13", "ב-Wi-Fi. JemRec יפעל", "Android - 12 דקות", "ב-Android: %1\$s")) assertTrue(text, runTogether(text))
+        for (text in listOf("Android 13", "Wi-Fi", "JemRec, גם Android", "%1\$s, Android", "Android %1\$s", "Android של %1\$s", "WhatsApp (imo)", "16:02")) assertTrue(text, !runTogether(text))
+        val t = TextFiles.translations["values-iw"] ?: return
+        val texts = all(t).filter { "menu_" !in it.first && !it.first.startsWith("date_") }
+        assertEquals(emptyList<String>(), texts.filter { runTogether(it.second) }.map { "${it.first}: ${it.second}" })
+        assertEquals(emptyList<String>(), texts.filter { (_, text) -> text.any { it in '\u200E'..'\u200F' || it in '\u202A'..'\u202E' || it in '\u2066'..'\u2069' } }.map { it.first })
+    }
+
+    private fun runTogether(text: String) =
+        Regex("""[A-Za-z]['״)]*(?:[,.;:!?]\s*| - | · )1""").containsMatchIn(text.replace(place, "1").replace(token, "ה")) ||
+            Regex("""[A-Za-z0-9]['״)]*(?:[,.;:!?]\s+| - | · )['״(]*[A-Za-z0-9]""").containsMatchIn(text.replace(place, "ה").replace(token, "ה"))
+
     /** French: a space that does not break before : ; ? ! and inside « », or a
      *  line begins with the mark alone. U+00A0, which JemRec's fonts have; not
      *  the narrow U+202F, which they do not. */
@@ -351,6 +401,25 @@ class TranslationsTest {
 
     private fun badlySpaced(text: String) =
         Regex("""(^|[^\u00A0?!])[;?!»]|(^|[^\u00A0\ds]):|(?<=[\ds]):(?![\d%])|«[^\u00A0]|\u202F""").containsMatchIn(text)
+
+    /** The details' last words of the sound wrap, and "kbit/s" is one word: in
+     *  Multitrack's French a line ended in "24 kbit/". */
+    @Test fun theBitratesUnitStaysOnOneLine() {
+        eachTranslation { name, t ->
+            val text = t.texts.getValue("details_kbps")
+            assertTrue("$name: $text", '\u00A0' in text && !Regex("/(?!\u2060)").containsMatchIn(text))
+        }
+    }
+
+    /** A pattern's letters are the formatter's: one that is a word's own, not
+     *  between quotes, would throw as the details open. */
+    @Test fun theDateWithItsYearIsAPattern() {
+        eachTranslation { name, t ->
+            val locale = Locale.forLanguageTag(t.texts.getValue("language"))
+            val day = SimpleDateFormat(t.texts.getValue("date_day_and_year").replace("\\'", "'"), locale).format(Date(1_792_800_000_000L))
+            assertTrue("$name: $day", "2026" in day && ' ' !in day && Regex("(?<!\\d)\\d{1,2}(?!\\d)").containsMatchIn(day))
+        }
+    }
 
     /** Android takes a bare apostrophe for a quote: "\'" or "’". */
     @Test fun apostrophesAreEscaped() {

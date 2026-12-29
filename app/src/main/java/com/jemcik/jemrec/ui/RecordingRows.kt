@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -68,6 +69,7 @@ import com.jemcik.jemrec.R
 import com.jemcik.jemrec.playback.Output
 import com.jemcik.jemrec.recordings.Recording
 import com.jemcik.jemrec.recordings.appCall
+import com.jemcik.jemrec.text.whole
 import com.jemcik.jemrec.text.words
 import com.jemcik.jemrec.ui.theme.DeckColors
 import com.jemcik.jemrec.ui.theme.JemRecColors
@@ -100,6 +102,9 @@ interface RowEvents {
     fun chooseOutput(output: Output)
     fun toggleKept(recording: Recording)
     fun share(recording: Recording)
+
+    /** The player's ⓘ: what this recording is (DetailsSheet). */
+    fun details(recording: Recording)
     fun startSelecting(recording: Recording)
     fun toggleSelected(recording: Recording)
 
@@ -111,6 +116,7 @@ interface RowEvents {
         override fun chooseOutput(output: Output) = Unit
         override fun toggleKept(recording: Recording) = Unit
         override fun share(recording: Recording) = Unit
+        override fun details(recording: Recording) = Unit
         override fun startSelecting(recording: Recording) = Unit
         override fun toggleSelected(recording: Recording) = Unit
     }
@@ -267,7 +273,7 @@ internal fun NameLine(label: String, favorite: Boolean, style: TextStyle) {
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(
-            label,
+            whole(label),
             style = style,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -287,8 +293,8 @@ internal fun NameLine(label: String, favorite: Boolean, style: TextStyle) {
 /**
  * The line under the name, the same in every look: direction, how the call
  * came - a phone for a phone call, the messenger's own icon for one of
- * theirs, so every row says it and not only the messengers' (the user,
- * 2026-10-23) - a message's mark, when, and for a call recorded in parts
+ * theirs, so every call's row says it and not only the messengers' (the
+ * user, 2026-10-23) - a message's mark, when, and for a call recorded in parts
  * which part ("Part 1 of 2", PartNumbers). The time gives way first when
  * room is short (see YieldingRow), the part before it, the app's name in
  * words, where its icon cannot be had, before both. The length is not here:
@@ -307,7 +313,8 @@ internal fun RowMeta(recording: Recording, day: Day, style: TextStyle, tint: Col
         // No arrow where the direction is not known (a messenger call whose
         // app did not say).
         incoming = recording.incoming.takeIf { recording.directionKnown },
-        phone = recording.app == null,
+        // No phone either on a file that says nothing of a call.
+        phone = recording.phoneCall,
         appIcon = appIcon,
         appName = app,
         message = recording.message,
@@ -459,16 +466,22 @@ internal fun RowActions(recording: Recording, events: RowEvents, tint: Color, ke
 }
 
 /**
- * The playing card's earpiece button, at the end of its name and details -
- * the player's own bar has no room left for it at 360dp. Offered while the
- * phone has an earpiece and no headphones are in (EarWatch).
+ * The playing card's corner, at the end of its name and details - the
+ * player's own bar has no room left at 360dp: the earpiece button, offered
+ * while the phone has an earpiece and no headphones are in (EarWatch), and
+ * Details. Details is last, as it is always there: headphones going in or
+ * out then move nothing.
  */
-private fun earpieceSlot(state: UiState, events: RowEvents, tint: Color, on: Color): (@Composable () -> Unit)? =
-    if (state.earpieceOffered) {
-        { EarpieceButton(state.earpiece, events, tint, on) }
-    } else {
-        null
+@Composable
+private fun PlayerCorner(recording: Recording, state: UiState, events: RowEvents, tint: Color, on: Color) {
+    val haptics = LocalHapticFeedback.current
+    Row {
+        if (state.earpieceOffered) EarpieceButton(state.earpiece, events, tint, on)
+        SmallIconButton({ haptics.tap(); events.details(recording) }, 40.dp) {
+            Icon(Icons.Outlined.Info, contentDescription = words(R.string.row_details), tint = tint, modifier = Modifier.size(20.dp))
+        }
     }
+}
 
 /**
  * The earpiece, or back to the loudspeaker. It shows where the recording
@@ -615,20 +628,22 @@ private fun Seeker(
         val value = (dragging ?: state.positionMs).toFloat().coerceIn(range)
         val slider = remember(range) { SliderState(value, 0, range) }
         slider.value = value
-        Slider(
-            state = slider,
-            onValueChange = {
-                pending.value = it.toInt()
-                onDrag(it.toInt())
-            },
-            onValueChangeFinished = {
-                pending.value?.let { events.seekTo(it) }
-                pending.value = null
-                onDrag(null)
-            },
-            colors = SliderDefaults.colors(thumbColor = head, activeTrackColor = played, inactiveTrackColor = rest),
-            modifier = modifier,
-        )
+        LeftToRight {
+            Slider(
+                state = slider,
+                onValueChange = {
+                    pending.value = it.toInt()
+                    onDrag(it.toInt())
+                },
+                onValueChangeFinished = {
+                    pending.value?.let { events.seekTo(it) }
+                    pending.value = null
+                    onDrag(null)
+                },
+                colors = SliderDefaults.colors(thumbColor = head, activeTrackColor = played, inactiveTrackColor = rest),
+                modifier = modifier,
+            )
+        }
     }
 }
 
@@ -758,7 +773,7 @@ private fun MemoRow(recording: Recording, day: Day, state: UiState, events: RowE
         RowHead(
             modifier = Modifier.memoHead(taps = Modifier.rowTaps(recording, state, events), bottom = if (shows) 6.dp else 4.dp),
             avatar = { RowAvatar(recording, state, events) },
-            trailing = if (shows) earpieceSlot(state, events, tint = scheme.secondary, on = scheme.primary) else null,
+            trailing = if (shows) ({ PlayerCorner(recording, state, events, tint = scheme.secondary, on = scheme.primary) }) else null,
         ) {
             RowName(recording, MaterialTheme.typography.bodyLarge)
             RowMeta(recording, day, MaterialTheme.typography.bodySmall, scheme.onSurfaceVariant)
@@ -804,7 +819,7 @@ private fun MemoRow(recording: Recording, day: Day, state: UiState, events: RowE
                     },
                 ) {
                     Text(
-                        clock(dragging ?: state.positionMs) + " / " + clock(state.durationMs),
+                        whole(clock(dragging ?: state.positionMs) + " / " + clock(state.durationMs)),
                         style = MaterialTheme.typography.bodyMedium,
                         color = scheme.onSurfaceVariant,
                         maxLines = 1,
@@ -902,7 +917,7 @@ private fun DeckPlaying(recording: Recording, day: Day, state: UiState, events: 
                 .rowTaps(recording, state, events)
                 .padding(start = 10.dp, end = 2.dp, top = 8.dp, bottom = 6.dp),
             avatar = { RowAvatar(recording, state, events) },
-            trailing = earpieceSlot(state, events, tint = scheme.secondary, on = scheme.onSurface),
+            trailing = { PlayerCorner(recording, state, events, tint = scheme.secondary, on = scheme.onSurface) },
         ) {
             RowName(recording, MaterialTheme.typography.bodyLarge.copy(color = scheme.onSurface))
             RowMeta(recording, day, deckMono, c.label)
@@ -916,10 +931,13 @@ private fun DeckPlaying(recording: Recording, day: Day, state: UiState, events: 
                 .border(3.dp, c.bezel, lcdShape)
                 .padding(horizontal = 10.dp, vertical = 6.dp),
         ) {
-            // Where it is and what is left, as a recorder's counter does.
-            Row(Modifier.fillMaxWidth()) {
-                DeckClock(position, lcdText, c.ink, Modifier.weight(1f))
-                DeckClock((state.durationMs - position).coerceAtLeast(0), lcdText, c.ink, sign = "-")
+            // Where it is and what is left, as a recorder's counter does: at
+            // the waveform's two ends, which stay where they are in Hebrew.
+            LeftToRight {
+                Row(Modifier.fillMaxWidth()) {
+                    DeckClock(position, lcdText, c.ink, Modifier.weight(1f))
+                    DeckClock((state.durationMs - position).coerceAtLeast(0), lcdText, c.ink, sign = "-")
+                }
             }
             Seeker(
                 state, events, dragging, { dragging = it },
@@ -1056,7 +1074,7 @@ private fun MultitrackPlaying(recording: Recording, day: Day, state: UiState, ev
                 modifier = Modifier.rowTaps(recording, state, events),
                 avatar = { RowAvatar(recording, state, events, container = c.panel, content = hue, edge = hue.copy(alpha = c.edge)) },
                 gap = 10.dp,
-                trailing = earpieceSlot(state, events, tint = c.control, on = MaterialTheme.colorScheme.primary),
+                trailing = { PlayerCorner(recording, state, events, tint = c.control, on = MaterialTheme.colorScheme.primary) },
             ) {
                 RowName(recording, multitrackName.copy(color = c.text))
                 RowMeta(recording, day, multitrackMono, c.muted)
@@ -1080,7 +1098,7 @@ private fun MultitrackPlaying(recording: Recording, day: Day, state: UiState, ev
                 },
             ) {
                 Text(
-                    timecode(dragging ?: state.positionMs) + " / " + timecode(state.durationMs),
+                    whole(timecode(dragging ?: state.positionMs) + " / " + timecode(state.durationMs)),
                     fontFamily = LookFonts.mono,
                     fontSize = 12.sp,
                     color = c.text,

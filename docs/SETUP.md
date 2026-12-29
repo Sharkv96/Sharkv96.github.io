@@ -20,7 +20,7 @@ right path for your phone as you go.
 
 **The easy way is F-Droid**: install the F-Droid client, search for JemRec, and
 updates arrive like any other app's. The listing is at
-`f-droid.org/packages/com.jemcik.jemrec`. None of the rest of this section
+`f-droid.org/packages/com.jemcik.jemrec`. Nothing about Play Protect below
 applies — F-Droid is an installer the phone already trusts once you have
 allowed it.
 
@@ -34,6 +34,13 @@ machine, checks the result against the APK on the Releases page byte for byte,
 and publishes this project's signed APK rather than one of their own — so
 whichever way you installed it, the other can update it in place, with no
 uninstall and no pairing again.
+
+**A new version is on the Releases page first.** F-Droid publishes it some days
+later: 0.30 took four. JemRec does not check for updates itself. To be told of
+each release, use an app that watches GitHub, such as Obtainium, or, with a
+GitHub account, *Watch → Custom → Releases* on the project's page. **Settings →
+About** says which version you have, and *Newest version* there opens the
+newest in your browser.
 
 **Play Protect may object, and what it takes differs by phone.** It warns about
 apps it has not seen before, which is every app that is not on Google Play, so
@@ -227,6 +234,20 @@ The phone's standard **Recordings/JemRec** folder, which any file manager or
 music app can open, and which survives uninstalling the app. To use a different
 folder, open Settings and tap **Change** under *Saving to*.
 
+That folder can hold other files too. JemRec may list them, but takes only its
+own recordings for calls: a voice memo, or another recorder's file, is there by
+its time, with nobody's name.
+
+You can rename a recording in a file manager. With the date and time still at
+the start of its name, as in `20261020_165705 about the loan.ogg`, JemRec finds
+whose call it was, if it may read the call log - but not for one saved before
+0.19.2. Auto-delete no longer deletes a recording you renamed like this.
+
+**If the phone dies in the middle of a call** - an empty battery, a crash - the
+call is kept up to a few seconds before, since 1.13.5: every 5 seconds the
+recorder puts what it has on the phone's storage, and JemRec saves it once the
+phone is on again and the recorder is back.
+
 ## Quality and size
 
 An hour of calls takes about 12 MB at JemRec's **Standard** quality, 32 kbps,
@@ -302,14 +323,15 @@ App info - *Display pop-up windows while running in the background* and *Show
 on Lock screen* - which may hold the button back; not tried on one.
 
 **Phone calls**, in Settings, is on unless you turn it off - for a phone that
-records phone calls itself, where each would be kept twice. Off, JemRec leaves
-phone calls alone: no recording, no question, no notification. Messenger calls
-go on as set above, and so does the answering machine, by its own switch; a
-call you take from it is not recorded from there on, and its notification says
-so. The switch is for the calls after it: one being recorded is recorded to its
-end. The header says that only messenger calls are recorded, and the Calls tab
-says **Phone calls off** beside a phone call it left alone. With no messenger
-on either, no call is recorded, and the row says so - in red with the answering
+records phone calls itself, where each would be kept twice, and two recorders
+on one call may each lose a side or the sound. Off, JemRec leaves phone calls
+alone: no recording, no question, no notification. Messenger calls go on as set
+above, and so does the answering machine, by its own switch; a call you take
+from it is not recorded from there on, and its notification says so. The switch
+is for the calls after it: one being recorded is recorded to its end. The
+header says that only messenger calls are recorded, and the Calls tab says
+**Phone calls off** beside a phone call it left alone. With no messenger on
+either, no call is recorded, and the row says so - in red with the answering
 machine off too. JemRec has not been tried beside a phone's own recorder.
 
 ## Exact call tracking
@@ -397,6 +419,11 @@ ones installed on your phone are listed - but not one that is only in a work
 profile, which Android does not show JemRec. Telegram from telegram.org and
 Telegram Beta are apps of their own, each with its own switch: *Telegram
 (telegram.org)* and *Telegram Beta*; so are *imo HD* and *imo Lite*.
+
+Only the apps' own builds are listed, and no forks or other unofficial ones,
+such as Molly or Forkgram: each would need an entry of its own, and a fork can
+change in any release what JemRec relies on. An app's own build is recognised
+from outside the Play Store too, such as Signal's from signal.org.
 
 Where an app's own code shows a way a recording can fail, a line under its
 switch says so: imo may play a call over Bluetooth headphones as media sound,
@@ -625,13 +652,21 @@ JemRec away leaves it playing, as music apps do.
 moves to the earpiece and the screen goes dark, as in a call - on a phone that
 leaves its screen on, such as an Honor on its side, JemRec blacks out its own
 and takes no touch until you lower it. Lower the phone and it goes back to the
-loudspeaker, playing on. The button at the top right of the player shows where
-it plays - a loudspeaker or an ear - and a tap moves it to the other, for that
-recording, without raising the phone. With headphones in, the recording plays
-in them and the button is not there. **Settings → Playing → Play recordings**
-chooses: the loudspeaker alone, for a phone whose sensor a hand keeps setting
-off; the loudspeaker with the earpiece at your ear, as above; or the earpiece,
-never switched to the loudspeaker by itself.
+loudspeaker, playing on. The loudspeaker button at the top right of the player
+shows where it plays - a loudspeaker or an ear - and a tap moves it to the
+other, for that recording, without raising the phone. With headphones in, the
+recording plays in them and the button is not there. **Settings → Playing →
+Play recordings** chooses: the loudspeaker alone, for a phone whose sensor a
+hand keeps setting off; the loudspeaker with the earpiece at your ear, as
+above; or the earpiece, never switched to the loudspeaker by itself.
+
+**What a recording is.** The ⓘ in the player's top right corner, on either tab,
+opens its details: who the call was with and when, which way it went, how long
+the recording is, its size, its sound, and the names of its file and folder.
+The kbps there is an average, worked out from the size and the length, so it is
+seldom exactly the quality you chose. At Smallest and Standard it is lower, as
+quiet stretches take less: a phone call recorded at Standard, 32 kbps, came to
+23 in our test. At High and Highest it is about the number you chose.
 
 **Finding a recording.** The chips above the list narrow it: favourites, the
 phone or a messenger, kept, messages. The magnifier opens a search by name,
@@ -750,11 +785,12 @@ tabs at its foot - and the list beside it takes the full height.
 ## The language
 
 JemRec is in English, in Ukrainian since 1.25, since 1.26 in Spanish,
-Portuguese (Brazil), Italian, Simplified Chinese and Japanese, and since 1.27
-in German, French, Turkish, Hindi and Indonesian. It is in the first of your
-phone's languages it has, else in English: Spanish, French or German of any
-country, and Portugal's Portuguese, get theirs; Traditional Chinese does not.
-In every language but English it names Android's menus as your phone does.
+Portuguese (Brazil), Italian, Simplified Chinese and Japanese, since 1.27 in
+German, French, Turkish, Hindi and Indonesian, and since 1.28 in Hebrew, whose
+screens are read from right to left. It is in the first of your phone's
+languages it has, else in English: Spanish, French or German of any country,
+and Portugal's Portuguese, get theirs; Traditional Chinese does not. In every
+language but English it names Android's menus as your phone does.
 
 On Android 13 and later, **Settings → Language** opens Android's own page for
 it, where JemRec can have another language than the phone. On Android 12 there
@@ -1119,8 +1155,9 @@ recorded, with the time as each recording's headline.
   you choose. Recordings older than 30 days, 90 days, 6 months or a year; calls
   shorter than 5, 10 or 30 seconds - a recording of only part of a call, the
   recorder started again in it or stopped early, is not taken for a short call
-  (after a reinstall, where the file itself says so). Kept recordings are never
-  touched, and whatever is removed waits in Recently deleted.
+  (after a reinstall, where the file itself says so). A file whose name is not
+  one JemRec gives, such as another app's, is left alone. Kept recordings are
+  never touched, and whatever is removed waits in Recently deleted.
 - **Recently deleted** — what has been deleted in the last 30 days, with
   **Restore** for each, **Restore all**, and **Delete all for good**, which
   asks first: it cannot be undone.
@@ -1276,14 +1313,14 @@ allowed, and JemRec needs it for a few seconds at each start; allowed without
 Always allow, Android asks again at the next one. If you tapped Cancel, the
 notification and the app's header offer to ask again.
 
-**Recordings have only your voice.** Some phones' audio hardware does not hand
-the other side to apps at all, and the self-test says so plainly. If it passes,
-switch on **Phone calls in mono**, in Settings → Troubleshooting, and try
-again: on some phones that brings the other side back. If a call still comes
-out with one side — over Wi-Fi Calling, say — tap **Copy a report** in
-Diagnostics right after that call and paste it into an issue on GitHub. It says
-which way the call was recorded and what the phone was playing, which is what
-it takes to fix it for a phone the developer has never held.
+**Recordings have only your voice.** Switch on **Phone calls in mono**, in
+Settings → Troubleshooting, and try again: on some phones that brings the other
+side back. If it does not, switch it back off: some phones' audio hardware does
+not hand the other side to apps at all. If a call still comes out with one side
+— over Wi-Fi Calling, say — tap **Copy a report** in Diagnostics right after
+that call and paste it into an issue on GitHub. It says which way the call was
+recorded and what the phone was playing, which is what it takes to fix it for a
+phone the developer has never held.
 
 **JemRec is back on its pairing step, or a notification says it cannot
 connect.** The phone has most likely forgotten its pairing — Wireless debugging
@@ -1302,7 +1339,9 @@ the time is the usual answer.
 
 Uninstall it however you like — long-press the icon, or Settings → Apps. Your
 settings go with it: to have them again later, export them first (Moving your
-settings). There is nothing else to do.
+settings). If the recorder is running, it does the rest. If it is not, or on an
+OPPO, OnePlus or realme whose extra switch (step 3) is no longer set, USB
+debugging stays on: switch it off yourself.
 
 The recorder is a separate system process rather than part of the app, so
 removing the package does not stop it immediately. It checks every few minutes

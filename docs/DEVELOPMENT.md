@@ -149,7 +149,7 @@ both.
 
 ## Tests
 
-4497 JVM tests, no device needed - 3520 for the app, 965 for the daemon and
+4664 JVM tests, no device needed - 3687 for the app, 965 for the daemon and
 12 for the ADB client:
 
     ./gradlew test
@@ -497,7 +497,7 @@ The script's own decisions are tested off any emulator, in CI too:
 
     python3 -m unittest discover -s tools/tests
 
-Those 349 tests cover the picks it would have made for releases on main (1.10
+Those 362 tests cover the picks it would have made for releases on main (1.10
 on two AVDs, 1.13.1 in depth and breadth, 1.3 and 1.12 everything), nothing
 for a change that reaches neither the APK nor a check, 1.16.1's
 change to the runner taking every check, each check's code key moved by its
@@ -540,7 +540,9 @@ the crash report named only the ending boot's, and the rules put back after
 the checks never in place of the count; and, both with the runner itself
 driven with the device faked, a fresh boot a check asks for coming before
 the emulator is used again, and an emulator that ended during or between
-the checks said once, whichever path finds it (1.14); a tap that landed
+the checks said once, whichever path finds it (1.14); what was saved last
+flushed to the disk before an emulator is ended, but not before
+`power_cut`'s cut (1.29.1); a tap that landed
 looked after again until its screen comes, also past the tap's own wait or
 through a look that failed after it, its tap made first even where that
 screen is there already, and Android's folder picker or permission question
@@ -638,10 +640,15 @@ rerun before (to 1.13.1) failed runs on a repeating emulator fault as
 could hide a flaky check of JemRec's behind a retry that passed. A crash or
 "isn't responding" of JemRec's own during any try fails the check whatever a
 try after it does (the 12 AVD's "isn't responding" in `usb_debugging`,
-2026-11-18, passed on its retry and was found only so). A setup that fails
-before any check is tried once more on a fresh boot. `--no-retry` turns off
-that and the reruns, for working on a check: a fault is then named and not
-put right.
+2026-11-18, passed on its retry and was found only so). An emulator is
+flushed (`sync`) before a run ends it, and by a check that asks for a fresh
+boot seconds after it saved a call, as `emu kill` writes nothing out: ended
+1.3 s after a call was saved, the 16 and 17 AVDs lost the call's row in
+Android's media index, not the file, and `decoder_pause`, next, read the list
+without the call until Android's own scan put the row back, 52 and 45 s after
+the cut (2026-12-28). `power_cut`'s cut is not flushed. A setup that fails before
+any check is tried once more on a fresh boot. `--no-retry` turns off that and
+the reruns, for working on a check: a fault is then named and not put right.
 
 Every check's tries are kept across runs (`~/.cache/jemrec/emulator-checks.tsv`,
 with the tree, the first try's seconds, its fault and its message's first
@@ -733,9 +740,12 @@ ends the run, every check reported:
   adb may be gone or hung with the door: the RIL's last answer to a setup,
   as the keeper last heard it, is a refusal - not the try's own window:
   Telephony's retries were up to 2 min 7 s apart in that boot. Only for a
-  failure a lost data call explains: adb through the door gone or hung, or
-  `wifi_back`'s kick waiting for a network; a framework restart check's own
-  cleanup is refused after a failure of its own. The repair: the AVD booted
+  failure a lost data call explains: adb through the door gone or hung, a
+  wait for adbd on a port only the door reaches that ends with no way to the
+  emulator left (`wait_on_door`; not named until 2026-12-28, when
+  `start_without_wifi` failed so), or `wifi_back`'s kick waiting for a
+  network; a framework restart check's own cleanup is refused after a
+  failure of its own. The repair: the AVD booted
   afresh, and mobile data connected within 60 s, or the run ends there.
   Airplane mode off and on, and the modem's data off and on, brought none
   back in that probe.
@@ -1065,7 +1075,11 @@ is finished by JemRec's own way in; the list's search opened with the
 keyboard up, the call's own number keeping its row, a word no recording has
 leaving *No matches*, Clear bringing the row back with the keyboard still
 up, and six turns of the phone keeping the words and the keyboard, the next
-word typed at their end (`search_field`, 1.14); a
+word typed at their end (`search_field`, 1.14); a recording's
+details from the player on both tabs, its length held against Android's media
+index, its size and sound against the file itself, then with the file spoilt
+under the open player, its sound not read and the rest still there
+(`recording_details`, 1.29); a
 deleted recording
 brought back by Restore all in Recently deleted, its notification gone with it
 as it went there, then deleted again and gone
@@ -1187,12 +1201,18 @@ the revive switches it on, the recorder is back and switches it off within
 15 s, and keeps its process 10 s after; on Android 12 and 13 after 15 s with
 nobody browsing mDNS, past NsdService's stop of `mdnsd`. Then switched on
 from the shell, as a user's for a computer: a revive uses it and leaves it
-on. Then mDNS silent (1.9, #140): a look over Wireless debugging, then mDNS
-dropped on the AVD (UDP 5353 going out, IPv4 and IPv6) and Wireless
-debugging switched off and on, with port 5555 shut to the app: the connect
-setup and Try again make lands on `adbd`'s new port, found by the loopback
-probe, and a start - Wireless debugging switched on by the revive, another
-new port - brings the recorder back. What phones met by chance, an old port
+on. Then the same user's switch where the phone hides it from JemRec
+(`users_wireless_hidden`, 1.29.2, #244) - Android 17 QPR2 itself on the 17
+AVD, the debug build before it - with JemRec's process ended first: on the
+17 image only a process's first read is hidden, and the check before passed
+there with the fault in. Off, the start switches it on, and the recorder off
+again; on, the start finds `adbd`'s server and leaves it on. Then mDNS silent
+(1.9, #140): a look over Wireless debugging, then mDNS dropped on the AVD
+(UDP 5353 going out, IPv4 and IPv6) and Wireless debugging switched off and
+on, with port 5555 shut to the app: the connect setup and Try again make lands
+on `adbd`'s new port, found by the loopback probe, and a start - Wireless
+debugging switched on by the revive, another new port - brings the recorder
+back. What phones met by chance, an old port
 from Android's cache or no announcement at all, made certain: on the Android
 16 AVD the cache gave the old port in one run and the live one in the next
 (2026-11-26), and checks that waited for it passed on 1.8.1.
@@ -1398,8 +1418,12 @@ call read as recorded, its waveform the same file (`folder_out_of_reach`,
 1.19.1); a picked folder of 300 recordings, the first opening of the list
 reading each file's length, the next none, one more after a file was
 written, and waveforms worked out for the rows on screen only
-(`folder_of_many`, 1.19.2); and the recorder ended mid-call,
-brought back while the call is up by the call's own watch, said in the call's
+(`folder_of_many`, 1.19.2); a picked folder with a sound of another program's
+beside a call made, named by a time two seconds later, and an incoming call's
+recording renamed there: the sound nobody's and its time its title as it
+plays, the Calls tab playing JemRec's file for the call made, the renamed one
+still its own call's (`other_apps_files`, 1.29.1); and the recorder ended
+mid-call, brought back while the call is up by the call's own watch, said in the call's
 notification, both parts saved and neither said to have stopped early, the
 call's one notification saying it is in two parts -
 brought back during an incoming call, the new recorder joining it, both parts
@@ -1457,10 +1481,14 @@ saved whole; its notifications, the channels' names in Android's settings and
 the screens are in the language of now. In between, from 1.26, home's header is
 read on a phone in each other language: Mexico's Spanish, Portugal's
 Portuguese, Italian, Japanese, Singapore's Chinese, from 1.27 Turkish, Austria's
-German, Canada's French, Hindi, Indonesian - and Taiwan's Chinese, which gets
-English. From Android 13 it is JemRec's own
+German, Canada's French, Hindi, Indonesian, from 1.28 Hebrew - and Taiwan's Chinese,
+which gets English. From Android 13 it is JemRec's own
 language that changes, on 12 the phone's, which a small probe run as the shell
 sets (`LanguageProbe`).
+And JemRec in Hebrew, read from right to left (`right_to_left`, 1.28): Settings'
+button is on the left, a caller's number has the mark that keeps it whole in the
+notification after a call, and a tap three quarters along the waveform goes to
+three quarters of the call, not to one.
 And that a call's recording is a valid Ogg Opus stream by RFC 7845 - each
 page's position where its last packet ends, the last page marked - read from
 its bytes without the app's code, and every recording this install owns so
@@ -1503,7 +1531,9 @@ Then the tests say what is wrong with it:
   needs and has not, a place (`%1$s`) or a menu's token lost or added, a text left
   in English, a screen or setting named in a sentence otherwise than on the
   screen itself. And what is one language's own: no Turkish ending on a place,
-  French's space before : ; ? ! that no line breaks at.
+  French's space before : ; ? ! that no line breaks at, no one-letter Hebrew word
+  on a place, and no two Latin words side by side over a comma in Hebrew, where
+  the second is read first.
 - The screen tests draw each screen a second and a third time, before they are
   done with it: with every text in marks, where one with none is text left in the
   code, and in each translation, where a row's supporting text keeps to three
@@ -1519,6 +1549,14 @@ Then the tests say what is wrong with it:
   1.27 measures Memo in a wider font as well, as Memo draws in the phone's own:
   on the Honor four of its lines took two (2026-12-27). It also tries every text
   size from 100 to 220%, where a tab lost its last letter at a few of them.
+- A language written from right to left (Hebrew, 1.28) mirrors the screens by itself:
+  the letters of its `language_name` say so, to the app and to the tests. Every screen
+  read in it is measured as it is drawn (`DrawnOrder`): the letters of each
+  phone number, time, size, file and Latin name run from left to right, and the
+  parts of a line follow each other from the right. A value put into a text is
+  kept whole by the code ([Right to left](ARCHITECTURE.md#the-language)); one
+  drawn with no text round it takes `whole()`, a path `leftToRight()`. No
+  invisible mark is written into a translation.
 - `TextInCodeTest` looks for text given straight to a screen, a notification or a
   message, and for two texts joined in the code by a space or a comma;
   `TextCallsTest`, that each call gives its text the values it has places for,
@@ -1680,7 +1718,13 @@ listing to its lengths (`ListingLimitsTest`).
   declares: in Kotlin nothing else reports one never read - Kotlin 2.4.21
   warned on neither of two planted, and lint has no such check - while Error
   Prone's `UnusedVariable` fails the daemon's check on one (both planted,
-  2026-12-05).
+  2026-12-05). And it takes out two queries' results in the code they cannot
+  judge: whitespace-contradicts-precedence in Kotlin, where the query takes the
+  letters of `and`, or the `A.` of `A.B`, for spaces, and useless-null-check in
+  the daemon, where NullAway asks for the checks it calls useless. All 25 and
+  all 3 on main were that (2026-12-28), and until then such alerts were
+  dismissed by hand, again whenever a line changed. Elsewhere both stay on;
+  what goes unseen with them is in the tool.
 - **The app's pure code, alone.** `./gradlew :pure-tests:test`, part of
   `./gradlew test` and so of CI, compiles the app's files listed in
   `app/pure-tests/build.gradle.kts` - those that use nothing of Android -

@@ -47,11 +47,13 @@ this one is - or to check that it does what it says.
   [the answering machine](#the-answering-machine) ·
   [whether a message would be kept](#whether-a-message-would-be-kept) ·
   [a call you did not take](#a-call-you-did-not-take-is-a-missed-call) ·
-  [the Calls tab](#the-calls-tab) · [reading the lists](#reading-the-lists) ·
+  [the Calls tab](#the-calls-tab) · [whose file it is](#whose-file-it-is) ·
+  [reading the lists](#reading-the-lists) ·
   [playing a recording](#playing-a-recording) ·
   [playing in the background](#playing-in-the-background) ·
   [playing at your ear](#playing-at-your-ear) ·
-  [both sides in both ears](#both-sides-in-both-ears) · [three looks](#three-looks) ·
+  [both sides in both ears](#both-sides-in-both-ears) ·
+  [a recording's details](#a-recordings-details) · [three looks](#three-looks) ·
   [the language](#the-language) ·
   [a tap while it checks](#a-tap-while-the-app-is-checking) · [one window](#one-window) ·
   [keeping and deleting](#keeping-deleting-and-cleaning-up) ·
@@ -1791,11 +1793,11 @@ Stellar's after a start it has confirmed (their code, read 2026-11-21).
 
 **The recorder switches it off, not the app** (`COMMAND_WIRELESS_OFF`,
 `WirelessOff`). It is the shell, so it reads both switches' true values:
-Android 17 hides USB debugging from apps on Pixels, and Android 17 QPR3 may
-hide Wireless debugging too (Shizuku-Next #224: a test app read 0 where the
-shell read 1). It writes the switch off only while USB debugging reads on -
-off with USB debugging off would stop `adbd`, and itself - and answers what it
-found: off, off already, USB debugging off (nothing written), or refused (an
+Android 17 hides USB debugging from apps on Pixels, and Android 17 QPR2 hides
+Wireless debugging too ([Reading the debugging
+switches](#reading-the-debugging-switches)). It writes the switch off only
+while USB debugging reads on - off with USB debugging off would stop `adbd`,
+and itself - and answers what it found: off, off already, USB debugging off (nothing written), or refused (an
 OPPO, OnePlus or realme phone with *Disable system optimization* off refuses
 the shell's writes). The app asks once the recorder is up and current and the
 session that started it is closed - a session left open, by a missed ping, is
@@ -1875,9 +1877,9 @@ one note leaves: an off by someone else - Android's, at a Wi-Fi change before
 17 - and the user switching it on before JemRec's next look, after an off of
 JemRec's was missed; that switch then goes off once. Found on or off is the
 app's own reading of the switch at the start, the only one there is with the
-recorder down; where Android hides the switch from apps - Android 17 QPR3, by
-Shizuku-Next #224, not seen on a phone here - a user's would read off, be
-switched on as JemRec's, and go off after the start. The off itself is decided
+recorder down; where Android 17 QPR2 hides the switch, `adbd` itself is
+looked for ([Reading the debugging
+switches](#reading-the-debugging-switches)). The off itself is decided
 by the recorder's reading, which Android does not hide. Installs from before
 1.5 had it on with no note: the first start after the update takes it over,
 once (the user's choice, 2026-11-21), and with it any When JemRec is off
@@ -3124,7 +3126,9 @@ the other.
   last 60 call notifications (a repeat within two minutes not noted again),
   each with which app it came from - deleted when Show who called is turned
   off - and, once a recording is saved, its caller by the recording's file
-  name (`name_callers`, with its other marks: the newest 2000).
+  name (`name_callers`, with its other marks: the newest 2000). A caller there
+  for a name that says no app is a messenger recording you renamed ([whose file
+  it is](#whose-file-it-is)).
 - **Speakerphone.** Your side is the microphone, without the call app's echo
   cancellation, so on speakerphone the other person is on your side too.
   Where it comes within about a sixth of a second of their side, as on the
@@ -5883,19 +5887,83 @@ the call was up, which carries its call's start (`JEMREC_CALL`) - says on
 each of its rows which part it is: *Part 1 of 2*, on both tabs and in every
 look. On a row short of room the time gives way first, then the part. The
 parts are counted among the recordings listed (`PartNumbers`), the trash's
-not: the joined parts of one call start that went one way, and before them
-at most one part not joined - one that went the same way, began in the
-window the list's labels go by (`CallMatch.sameCall`: from 30 s before the
-call to 3 minutes into it) and before the first joined part, and ended
-after the call began - it was recording when the recorder was lost during
-the call, where an earlier call's that stopped early ended before (its
-length read where the list has it) - the closest to the call's start. A
-call has only one such part, every later one being
-joined, and a later call's recording that stopped early, a part too, began
-after this call's joined parts. A part alone - stopped early, or joined with
-nothing recorded before it - is not numbered: there is no other to count it
-against. Until 1.14 the parts were rows with nothing to tie them; the mark
-was kept and never drawn (1.4).
+not, and a phone call's only: the joined parts of one call start that went
+one way, and before them at most one part not joined - one that went the
+same way, began in the window the list's labels go by (`CallMatch.sameCall`:
+from 30 s before the call to 3 minutes into it) and before the first joined
+part, and ended after the call began - it was recording when the recorder
+was lost during the call, where an earlier call's that stopped early ended
+before (its length read where the list has it) - the closest to the call's
+start. A call has only one such part, every later one being joined, and a
+later call's recording that stopped early, a part too, began after this
+call's joined parts. A part alone - stopped early, or joined with nothing
+recorded before it - is not numbered: there is no other to count it against.
+Until 1.14 the parts were rows with nothing to tie them; the mark was kept
+and never drawn (1.4).
+
+## Whose file it is
+
+A folder you choose may hold more than JemRec's recordings - another
+recorder's calls, voice memos, music - and you can rename any of them. So may
+Recordings/JemRec, where JemRec may read audio files. JemRec lists every `.ogg`
+in the first and every audio file in the second, and takes for a phone call only
+what it knows to be one (`Recording.phoneCall`): a file with a name JemRec gives
+a phone call, or one whose notes say it was a call. That one answer decides
+whether a recording is looked up in the call log for its caller, whether it
+stands for a call on the Calls tab, whether it counts among a call's parts, and
+what the row, the details, the Phone chip and the media controls call it.
+
+Until 1.29 each of them asked only whether the name said a messenger, and took
+the rest for phone calls. The row's marks and the chip changed in 1.29, the
+others in 1.29.1. Each fault was made to happen in a test first (2026-12-28):
+
+- **Another app's file.** One named by its date and time was matched to a
+  call by its time, as a call made. Its row had the name, photo and star of
+  whoever you had called at about then. On the Calls tab it played for that
+  call, over JemRec's own recording where it began later, and a voice memo
+  running as a call began made a call JemRec had not recorded read as
+  recorded. Now it has its time and nobody's name, and plays under that.
+  Files of ShizuCallRecorder and CallVault are such: by default they are named
+  `20260825_130207.420+0300_out_` and the number or the name, of which JemRec
+  reads the time and nothing after it.
+- **A recording you renamed**, its date and time kept, is still its call's by
+  its own tags ([marks inside the
+  recording](#marks-inside-the-recording)): which way the call went and when it
+  began. Both are on it before anything is worked out from them
+  (`RecordingMarks.withNoted`). Until 1.29.1 the direction was put on after the
+  call log was asked, so a call that came in was looked for among the calls made,
+  and had no name, or that of somebody you had called a minute before. A part of
+  such a call was counted among the calls made too, and neither it nor the call's
+  other part was numbered. With no date and time in its new name it is any file.
+- **A messenger recording you renamed.** Its name no longer says the app. A
+  caller in its tags does: a phone call's tags have never named one, in any
+  version since they began (0.19.2). So it has that caller, and is no phone
+  call, also where its new name keeps the `_in` or `_out` of one. Two cannot be
+  told apart from a phone call's: one whose notification said which way the call
+  went and not who, and one an earlier version had read already.
+- **One renamed that has no tags** - saved before 0.19.2, or at a retry on a
+  phone with no room - cannot be told from another app's file, and goes with
+  them. Until 1.29.1 it had its caller where the call was one you made.
+- **One in Recently deleted as JemRec is installed again** is unknown until it
+  is restored: tags are read of the recordings listed, not of the trash. Till
+  then one you renamed has no caller, and its call reads *No recording*; a
+  messenger recording renamed to the name of a phone call passes for one.
+
+What another recorder's name says of the call is not read, unless it is written
+as one of JemRec's own: CallVault's preset for Honor's Phone app is, and such a
+file is taken for JemRec's. Others match by time too, as JemRec does its own
+recordings. CallVault takes a recording's length, and its arrow where the name
+says no direction, from the call-log entry nearest its start, within two
+minutes, and the number for a contact's photo where neither its name nor its
+notes have one (`CallDurationLookup.kt`, `ContactNumberSources.kt`) - but audio
+you bring in is "never a call" to it (`CallOrigin.kt`). Ever-Call-Recorder looks
+for the number of a call it has just recorded the same way, where the phone gave
+it none. BCR and bcr-gui go by what was written as the call was recorded (their
+source, read 2026-12-28).
+
+The emulator check `other_apps_files` has the first two in one chosen folder: a
+sound named by its time beside a call made, and an incoming call's recording
+renamed.
 
 ## Reading the lists
 
@@ -6283,7 +6351,7 @@ check `raise_to_listen` sets the sensor through the emulator's console and has
 the debug build act as if there were an earpiece, so it holds all of this but
 the sound.
 
-**The button.** The button at the top right of the playing card shows where a
+**The button.** The loudspeaker button at the top right of the playing card shows where a
 recording plays - a loudspeaker, or an ear in the look's colour for on - and a
 tap moves the recording playing to the other, until the next one. The user
 picked it from three drawn (2026-11-15); the first, a phone handset, was
@@ -6408,6 +6476,55 @@ in one earpiece and the interlocutor in the other".
   opening mixed, apart when switched off while it plays and on from where it
   was, and back; what the ears hear, an emulator cannot say.
 
+## A recording's details
+
+The ⓘ in the playing card's corner opens a sheet with what a recording is: who,
+which way and when, its length, size and sound, its file and folder. Asked for
+in discussion #194 (1.29). It is the last thing in the corner because it is
+always there: headphones going in take the earpiece button away, and move
+nothing. Two other recorders have the same - CallRecorder an ⓘ in its bar,
+Ever-Call-Recorder an item in a row's menu, each to a dialog (their source, read
+2026-12-28).
+
+- **What the list knows is up at once**; the file is asked only for its sound,
+  off the main thread, as a cloud's folder may take seconds to give its first
+  bytes. Its first page and no more (`SoundFacts`): the header, OpusHead, is alone
+  on it (RFC 7845, 3). bcr-gui made its player ready to show a recording, which
+  took about a minute for an hour's call (its issues 130 and 162). For a file
+  that is gone, out of reach or not Opus the sound *Could not be read*, and the
+  rest stands.
+- **The bitrate is an average**, the size over the length, and is said to be:
+  the quality a recording was made at is not in its file, and the two differ -
+  23.4 kbps for a phone call at 32, where Opus gives quiet stretches fewer bits,
+  129.4 for one at 128 (above, [Quality and size](#quality-and-size)). The kHz is
+  the rate the encoder was given, which is what OpusHead holds; at 0,
+  "unspecified" (RFC 7845, 5.1), it is left out.
+- **Nothing guessed.** A messenger call whose app did not say which way it went
+  has no direction there, as its row has no arrow. The rows did guess for two
+  kinds of file until 1.29. Another app's, in a folder the user chose, was drawn
+  as a phone call made, and the Phone chip kept it. One named for Honor's Phone
+  app had the arrow of a call made where nothing had noted its direction.
+  Neither has it now (`Recording.phoneCall`, `directionKnown`). A name that only
+  begins with a date and time, as other recorders' do, is another app's too: each
+  of JemRec's says a direction, an app or a number (`FileNames.Parsed.ours`).
+  Until 1.29 auto-delete, which leaves other apps' files alone, took such a one
+  for JemRec's, and so did the pass over old recordings' pages ([Quality and
+  size](#quality-and-size)), which writes to them. What else took such a file
+  for a call until 1.29.1 is in [Whose file it is](#whose-file-it-is).
+- **On the Calls tab it is that call's.** Without exact call tracking two calls
+  may share one recording (call waiting): who, which way and when are those of
+  the row the player is open under, the rest the recording's (`forCall`, which
+  left the first caller's number until 1.29).
+- **The sheet stays as it was opened** when its recording is deleted or renamed
+  meanwhile, as Share's does, and playing goes on under it. In another language
+  it closes: the size and the name an app's call goes by were said in the old
+  one. It opens whole: Material stops a sheet at half the screen to keep its top
+  actions near, and this one has none.
+
+Checked by the emulator check `recording_details`: the length against Android's
+media index, the rest against the file itself, from both tabs, and with the file
+spoilt under the open player.
+
 ## Three looks
 
 The app comes in three looks, picked in Settings → Theme: **Memo**, the
@@ -6501,8 +6618,8 @@ only from medium height up in their example; the width is where the room is.
 ## The language
 
 JemRec is in English, from 1.25 in Ukrainian, from 1.26 in Spanish, Portuguese
-(Brazil), Italian, Simplified Chinese and Japanese, and from 1.27 in German, French,
-Turkish, Hindi and Indonesian. It is in the first of the
+(Brazil), Italian, Simplified Chinese and Japanese, from 1.27 in German, French,
+Turkish, Hindi and Indonesian, and from 1.28 in Hebrew. It is in the first of the
 phone's languages it has, else in English; on Android 13 and later Settings →
 *Language* opens Android's own page for it, where JemRec can have one of its
 own ([app languages](https://developer.android.com/guide/topics/resources/app-languages)).
@@ -6521,10 +6638,11 @@ counts and dates, and the emulator check `language` opens JemRec on a phone of
 each. 1.26's five are the ones users asked for (#78, #146, #175), and so is Turkish
 ([#203](https://github.com/jemcik/JemRec/discussions/203)).
 
-Indonesian is `id`, and its folder `values-in`: Android looks for the code the
-language had until 1989. Tried first alone (2026-12-26): with JemRec's own language
-set to `id-ID`, `in-ID` or `id` its texts are there on Android 16 and 17, counted
-right, and Android's own page lists the language.
+Indonesian is `id`, and its folder `values-in`; Hebrew is `he`, and its folder
+`values-iw`: Android looks for the codes the languages had until 1989. Indonesian was
+tried first alone (2026-12-26): with JemRec's own language set to `id-ID`, `in-ID` or
+`id` its texts are there on Android 16 and 17, counted right, and Android's own page
+lists the language.
 
 **One function.** Every text is in `res/values/strings*.xml`, and all code -
 screens, notifications, plain functions - reads it through `words(id, ...)` and
@@ -6567,10 +6685,12 @@ log. A search finds a name by any of the four letters.
 one has a token, `{wireless_debugging}`, and `Menu` puts the name in: read from
 the phone's own Settings app, in the language the phone is in, and Android's
 official one (AOSP) where that has none. Makers rename them: the Honor
-(Android 17) has «Номер збірки» for Android's «Номер складання», and a label of
-its own for the row that opens Developer options. The phone's language is asked of
-`LocaleManager` from Android 13, and on 12 of the system's own resources: an
-app's there have the app's language first. Reading them takes no
+(Android 17) has «Номер збірки» for Android's «Номер складання», and labels of
+its own for the row that opens Developer options and for Do Not Disturb. Its copy
+of Android's label for that one still says "Interruptions", which is not what its
+screen says (2026-12-28), so a maker's label is looked up first. The phone's
+language is asked of `LocaleManager` from Android 13, and on 12 of the system's
+own resources: an app's there have the app's language first. Reading them takes no
 permission and no `<queries>` entry (the four emulators and the Honor,
 2026-12-23). In English the names are the ones JemRec always wrote. A maker's own
 menus - App launch, Autostart - and the buttons of Android's questions are in no
@@ -6579,8 +6699,10 @@ maker's words where a source for them was found. Honor's are read from the phone
 itself: in Spanish, Portuguese and Italian it shows other names than the makers'
 support pages and guides do (MagicOS 11, 2026-12-26). 1.27's five languages have
 Honor's from support pages and other apps' translations. A name no source gives has
-the English one after it, in brackets, or is the English one alone. All of them are
-said in the phone's language too
+the English one after it, in brackets, or is the English one alone. The button Allow
+is three texts, for a permission, a Wi-Fi network and a folder: Android's Hebrew has
+another word on each (AOSP main, read 2026-12-27), the other languages one for all.
+All of these are said in the phone's language too
 (`phoneName`): on the Honor in English, JemRec in Ukrainian sent the user to
 «Запуск додатків», a menu that phone calls "App launch" (2026-12-25).
 
@@ -6621,7 +6743,63 @@ writes it there.
 font in their place. JetBrains Mono comes first (`VariableChain` in
 `ui/theme/LookColors.kt`), as it does for Deck's labels (`EngravedChain`), whose
 Share Tech Mono has no Cyrillic and lacks five of Turkish's letters. Hindi's are in
-none of the four and come from the phone.
+none of the four and come from the phone, and so do Hebrew's.
+
+**Right to left** (Hebrew, 1.28). Which way the screens are laid out goes with the
+language of the text (`Words.rightToLeft()`, by the letters of `language_name`), and
+not with the phone's: on a phone in Arabic, which JemRec is not in, the
+text is English, and its screens are English's. Compose mirrors the rest by itself -
+rows, paddings, the arrow back, corners. What it does not know was tried first, with
+Hebrew letters in place of every text (about 190 pictures of the screens, 2026-12-27),
+and is these:
+
+- *What runs with time stays from left to right:* the waveform, the slider before it,
+  the clocks at its ends, the bar that moves while setup works, Deck's running block
+  (`LeftToRight`). So
+  [Material 3](https://m3.material.io/foundations/layout/bidirectionality-rtl) has it
+  for Hebrew by name: timelines, media controls and linear progress keep their direction. Its play
+  button stands with the card's other parts, at the card's start: there is no "next"
+  beside it whose side would say a direction. CallVault mirrored its waveform for Arabic
+  at first, and then turned it back (madkongo/CallVault, read 2026-12-27).
+- *A value keeps its own order in a line of the other.* Android orders a line by its
+  letters, so in Hebrew "+44 7700 900461" was drawn "900461 7700 44+", and in English a
+  line that began with a Hebrew or an Arabic name had its times the wrong way round
+  and before the name, until 1.28. `whole()` puts Unicode's isolates round such a value
+  ([UAX #9](https://www.unicode.org/reports/tr9/)); `words()`, `counted()`, `dotted()`
+  and the menus' names do so to every value by themselves, and what is drawn with no
+  text round it - a row's name, the clock, a folder - asks for it. In a language
+  written from left to right, nothing but a value with a Hebrew or an Arabic letter gets
+  any. A path or a file's name runs from left to right, each part after the one before
+  it, whatever letters they are in (`leftToRight()`).
+- *A text of ours reads its own way in a notification too* (`ordered()`). A screen goes by
+  JemRec's language. A notification goes by the first letter that is in no isolate, and
+  where there is none by the phone's language (AOSP `TextDirectionHeuristics`). So a
+  Hebrew text whose first letter is Latin, "JemRec", or that has none outside an isolate,
+  gets a mark in front: without it, JemRec in Hebrew on a phone in English had the second
+  of two sentences first. In English on a phone in Arabic or Hebrew, a text with no
+  letter gets the mark for the other way, and so does a caller's number that is a
+  notification's whole title (`titled()`): it was "900461 7700 44+" there before 1.28
+  too. A name that is a title gets none - it goes by its own letters, and one watch app
+  drew Signal's isolates as squares
+  ([coredevices/mobileapp#60](https://github.com/coredevices/mobileapp/issues/60)). `ordered()`
+  also keeps a number before its unit: "12 MB" was drawn "MB 12".
+- *No translation holds a mark*, and a test says so: the code puts them. They are for
+  showing alone: none is in a file's name, the settings file, logcat or a report, and a
+  search looks past them. What a contact's name or number brought along from a paste is
+  taken out where it would undo them. Diagnostics' log, which keeps what a snackbar and
+  setup said, has them, and lays each entry out by its own first letter. A field where
+  something is typed has none, or a copy would take one along: its line goes by what is
+  typed, and stands where the screen's lines begin (`asTyped()`).
+- *Icons that point or read a way* are mirrored where Material's own are
+  (`autoMirrored`): a speaker, a chat, call merge, open in new, undo, send, missed call.
+  The arrows of a call's direction were drawn for both ways since 1.14.
+
+An arrow between two values ("90 days → Never", in the list of what a settings
+file changes) is a text of the language's, "←" in Hebrew: an arrow character does not turn
+round by itself. The button over a call stays at the right edge of the screen, at the
+height it was left at: Android takes no window's gravity for a side of the text's
+(AOSP `Gravity.apply`, 12 and 16). The screen tests read their screens in Hebrew too, but for the
+few that hold the clock, and measure where each letter was drawn (`DrawnOrder`).
 
 How a language is added, and what checks a translation:
 [docs/DEVELOPMENT.md](DEVELOPMENT.md#adding-a-language).
@@ -6788,8 +6966,9 @@ the window again from its saved state with a view model made new
 - **Auto-delete** - off until you choose. It removes recordings older than 30
   days, 90 days, 6 months or a year, and calls shorter than 5, 10 or 30
   seconds - wrong numbers, hang-ups. A short call is caught as it is saved,
-  so it never gets a notification. What auto-delete removes goes to Recently
-  deleted like anything else. The pass, and Recently deleted's 30 days, run
+  so it never gets a notification. Only names JemRec gives
+  (`FileNames.Parsed.ours`): another app's file in a chosen folder is left
+  alone. What auto-delete removes goes to Recently deleted like anything else. The pass, and Recently deleted's 30 days, run
   once a day at most in a keep-alive run, so they wait with it: for a
   network, which its runs ask for ([Coming back without
   you](#coming-back-without-you)), and under the Battery setting
@@ -6927,9 +7106,9 @@ recording now carries its own marks.
   reinstall.
 - **Reading back.** The list reads the first two pages of any recording it
   has not read before - every one, after a reinstall; afterwards, only one
-  copied in from elsewhere - and notes what they say where the marks have
-  always been read, before auto-delete can ask. Each file is read once. An
-  emulator check saves a message, keeps it from its row, uninstalls and
+  copied in from elsewhere, or renamed - and notes what they say where the
+  marks have always been read, before auto-delete can ask. Each file is read
+  once. An emulator check saves a message, keeps it from its row, uninstalls and
   installs again: on Android 17 and 13 the row is a kept message again
   (2026-10-24), and Android's index still reads the file's full length.
 - **Still read after it has left the list.** A file leaves the list for Recently
@@ -6951,8 +7130,8 @@ recording now carries its own marks.
   date (by 4 s on the Android 17 emulator), and a row with no caller showed
   that date: it would have jumped to the moment of the tap. It now shows the
   call's start, from the name - as the day it is listed under, and a named
-  row's time, already did. Only a file whose name is not JemRec's still
-  shows its own date.
+  row's time, already did. Only a file with no date and time in its name
+  still shows its own date.
 - **Seeing them at all.** After a reinstall Android counts the old
   install's files as nobody's, and an app sees those only with a permission:
   `READ_MEDIA_AUDIO` from Android 13. Android 12 has only
@@ -7906,8 +8085,9 @@ Developer options on for any value but 0 (`DevelopmentSettingsEnabler`,
 
 Some phones do not tell apps. Android 17 marked the first two
 `@Readable(redactedValue = "0")`. Pixels from the September 2026 update read
-both as 0 whatever the switches say, while the 37.2 emulator image and the
-Honor still read the truth. Maybe not only 17:
+both as 0 whatever the switches say, while the Honor still reads the truth.
+Android 17 QPR2 (37.2) marked the third the same way: [Wireless debugging
+hidden](#wireless-debugging-hidden). Maybe not only 17:
 
 - CallVault's code says Android 16 custom ROMs backport it. It names none,
   and LineageOS 23.2's own framework does not.
@@ -7967,15 +8147,84 @@ off, and the probe was skipped with adbd up. A port a computer's `adb usb`
 had closed then passed for open, and *Turn all debugging off* away from
 Wi-Fi went ahead without its question.
 
-Wireless debugging was left readable by Android 17 so far (QPR3 may change
-that: see [Wireless debugging, only to
-start](#wireless-debugging-only-to-start)), and its being on counts Developer
-options on by itself. Settings shows it only inside Developer options. A tool
-can keep it on with them off, but a wrong ON costs only the pairing card's
-*Not there?* line. Since 1.18.3 the pairing notification tries a connect
-whenever it reads on, whatever USB debugging reads, as opening JemRec does.
+Wireless debugging was left readable until Android 17 QPR2, and its being on
+counts Developer options on by itself. Settings shows it only inside Developer
+options. A tool can keep it on with them off, but a wrong ON costs only the
+pairing card's *Not there?* line. Since 1.18.3 the pairing notification tries a
+connect unless it reads off, whatever USB debugging reads, as opening JemRec
+does.
 Where USB debugging really is off, the try fails and the wait goes round. Or
 it lands, and the end of setup turns USB debugging on itself.
+
+### Wireless debugging hidden
+
+Android 17 QPR2 marks `adb_wifi_enabled` too (`android17-qpr2-release`; not in
+`android17-release`, and 37.1 has no public source: Nightzuku's table of images
+has it marked from a QPR2 beta on). Up to 1.29.1 JemRec took the hidden 0 for
+off: a revive switched on a Wireless debugging that was on already, noted it
+as JemRec's, and the recorder switched the user's off once it was up (#244).
+Made on the 37.2 emulator image (revision 8, 2026-12-29) with the recorder and JemRec's process
+ended, and there by a plain restart of the phone too. The checks had not seen
+it. The image they ran on until then hid nothing, and on the new one only a
+process's first read is hidden: once Android's settings provider has counted a
+change, made by the app or by anyone, that process reads the truth, and the
+checks' had seen them switch it several times.
+
+So from 37.2 (`SDK_INT_FULL`, `GlobalSettings.wirelessMayHide`) a 0 is *cannot
+tell*. A 1 is always on. What each reader does with it:
+
+- **A revive on Wi-Fi looks for adbd's server** (`AdbTransport.wirelessServer`:
+  the loopback probe of [Finding Wireless debugging's
+  port](#finding-wireless-debuggings-port)), after `adbd` has settled. A server
+  there: the switch is on, and stays as it is and whose it was. None: switched
+  on and noted as JemRec's, as from off. It need not wait for the server: on
+  the image `adbd` listened in the millisecond the Wi-Fi came up (two returns
+  of the Wi-Fi and one restart), and a revive has spent 2.4 s finding the
+  recorder gone by then. A look that left a port `adbd` could have been late on
+  is made once more, both within 10 s. It took 0.1 to 0.7 s with the server up
+  and 1.5 s with none (the image, 2026-12-29); with none, twice that where
+  another app's port has it look again. On the Honor (Android 17, 37.0, the
+  switch hidden by the debug build, the same day): 0.06 s with the server up,
+  2.5 s with none.
+- **With loopback dropped for JemRec** (Doze, a restricted app) the switch is
+  neither written nor noted. The recorder, which may be up, and `adbd` are both
+  reached over it, so the connect that follows most likely fails too. *Allow
+  this Wi-Fi* is the exception: the user asked for that off and on, so it is
+  made and noted as with no server found, though the log has said just before
+  it that the switch was left as it is.
+- **A hidden read-back is no refusal.** Only a switch that reads off after a
+  switch-on is one: Android 12 keeps it off. Android 17 leaves it on after
+  Cancel. A refusal noted from a hidden 0 by 1.29.1 is forgotten at the
+  next one.
+- **The header** names the Wi-Fi as not allowed where a revive switched it on
+  on this connection, `adbd` runs and nothing is found.
+- **Setup** tries a connect on Wi-Fi once JemRec has a key, and the pairing
+  notification tries at each turn, asking for both switches without saying
+  either is off. Setup's steps and cards count it as on where the last connect
+  was answered (`Setup.wirelessDebuggingOn`), or a lost pairing would lead to
+  turning Developer options on and never to *Pair again*.
+- **When JemRec is off** asks the recorder, which reads it as the shell: found
+  on, or on and refusing to go off, it is recorded for On; found off, On leaves
+  it off.
+
+What is left, all of it on 37.2 and later only:
+
+- A switch that is on can have no server: while `adbd` is stopped - after a
+  cable, say - on a Wi-Fi Android has not allowed, or one allowed without
+  *Always allow* and joined again, on a Wi-Fi without internet, and, by AOSP's
+  `AdbWifiNetworkMonitor` (android17-qpr2-release), on the same Wi-Fi again
+  after a moment Android could not read which it was. A revive then takes it
+  for off and notes it as JemRec's, so a user's goes off after the next start,
+  once.
+- *When JemRec is off* chosen with no recorder to say - none up, no answer, or
+  USB debugging off: a user's switch goes off, and On does not put it back. It
+  may go the same way where JemRec's process ends while it asks (about 11.5 s
+  at most).
+- With `adbd`'s state not readable either, a revive does not switch it off and
+  on by itself.
+
+Not taken: asking the settings provider without the key it hides by, which
+gives the truth today. It goes around what Android means to hide.
 
 Not taken: CallVault counts USB debugging on, or adbd running, as proof that
 Developer options are on. Neither is a proof:

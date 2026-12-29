@@ -321,8 +321,11 @@ internal fun AppScaffold(state: UiState, vm: MainViewModel) {
                 }
             },
         ) { padding ->
-            // Share's sheet, over whichever tab asked for it.
-            if (ready) ShareSheets(state, vm)
+            // Share's sheet and Details', over whichever tab asked for it.
+            if (ready) {
+                ShareSheets(state, vm)
+                DetailsSheet(state, vm)
+            }
             // Settings keeps its place while a screen opened from it is up -
             // Recently deleted included, which is drawn by a different branch
             // below, so this lives above them all - and Back lands where the tap
@@ -467,7 +470,7 @@ internal fun AppScaffold(state: UiState, vm: MainViewModel) {
                 ) {
                     // Only during setup, where there is no header rule to animate.
                     if (state.busy && !ready) {
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        LeftToRight { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
                     }
 
                     if (!ready) {

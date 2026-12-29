@@ -157,6 +157,7 @@
     <string name="setup_pairing_wireless_off">Сполучено! Перемикач «{wireless_debugging}» вимкнувся сам – увімкніть його знову. RecVoIP підключиться одразу після цього.</string>
     <string name="setup_pairing_connecting">Сполучено. Підключення…</string>
     <string name="setup_pairing_connecting_usb_unknown">Сполучено. Підключення… Якщо це триває довго, перевірте, чи ввімкнено також «{usb_debugging}».</string>
+    <string name="setup_pairing_connecting_unknown">Сполучено. Підключення… Якщо це триває довго, перевірте, чи ввімкнено «{wireless_debugging}» і «{usb_debugging}».</string>
 
     <!-- ===== Setup: short lines of what JemRec just did, each after the time, under setup's card and in Diagnostics. They begin in lower case. ===== -->
     <string name="setup_log_check_notifications">перегляньте сповіщення – код можна ввести там</string>
@@ -259,8 +260,11 @@
 
     <!-- ===== Buttons and rows of Android's own questions and pages. Each should read as Android has it in this language. ===== -->
 
-    <!-- The button in Android's question about a permission, a folder or a network. -->
+    <!-- The button in Android's question about a permission. -->
     <string name="phone_menu_allow">Дозволити</string>
+    <!-- The one in its question about debugging on this Wi-Fi network, and about a folder: most languages have one word for all three, Hebrew three. -->
+    <string name="phone_menu_allow_network">Дозволити</string>
+    <string name="phone_menu_allow_folder">Дозволити</string>
     <string name="phone_menu_always_allow">Завжди дозволяти</string>
     <string name="phone_menu_always_allow_network">Завжди дозволяти в цій мережі</string>
     <string name="phone_menu_use_folder">Використовувати цю папку</string>
