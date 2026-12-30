@@ -8200,9 +8200,12 @@ tell*. A 1 is always on. What each reader does with it:
   on this connection, `adbd` runs and nothing is found.
 - **Setup** tries a connect on Wi-Fi once JemRec has a key, and the pairing
   notification tries at each turn, asking for both switches without saying
-  either is off. Setup's steps and cards count it as on where the last connect
-  was answered (`Setup.wirelessDebuggingOn`), or a lost pairing would lead to
-  turning Developer options on and never to *Pair again*.
+  either is off. Setup's steps and cards count it as on where the connect they
+  go by was answered (`Setup.wirelessDebuggingOn`), or a lost pairing would lead
+  to turning Developer options on and never to *Pair again*. A step and its card
+  go by one connect, the look's own, or the app's last where it made none
+  (`Setup.Look`). Until 1.29.3 the card read the app's last one after the look,
+  and another connect, or a revive starting, could change it in between.
 - **When JemRec is off** asks the recorder, which reads it as the shell: found
   on, or on and refusing to go off, it is recorded for On; found off, On leaves
   it off.
@@ -8500,6 +8503,23 @@ made: the next start switches that on, and off again - and On puts back
 exactly that, USB debugging before Wireless debugging, then starts the
 recorder. A new
 choice made while JemRec is off applies from the next off.
+
+Where the app cannot tell whether Developer options were on (a 0 on Android 17,
+or on a phone marked as hiding them), the recorder is asked, which reads them as
+the shell (`COMMAND_DEVELOPER_OPTIONS`, 1.29.4). Until then they counted as on,
+and On switched on Developer options the user had left off, on every Android 17
+phone, one that hides nothing too (discussion #74, a Galaxy M34). They are
+written down as on before the recorder is asked and struck out after its answer,
+so an app killed in between loses no switch. At worst Developer options that were
+on stay on until the next Off, and with *Hide Developer options* a Wireless
+debugging of the user's with them; ones that were off come on with the next On.
+With no answer in five seconds, from an older recorder or
+none, they still count as on: Developer options back for nothing cost less than
+gone for good. Not so for an Off over an Off whose record is there without
+them: that one found them off, and may have sent the recorder away. An On
+tapped while the recorder is asked stops the off before it takes the recorder.
+An off made by 1.29.3 or
+older keeps what it wrote down, so they can come on once more after the update.
 
 **Nothing brings debugging back behind the user's back.** Every way the
 recorder is revived - the keep-alive job, the Wi-Fi and cable watches, boot,
