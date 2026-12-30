@@ -22,7 +22,9 @@
  *  12. HDrezka: запросы через Android-приложение Lampa (без ограничений CORS),
  *      в настройках можно указать своё зеркало;
  *  13. у недоступного источника видно, какой адрес не ответил и почему;
- *  14. отдельный "Размер окон настроек" 75–200 %.
+ *  14. отдельный "Размер окон настроек" 75–200 %;
+ *  15. кнопка "Смотреть сразу" (оригинал 2.12+) – тоже зелёная; скрыть её можно настройкой оригинала
+ *      "Маленькая кнопка «Смотреть сразу»".
  * Если оригинал не найден за 60 с, дополнение ничего не делает.
  * Strict ES5 (старые телевизоры).
  */
@@ -31,7 +33,7 @@
   if (typeof window === 'undefined' || window.bb_green_addon_loaded) return;
   window.bb_green_addon_loaded = true;
 
-  var ADDON_VERSION = '1.6.0';
+  var ADDON_VERSION = '1.7.0';
   var ORIGINAL_URL = 'https://fikus-sup4ik.github.io/sinia_knopka.io/blue_button';
   var GREEN = '#16a34a';
   var GREEN_SOFT = 'rgba(22,163,74,.3)';
@@ -49,6 +51,9 @@
       '.full-start__button.button--bb3{background:' + GREEN_SOFT + '!important}' +
       '.full-start__button.button--bb3.focus,.full-start__button.button--bb3:hover{background:' + GREEN + '!important;color:#fff!important}' +
       '.full-start__button.button--bb3 svg circle{fill:' + GREEN + '!important}' +
+      '.full-start__button.button--bb3-magic{background:' + GREEN_SOFT + '!important}' +
+      '.full-start__button.button--bb3-magic.focus,.full-start__button.button--bb3-magic:hover{background:' + GREEN + '!important;color:#fff!important}' +
+      '.full-start__button.button--bb3-magic svg circle{fill:' + GREEN + '!important}' +
       // compact result rows: quality on the left, voice and source on the right
       '.bb5-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.6em!important}' +
       '@media(max-width:860px){.bb5-cards{grid-template-columns:1fr!important}}' +
