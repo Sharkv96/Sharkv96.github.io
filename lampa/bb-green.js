@@ -5,7 +5,7 @@
  * Оригинал: https://fikus-sup4ik.github.io/sinia_knopka.io/blue_button
  *
  * Ставится в Lampa отдельной ссылкой ПОСЛЕ оригинала. Файл оригинала не меняет:
- *   1. кнопка на карточке – тёмно-зелёная (#16a34a);
+ *   1. кнопка на карточке – как остальные кнопки карточки Lampa (до 1.8.0 была тёмно-зелёной);
  *   2. логотип на экране поиска убран, в настройках плагина – строка о доработке и ссылка на оригинал;
  *   3. в настройках – "Качество": показываются только варианты выбранного качества,
  *      а если их нет – ближайшее качество выше и ближайшее ниже;
@@ -33,10 +33,8 @@
   if (typeof window === 'undefined' || window.bb_green_addon_loaded) return;
   window.bb_green_addon_loaded = true;
 
-  var ADDON_VERSION = '1.7.1';
+  var ADDON_VERSION = '1.8.0';
   var ORIGINAL_URL = 'https://fikus-sup4ik.github.io/sinia_knopka.io/blue_button';
-  var GREEN = '#16a34a';
-  var GREEN_SOFT = 'rgba(22,163,74,.3)';
   var QUALITY_KEY = 'bbx_quality';
   var QUALITY_VALUES = { all: 'Любое', '2160': '4K (2160p)', '1440': '2K (1440p)', '1080': '1080p', '720': '720p', '480': '480p' };
 
@@ -48,9 +46,12 @@
   function injectCss() {
     if (document.getElementById('bbx-green-css')) return;
     var css =
-      '.full-start__button.button--bb3{background:' + GREEN_SOFT + '!important}' +
-      '.full-start__button.button--bb3.focus,.full-start__button.button--bb3:hover{background:' + GREEN + '!important;color:#fff!important}' +
-      '.full-start__button.button--bb3 svg circle{fill:' + GREEN + '!important}' +
+      // the card button looks like Lampa's other card buttons (the original paints it blue)
+      '.full-start__button.button--bb3{background:rgba(0,0,0,.3)!important;color:#fff!important}' +
+      '.full-start__button.button--bb3.focus,.full-start__button.button--bb3:hover{background:#fff!important;color:#000!important}' +
+      '.button--bb3 .bb-ico:not(.bb-ico--busy) .bb-ico__disc{fill:currentColor!important}' +
+      '.button--bb3 .bb-ico:not(.bb-ico--busy) .bb-ico__play{fill:#000!important}' +
+      '.button--bb3.focus .bb-ico:not(.bb-ico--busy) .bb-ico__play,.button--bb3:hover .bb-ico:not(.bb-ico--busy) .bb-ico__play{fill:#fff!important}' +
       // compact result rows: quality on the left, voice and source on the right
       '.bb5-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.6em!important}' +
       '@media(max-width:860px){.bb5-cards{grid-template-columns:1fr!important}}' +
@@ -689,7 +690,7 @@
       param: { type: 'button' },
       field: {
         name: 'Личная доработка ' + ADDON_VERSION,
-        description: 'Это не официальная версия. GREEN-BUTTON – зелёная кнопка, фильтр качества и другие изменения поверх плагина ' +
+        description: 'Это не официальная версия. GREEN-BUTTON – спокойный зелёный экран, фильтр качества и другие изменения поверх плагина ' +
           'BLUE-BUTTON NEXT (автор ANDRPROD). Оригинал: ' + ORIGINAL_URL
       },
       onChange: function () {
