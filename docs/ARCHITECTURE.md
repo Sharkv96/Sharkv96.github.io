@@ -49,10 +49,12 @@ this one is - or to check that it does what it says.
   [a call you did not take](#a-call-you-did-not-take-is-a-missed-call) ·
   [the Calls tab](#the-calls-tab) · [whose file it is](#whose-file-it-is) ·
   [reading the lists](#reading-the-lists) ·
+  [how the lists move](#how-the-lists-move) ·
   [playing a recording](#playing-a-recording) ·
   [playing in the background](#playing-in-the-background) ·
   [playing at your ear](#playing-at-your-ear) ·
   [both sides in both ears](#both-sides-in-both-ears) ·
+  [speed and long pauses](#speed-and-long-pauses) ·
   [a recording's details](#a-recordings-details) · [three looks](#three-looks) ·
   [the language](#the-language) ·
   [a tap while it checks](#a-tap-while-the-app-is-checking) · [one window](#one-window) ·
@@ -5807,6 +5809,33 @@ from Recently deleted between them was in neither, and its call read
 
 The same holds for the calls that share a file or have none to keep:
 
+- **A call soon after another's recording** - calling straight back, or a
+  waiting call picked up once the first is over - is not in the first one's
+  file. The recorder never closes a file with a call up, so a call in one was
+  up while it ran: it began by the file's end, and its talk fits before that
+  end; or, in a file cut short under it, it was answered before the end, by
+  the time its row was written less its talk (`CallMatch.upWhileItRan`, for
+  the tab and the missed-call check alike). Until 1.30 any call begun by five
+  seconds past the end counted as in the file: a call back 0.8 s after the
+  file's end read **Recorded** and played the call before until its own
+  recording was saved, and one that was not recorded at all read so for good
+  and was never told of (the Android 16 emulator, 2026-12-30: `quick_redial`;
+  `QuickRedialTest`). A call with a file of its own - on the recorder, in
+  Recently deleted or, for its week, in the ledger - was not in the file of
+  the call before, and one with a part of its own, saved by a recorder started
+  again mid-call, is in no other call's part: it reads by its own
+  (`CallMatch.ownCalls`). Left out by the rules, or its recording deleted, it
+  read **Recorded** with the first one's before 1.30, and does so again past
+  that week where it was answered while the first was up. A short waiting call
+  can fit before the end by its talk alone though its row says it was answered
+  after it. The row may have been written again since, so with no file of its
+  own it reads as in the first one's, and is not told of, a known limit: it
+  takes a waiting call picked up as the first ends, over within five seconds
+  of it by its talk, and a recorder lost. Another: a file's end is its start
+  and the length of its sound, too early where the capture left some out - the
+  whole ringing on the Pixel of issue #40. With call tracking on each call has
+  a recording of its own; with it off, a call waiting answered there in the
+  file's last stretch reads **Not recorded**, and is told of.
 - **Call waiting.** One file holds both calls. The list's entry for a file
   on the recorder has no length, so until 1.16.1 the call the file did not
   start with read **Not recorded** until the save. Now the open file holds
@@ -5872,7 +5901,19 @@ a trap. One that is on stays, so it can be turned off. Whether a chip is
 drawn and what it leaves are one rule in the code, so a chip offered never
 leaves something other than it promised.
 
-A narrowed list says so. A line under the chips names what narrows it - each
+A number is found however it is typed (1.30). What is typed is looked for as it
+stands, and where it is nothing but a number's own characters with five digits
+or more, by its digits too, less the zeros it begins with: *050 123 45 67* and
+*00380 50 123* find +380501234567. A row's number of seven digits or more is
+found too when it ends what is typed: *+380501234567* for a call that has
+0501234567. Until then only what stood in the row was found, so a number typed
+with its spaces, or as it is dialled at home where the country's code does not
+end in that zero (07700 900461 for +447700900461), found nothing. Fewer digits,
+or a time - 16:02 - are no number: read as one, 1602 would be in many. Not
+found: Russia's 8 for +7, a digit that is no zero.
+
+A narrowed list says so. A line under the chips names what narrows it - whose
+calls they are ([below](#all-calls-with-one-person)), each
 lit chip, what is typed - with how many of how many are shown, and *Show all*
 turns every chip off and folds the search away - over a list with nothing
 in it, on either tab, there is nothing to narrow and no line; and a chip
@@ -6076,6 +6117,122 @@ Android's media index knows lengths in a chosen folder as well, in 20 ms for
 500, but only with the audio permission, and not on a memory card it has not
 indexed, in a cloud folder or a hidden one.
 
+## How the lists move
+
+From 1.31 what changes in a list is seen changing: a tapped recording's row
+grows and its player comes in under the name, and folds the same way; a call
+deleted fades and the ones under it move up into its place, the day's heading
+with its last call; one that is restored, or comes in, makes its own room.
+0.3 s, Material's standard easing, no bounce (`RowMotion`; m3.material.io,
+Styles > Motion > Easing and duration). Until then each was a jump: with its
+player a row is 64 dp taller in Memo, 109 in Deck and 63 in Multitrack, and
+the list under a finger was that much further down a frame later.
+
+| What happens | What moves |
+|---|---|
+| A recording tapped, or its player folded | Its row grows or shrinks; what is under it goes with it |
+| Another tapped while one is open | One closes as the other opens |
+| Played from a notification, at the screen's foot | The list follows the row as it grows, as before |
+| Deleted by hand, from a notification or by its age; restored; a new call | The other rows, to their new places; the one that goes fades in 0.1 s |
+| A new call while the list is at its top | It comes in there, the first of a day with its heading |
+| A new call while the list is scrolled down | Nothing on the screen |
+| A chip, the search, "All calls with" | Nothing: what stays is in its place at once, what goes fades in 0.1 s |
+| The app opened, a tab changed, the phone turned, a list read for the first time | Nothing |
+| "Remove animations" on | Nothing: Compose takes Android's animator scale into all of it |
+
+**The rows move by Android's list animation**, `animateItem`
+(developer.android.com, Lists and grids, Item animations), and only in the
+one drawing where the list has other rows than before, compared by their keys
+(`rememberListChanged`). Left on, it takes every new place of a row for a
+move. A player opening moves the rows under it a little at each frame, and
+each of those began a move of its own: the rows came 0.1 s after the card,
+and arrived 0.2 s late. A chip would send every row across the screen. Every
+refresh brings another copy of the same list, so a copy is not a change: it
+was, at first, and a player opened just after a refresh was late the same
+way. A day's heading has the day for its key, not its place in the list, or
+Today's became Yesterday's where it stood.
+
+**Rows that move stand on the list's own ground**, so one that slides over a
+row that goes hides it. Deck's and Multitrack's rows have no ground of their
+own, and two names were read through each other for a tenth of a second. Only
+while rows are on their way, or one that was drawn goes and fades
+(`rememberListMotion`): at rest it painted the whole list twice, in every
+frame of a scroll. What goes is told by the keys the list draws with, not by
+the calls: a call that gets its person's name is another row, and so is a
+day's heading as the day turns. The words that take the last rows' place, "No
+matches" and the empty lists', stand on it too.
+
+**A scroll is as smooth as before.** The list of 2,000 recordings flung 28
+times on the Android 16 emulator, both shrunk builds, by `dumpsys gfxinfo`
+(2026-12-31 and 2027-01-01):
+
+| | Slow frames | A frame, median | The app's own part, 9 in 10 under |
+|---|---|---|---|
+| 1.30, five runs | 0.5 to 1.1% | 28 to 32 ms | 2.1 to 2.6 ms |
+| The ground always there, every row ready to open, two | 5.1 and 8.4% | 47 ms | 3.1 and 3.7 ms |
+| 1.31, four | 0.8 to 1.2% | 28 to 29 ms | 2.6 to 2.9 ms |
+
+The ground was most of it. The rest was a row's parts that open and close,
+made in all of them: a row has them only from its first opening. What is left
+is under half a millisecond of the app's own work in the heavier frames, not
+traced further: slow frames stay at about 1%. The emulator draws without a
+graphics chip ("forcing software rendering", its log), so its whole frame is
+no phone's: only the comparison counts.
+
+On a phone nothing of it shows. An Honor Magic 8 Pro at 120 frames a second,
+its own list of some 50 calls flung 24 times in each look, shrunk builds
+(2027-01-01): 0.04 to 0.35% of the frames late in 1.30, 0.13 to 0.30% in 1.31.
+A player opened and closed twelve times: 0.3 to 0.7% late.
+
+**A row with a player is the same row.** Deck's and Multitrack's were each two
+composables, one taking the other's place, and nothing can move between two.
+Now one draws both and all between: Deck's face comes in from the list's
+sides, Multitrack's clip opens from beside the photo across the lane, its
+player drawn only as far as the clip has come. At rest both are what they
+were, within a pixel, by the screen tests' pictures. Three things that only
+the frames between show, each held by a test that reads them one by one
+(`RowMotionTest`):
+
+- The waveform's line is under the player's corner buttons, not beside them:
+  beside them it was at once narrower by a button or two, and its own Keep
+  and Share jumped aside.
+- Every length on its way is in whole pixels. 7.5 pixels are 8 at rest and 7
+  just before it, and a Multitrack row ended its move 2 pixels low, then
+  jumped.
+- The plain slider is as tall as the waveform that takes its place, 44 dp. It
+  was 48, and a new recording's row jumped by 4 dp as its waveform came.
+
+**The player opens with the tap**, as long as the list says the recording is,
+until the session has opened the file and says so itself (AntennaPod shows
+the length it has stored until then too, `AudioPlayerFragment`, 0c6697b2). It
+waited for the session, which was only a moment, but another recording's
+player began to close in it: the rows under both went up, then down. One
+whose length could not be read still waits. So the player is there to be
+touched before the session is, and three things hold for that:
+
+- The two lengths differ by 6 or 7 ms: Media3's counts the pre-skip. A
+  finger on the waveform or the slider as the second one comes keeps its tap
+  or its drag.
+- A seek, or the earpiece, asked for while the first play since JemRec was
+  opened is still reaching the session waits until that play is on it
+  (`Playback.tooSoon`). Another recording tapped, or the player folded, drops
+  it.
+- Stopped by a headset or a car, the file is closed and the player stays, at
+  0:00, where until 1.31 it folded. A seek opens the file again, as Play does.
+
+**The pinned bar has a height**, its rule's 1 dp, also with its chips beside
+the list on a phone on its side. Android's list passes over an item of no
+height: at its top it took itself for scrolled, the rule showing, and took
+the day's heading for the first thing in it, so the first call of the next day
+came in over it, out of sight. (With one key for whatever heading is first,
+as until 1.31, the call was in sight.)
+
+**A closing player draws what it had and asks for nothing.** The recording is
+let go at once, its place and length with it: the player ran back to 0:00 on
+its way out, and a tap on it then would have sought in another recording.
+Tapped again before it has closed, a row opens a player of its own, not that
+one, which kept where its last seek or drag had been.
+
 ## Playing a recording
 
 A recording plays inside the app, never handed to another: the first version
@@ -6150,8 +6307,8 @@ every sample past its renderer offset of 1e12 us (Media3 1.11.1
 `MediaPeriodQueue`). A fresh decoder is fed from the packet that holds its
 place, and its sound began past it - 8 to 28 ms on a reopen, 13.5 on a seek
 before the decoder had decoded - so it is sent 30 ms early. A file opened
-again where it was - a move to the earpiece, Both sides in both ears - is
-opened there, on a fresh decoder, not opened and then sent: on the 17
+again where it was - a move to the earpiece, Both sides in both ears, another
+speed - is opened there, on a fresh decoder, not opened and then sent: on the 17
 emulator one reopen of three in a run lost 74 ms so, its decoder up before
 the seek came. At 0 there is nothing before: a replay from the start begins
 13.5 ms in on both emulators, while a file opened at 0 begins at 0. Only
@@ -6476,6 +6633,67 @@ in one earpiece and the interlocutor in the other".
   opening mixed, apart when switched off while it plays and on from where it
   was, and back; what the ears hear, an emulator cannot say.
 
+## Speed and long pauses
+
+The playing card's corner shows the speed - *1x* - and a tap on it opens a
+sheet: 0.75, 1, 1.25, 1.5 or 2 times as recorded, and **Skip silence** under
+it. Both hold for every recording until changed (`PlayedAs`), so the button is
+always there and is lit while either is on: a voice that hurries explains
+itself. Asked for in discussion #194 (1.32). Apple's Voice Memos and Samsung's
+recorder have the two together; CallVault's button steps through the speeds,
+and bcr-gui added one on request (its issue 198).
+
+- **The speed** is Media3's (`SonicAudioProcessor`), which keeps the voices'
+  pitch; the time, the length and the waveform stay the recording's own, and
+  the file and Share's copies are not touched. Changed while it plays, the
+  recording opens again at the new speed from where the sound was, as Both sides in
+  both ears does. ExoPlayer can change it on the way, but with up to half a
+  second of the old speed still to be heard, and AntennaPod's users met squeals
+  there (its issue 7203).
+- **The clock goes as fast.** The place shown comes from `PlayClock`, which
+  counted a second of sound in a second; it and the playhead's glide
+  (`PlayheadGlide`) now count the speed's. The session says it to the system,
+  whose bar on the lock screen moves by it.
+- **Skip silence is a jump, not a cut in the sound.** The recording is read
+  ahead by the waveforms' decoder, its pauses noted as they are found
+  (`Pauses`), and the player sent over each as the sound comes to it, as a tap
+  on the waveform would send it. The app Tubular goes over SponsorBlock's segments
+  so, on the same player. Until the reading has got somewhere - a recording of
+  5 min 42 s took it 1.7 to 3.3 s on the emulators, half an hour 6.9 s on the
+  Honor (2026-10-23) - and if the file cannot be read, it plays as recorded.
+- **What counts as a pause:** neither side over -40 dBFS, a click or a breath
+  included, for 1.25 s or more. A second of it is left, half at each end, so no
+  word loses its edge; a shorter one is played whole, and talk keeps its
+  rhythm. At twice the speed it takes 1.5 s: the jump is silent itself, for
+  about a tenth of a second on the emulators and 0.2 to 0.3 s on the Honor, at any
+  speed, and is made where it takes out a quarter of a second or more. Music on
+  hold is sound, and so is a line that hisses: those are not skipped.
+- **Why not Media3's own skipping.** With its own numbers it would have cut
+  inside talk about 2,100 times an hour in 49 recordings of one phone
+  (2026-12-31); AntennaPod's users call that abrupt (its issue 4229). With
+  these it was built first, and a pause of five minutes stopped the recording
+  for good on the Android 12 and 17 emulators (2027-01-01, Media3 1.11.1):
+  ExoPlayer loads 50 s past the place being heard, the skipper took all of them
+  in and gave nothing out, and the place, standing still, had no more loaded. A
+  pause of 30 s took 0.7 to 0.8 s to read through with half a second of sound
+  in hand, and the sound ran dry. It also says the sound is further on than it
+  is just before a cut (androidx/media issue 3472, fixed in 1.12).
+- **Measured** on those two emulators the same day, the recorded second and the
+  jump together: a pause of 30 s and one of 5 minutes were each heard for 1.09
+  to 1.13 s at 1x and 0.57 to 0.62 s at 2x, one of 0.7 s whole; six seconds
+  lasted 8.03 to 8.05 s at 0.75x and 3.02 to 3.05 s at 2x. On the Honor
+  (Android 17, 2027-01-02, the debug build) the two long pauses were heard for
+  1.23 and 1.26 s at 1x, 0.88 to 0.96 s at 1.5x and 0.78 to 0.79 s at 2x, and the
+  six seconds lasted 8.01 s, 4.81 s at 1.25x and 3.03 s. By ear there, a made-up
+  talk with pauses of 20, 8 and 30 s lost no word at 1x or at 1.5x, nor did the
+  user's own calls at 1.5x. The release check `speed_and_pauses` holds the times,
+  and the button, its sheet and the session's speed.
+- **The button's room** is the name's: the gap between them is 2 dp, as the
+  earpiece's icon has 10 dp of nothing round it, and 8 dp with headphones in,
+  where the speed comes first and its words fill their button. With 12 dp,
+  "Olivia Bennett", with a favourite's star, was cut in Memo on the Honor, whose
+  font is wider than Android's own.
+
 ## A recording's details
 
 The ⓘ in the playing card's corner opens a sheet with what a recording is: who,
@@ -6519,11 +6737,64 @@ Ever-Call-Recorder an item in a row's menu, each to a dialog (their source, read
   meanwhile, as Share's does, and playing goes on under it. In another language
   it closes: the size and the name an app's call goes by were said in the old
   one. It opens whole: Material stops a sheet at half the screen to keep its top
-  actions near, and this one has none.
+  actions near, and the one there is here, [All calls with ...](#all-calls-with-one-person),
+  is at the top either way.
 
 Checked by the emulator check `recording_details`: the length against Android's
 media index, the rest against the file itself, from both tabs, and with the file
 spoilt under the open player.
+
+### All calls with one person
+
+*All calls with Olivia Bennett*, under who the call was with, narrows the list
+the details were opened from to that person's calls (1.30, asked for in
+discussion #194 as grouping by contact). On the Calls tab the calls with no
+recording are among them.
+
+- **A list narrowed, not a list grouped.** The way from one call to all with
+  that person is what CallVault was asked for too, and left to its search (its
+  issue 87); Samsung's phone app opens a person's history from a call, and
+  AOSP's call log groups only calls that follow each other
+  (`CallLogGroupBuilder`; all read 2026-12-30). Here it is the narrowing the
+  chips and the search already are, with their line and their *Show all*, and no
+  second list to keep in step.
+- **All means all**: the chips and the search are turned off by it. Used after
+  it, they look among that person's.
+- **Back undoes it**, after a selection and before leaving the app, and lets go
+  of whatever else narrows the list with it, as *Show all* does. A list
+  narrowed by chips alone is left to *Show all*, as before.
+- **Offered where it would change the list**, by the chips' own rule: there is
+  another row of theirs, and one of someone else's. A hidden number and
+  *Viber call* are nobody, and have no such line.
+- **Who is the same person** (`OnePerson`): one name, or one number, and what
+  those lead to. A row does not say which contact it is with. A phone call's
+  name comes from its number, a messenger's from its notification with no number
+  at all, so the name is what joins the two; the number joins the calls from
+  before the contact was saved or renamed. Every name one of their numbers has
+  and every number one of their names has count, so the list is the same from
+  whichever of their calls it is asked.
+- **Names** are compared as a file's name keeps them, since an old recording
+  has no other: *A/B Plumbing* is *A B Plumbing* there. Letter case aside, and
+  an accent written as one character or two.
+- **Numbers** are compared with their countries, by Android's own library and
+  the SIM's country (`PhoneNumbers.sameWithCountry`), not by their last seven
+  digits as a call is matched to its row in the log: by those 0501234567 is both
+  +380501234567 and +380671234567, and it made two people one (tried
+  2026-12-30). The log's match has the call's time to go by too; this has
+  nothing else.
+- **What it gets wrong, and is left so.** Two contacts with exactly the same
+  name are one list, as their rows look the same. A contact renamed since has
+  their old messenger recordings under the old name, unless a recording with the
+  number has it too.
+- The row it was asked from is brought into view in the shorter list, with its
+  player, by the same code as a notification's Play (`RowBroughtIntoView`).
+  Whose calls they are is kept with the chips when the phone is turned or
+  JemRec's process ends (`SavedPlace`).
+
+Two thousand rows take about 2 ms on the Mac's JVM (2026-12-30), less than the
+search over the same rows. `OnePersonTest` holds the rule, `AllCallsWithTest`
+the screens, and the emulator check `all_calls_with` both over an emulator's own
+call log, in the shrunk build.
 
 ## Three looks
 
@@ -7158,7 +7429,7 @@ recorder's token, the debugging port and setup's state. The backup would put a
 copy on Google Drive, too; a file goes only where the user puts it.
 
 **What travels is a list** (`SettingsFile.SETTINGS`, and the rules on whose
-calls to record): 22 settings, each under its preference's own name, with how
+calls to record): 24 settings, each under its preference's own name, with how
 it is read, checked, worded and saved. Nothing off the list is written, and
 any other setting in a file is left out and counted: "2 settings in the file are
 not ones this version of JemRec can use". `SettingsFileTest` holds every
@@ -8513,11 +8784,20 @@ written down as on before the recorder is asked and struck out after its answer,
 so an app killed in between loses no switch. At worst Developer options that were
 on stay on until the next Off, and with *Hide Developer options* a Wireless
 debugging of the user's with them; ones that were off come on with the next On.
-With no answer in five seconds, from an older recorder or
-none, they still count as on: Developer options back for nothing cost less than
-gone for good. Not so for an Off over an Off whose record is there without
-them: that one found them off, and may have sent the recorder away. An On
-tapped while the recorder is asked stops the off before it takes the recorder.
+With no answer in five seconds, from an older recorder or none, they still
+count as on: Developer options back for nothing cost less than gone for good.
+Not so where they were off when last known: an Off over an Off whose record is
+there without them, as that one found them off and may have sent the recorder
+away; or an On that could not start the recorder, away from Wi-Fi, and an Off
+after it, by what the recorder said at the Off before. That word is kept apart
+from the record, which the On clears, and a new pairing drops it, as a pairing
+needs them on (1.30; 1.29.4 took them for on there, and the next On switched
+them on). Then they
+are switched off all the same, as the user may have switched them on since and
+the bank would not open, and On leaves them off. An On tapped while the
+recorder is asked stops the off before it takes the recorder; one tapped while
+it is asked to go, which gives no answer in two seconds, stops the app from
+writing debugging off itself (1.30).
 An off made by 1.29.3 or
 older keeps what it wrote down, so they can come on once more after the update.
 
@@ -8580,7 +8860,10 @@ JemRec was off - and whoever switched it off for a bank's app and forgot was
 told by nothing but the header, the tile and the Calls tab. An hour is a guess
 at how long that takes, not a measurement. It is said once per off: an On ends
 the hour or takes the notification down, an Off saved over an Off does not
-begin it again, and *Remind me*, on the same screen, switches it off. That is
+begin it again, and *Remind me*, on the same screen, switches it off. An On and
+an Off as the hour ends leave its job running, and WorkManager does not stop one
+that has begun: it looks whether the hour is still its own, and says nothing of
+the off a moment old (1.30). *Remind me* is
 read as the hour ends, so switched on again before then, the reminder still
 comes. Someone already off when 1.21 is installed hears nothing until their
 next off: some leave it off on purpose.

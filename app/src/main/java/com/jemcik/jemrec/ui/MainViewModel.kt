@@ -26,6 +26,7 @@ import com.jemcik.jemrec.capture.CaptureDaemon
 import com.jemcik.jemrec.capture.LastCallReport
 import com.jemcik.jemrec.capture.PlaybackService
 import com.jemcik.jemrec.playback.Output
+import com.jemcik.jemrec.playback.PlaySpeed
 import com.jemcik.jemrec.playback.PlayThrough
 import com.jemcik.jemrec.recorder.BackgroundKill
 import com.jemcik.jemrec.recorder.OffMode
@@ -305,7 +306,7 @@ class MainViewModel @JvmOverloads constructor(
         _state.update {
             it.copy(
                 confirmingReset = false, confirmingEmptyTrash = false, confirmingDeleteSelected = false,
-                askingToTurnOff = false, shareChoice = null,
+                askingToTurnOff = false, shareChoice = null, choosingSpeed = false,
             )
         }
         details.dismiss()
@@ -501,6 +502,16 @@ class MainViewModel @JvmOverloads constructor(
         playback.playThrough(playThrough)
     }
 
+    /** The player's speed button: its sheet (SpeedSheet), and what is chosen
+     *  there. What plays follows by itself (PlaybackService). */
+    override fun chooseSpeed() = _state.update { it.copy(choosingSpeed = true) }
+
+    fun dismissSpeed() = _state.update { it.copy(choosingSpeed = false) }
+
+    fun setPlaySpeed(speed: PlaySpeed) = settings.setPlaySpeed(speed)
+
+    fun setSkipSilence(on: Boolean) = settings.setSkipSilence(on)
+
     /** Play or pause a recording (Playback). */
     override fun play(recording: Recording) = playback.play(recording)
 
@@ -526,6 +537,16 @@ class MainViewModel @JvmOverloads constructor(
     override fun details(recording: Recording) = details.open(recording)
 
     fun dismissDetails() = details.dismiss()
+
+    /** Details' "All calls with ...": the sheet closes, and the list under it
+     *  is theirs (RecordingsList). */
+    fun showCallsWith(person: Person, recording: Recording) {
+        details.dismiss()
+        list.showCallsWith(person, recording)
+    }
+
+    /** Back from one person's calls to every call, as Show all. */
+    fun showEveryone() = if (_state.value.homeTab == HomeTab.CALLS) list.showAllCalls() else list.showAllRecordings()
 
     /** Back out of the trash, as it was (TrashActions). */
     fun restore(recording: Recording) = trash.restore(recording)

@@ -204,6 +204,7 @@
     <string name="share_ogg">Оригинал (.ogg)</string>
     <string name="share_cancel">Отмена</string>
     <string name="share_converting">Конвертация в .m4a…</string>
+    <string name="details_all_calls">Все звонки: %1$s</string>
     <string name="details_length">Длительность</string>
     <string name="details_size">Размер</string>
     <string name="details_sound">Звук</string>
@@ -229,6 +230,11 @@
     <string name="row_keep">Сохранить: не удалять автоматически</string>
     <string name="row_share">Поделиться</string>
     <string name="row_details">Подробности</string>
+    <string name="row_speed">Скорость воспроизведения: %1$s</string>
+    <string name="row_speed_skipping">Скорость воспроизведения: %1$s, тишина пропускается</string>
+    <string name="speed_title">Скорость воспроизведения</string>
+    <string name="speed_skip_title">Пропускать тишину</string>
+    <string name="speed_skip_about">Длинные паузы сокращаются до секунды. Сама запись не меняется.</string>
     <string name="row_on_earpiece">Играет через динамик у уха — нажмите для громкоговорителя</string>
     <string name="row_on_speaker">Играет через громкоговоритель — нажмите для динамика у уха</string>
     <string name="row_collapse">Свернуть плеер</string>

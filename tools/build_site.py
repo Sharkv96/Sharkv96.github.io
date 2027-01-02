@@ -2247,6 +2247,16 @@ SETUP = [
           "phone whose sensor a hand keeps setting off; the loudspeaker with the "
           "earpiece at your ear, as above; or the earpiece, never switched to "
           "the loudspeaker by itself."),
+    ("p", "**Faster, and without the silences.** The **1x** at the top right of "
+          "the player opens the speeds: 0.75, 1, 1.25, 1.5 and 2 times as fast, "
+          "the voices at their own pitch. **Skip silence**, under them, goes "
+          "over every long pause after a second of it - someone looking "
+          "something up, a call left open. A pause is where neither side makes "
+          "a sound: music on hold is not skipped, nor is a noisy line. Both stay "
+          "as you set them, for every recording, until you change them; the "
+          "button is lit while either is on. The times shown stay the "
+          "recording's own, and the file and the copies you share are not "
+          "changed."),
     ("p", "**What a recording is.** The ⓘ in the player's top right corner, on "
           "either tab, opens its details: who the call was with and when, which "
           "way it went, how long the recording is, its size, its sound, and the "
@@ -2256,9 +2266,21 @@ SETUP = [
           "stretches take less: a phone call recorded at Standard, 32 kbps, came "
           "to 23 in our test. At High and Highest it is about the number you "
           "chose."),
+    ("p", "**All calls with one person.** Under who the call was with, the "
+          "details have **All calls with** and their name. A tap leaves only "
+          "their calls in the list you came from: their recordings, or on the "
+          "**Calls** tab every call with them, recorded or not. It turns the "
+          "chips and the search off first, so it is all of them; use both after "
+          "it to look among theirs. Back or **Show all** brings everyone back. "
+          "It is there when the list has another call with them, and someone "
+          "else's too. Their phone and messenger calls are found together by "
+          "the name, and calls from before you saved the contact by the number. "
+          "Two contacts with exactly the same name are shown together."),
     ("p", "**Finding a recording.** The chips above the list narrow it: "
           "favourites, the phone or a messenger, kept, messages. The magnifier "
-          "opens a search by name, number or time. Chips of one kind add up - "
+          "opens a search by name, number or time; a number is found with "
+          "spaces or without, from five digits on, and a whole number with the "
+          "country's code or without it. Chips of one kind add up - "
           "WhatsApp and Telegram - and different kinds narrow: and favourites. "
           "A chip only appears where it would narrow the list, and one that is "
           "on stays, so you can turn it off. While anything narrows the list, a "
@@ -2344,7 +2366,9 @@ SETUP = [
           "listed: see Messenger calls."),
     ("p", "Its chips work as the Recordings tab's, with **Not recorded** for "
           "the calls that connected and were not recorded; its search finds a "
-          "name or a number. When nothing matches, it says so."),
+          "name or a number. When nothing matches, it says so. The ⓘ of a "
+          "recording played here has **All calls with** that person too, with "
+          "the calls that were not recorded among them."),
     ("p", "It needs permission to read the call log, the same optional permission "
           "that puts names on recordings; the tab asks for it if you have not "
           "given it."),
@@ -2986,7 +3010,7 @@ SETUP = [
          "Your recordings, and where they are saved"],
         ["The answering machine's choices",
          "The answering machine on or off, and the greeting"],
-        ["Theme; Play recordings; Both sides in both ears",
+        ["Theme; Play recordings; Both sides in both ears; Playback speed; Skip silence",
          "Record button over calls; Show who called for messenger calls; Start without Wi-Fi"],
         ["File names; Quality; both Auto-delete rules",
          "Phone calls in mono, which only some phones need"],
@@ -3846,8 +3870,9 @@ FEATURES = [
      "messenger-calls"),
     ("See every call",
      "The Calls tab is your call log, each call with its recording &mdash; or, "
-     "if there is none, why. Search either list, or narrow it with a tap. "
-     "Each part of a call recorded in parts says which it is: Part 1 of 2.",
+     "if there is none, why. Search either list, narrow it with a tap, or see "
+     "all calls with one person. Each part of a call recorded in parts says "
+     "which it is: Part 1 of 2.",
      "the-calls-tab"),
     ("Name files your way",
      "By date and time, with the caller, with the phone number for a program "
@@ -3858,7 +3883,8 @@ FEATURES = [
      "A call plays as its waveform, to see where people talk, with both sides "
      "in both ears &mdash; one earbud is enough &mdash; and plays on with "
      "the screen off, under the phone&rsquo;s media controls; held to your ear, "
-     "it moves to the earpiece and the screen goes dark, as in a call. The "
+     "it moves to the earpiece and the screen goes dark, as in a call. Play "
+     "it from 0.75 to 2 times as fast, and skip long silences. The "
      "player&rsquo;s &#9432; says what a recording is: who and when, its "
      "length, size, sound, file and folder. A keep "
      "mark, a 30-day Recently deleted, and auto-delete for old or very short "
@@ -4786,7 +4812,8 @@ PRIVACY_DATA = [
      "what turning JemRec off switches off besides, whether Start without "
      "Wi-Fi is on and the number of its debugging port, the recordings&rsquo; "
      "quality, whether both sides play in "
-     "both ears, which recordings you marked to keep (by file name), which "
+     "both ears, how fast recordings play and whether long silences are skipped, "
+     "which recordings you marked to keep (by file name), which "
      "folders JemRec has gone through to mend recordings made before 1.2 "
      "(the folder&rsquo;s address Android gave JemRec), whether JemRec "
      "switched Wireless debugging on, to switch it off again, whether "

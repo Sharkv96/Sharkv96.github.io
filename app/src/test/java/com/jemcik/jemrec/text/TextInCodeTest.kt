@@ -30,7 +30,7 @@ class TextInCodeTest {
     private val notText = setOf(
         "JemRec", "RecVoIP",
         // Animations, named for Android Studio's inspector.
-        "avatarFlip", "start", "end", "chase", "chase-at", "scan", "scan-at",
+        "avatarFlip", "start", "end", "chase", "chase-at", "scan", "scan-at", "player", "open", "playing",
     )
 
     private fun literals(code: String): List<String> = shown.flatMap { sink ->
@@ -45,10 +45,11 @@ class TextInCodeTest {
 
     /** What is put in capitals or small letters as English does it, and is no
      *  text for the user: a country's code, a menu's token, a tag's name, a
-     *  phone's maker, what the log or a report says, a name's colour. */
+     *  phone's maker, what the log or a report says, a name's colour, two
+     *  names compared. */
     private val casedAsEnglish = setOf(
         "PhoneNumbers.kt", "Menu.kt", "RecordingTags.kt", "DeviceSkin.kt", "DebugNotificationCleaner.kt",
-        "SaveHold.kt", "AdbdFinder.kt", "SetupReport.kt", "CallerColours.kt",
+        "SaveHold.kt", "AdbdFinder.kt", "SetupReport.kt", "CallerColours.kt", "OnePerson.kt",
         // capitals() and capitalFirst() themselves.
         "Words.kt",
     )

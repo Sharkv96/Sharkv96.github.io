@@ -58,6 +58,15 @@ class SettingsFileTest {
         assertEquals("on both lists", emptySet<String>(), travels.toSet() intersect STAYS.toSet())
     }
 
+    /** The emulator's check moves every one that travels, but the messenger
+     *  apps and the chosen people, which it has of its own: a setting it did
+     *  not know failed it only there, hours into a run (2027-01-01). */
+    @Test fun theEmulatorsCheckMovesEveryOne() {
+        val table = Repo.text("tools/emulator_checks.py").substringAfter("\nMOVED_SETTINGS = {\n").substringBefore("\n}\n")
+        val moved = Regex(""""(\w+)": """).findAll(table).map { it.groupValues[1] }.toSortedSet()
+        assertEquals((travels - setOf("voip_apps", "rules_chosen")).toSortedSet(), moved)
+    }
+
     /** Nothing but the list is written, whatever the preferences hold. */
     @Test fun nothingElseIsInTheFile() {
         Prefs.of(context).edit { STAYS.forEach { if (it !in TYPED) putString(it, "SECRET-$it") } }
@@ -240,6 +249,7 @@ class SettingsFileTest {
             // Where setup, warnings and repairs stand.
             "auto_delete_last_run", "background_kill_warned_ms", "battery_restricted_dismissed_words", "battery_restricted_told",
             "cable_stopped_adbd", "caller_banner_dismissed", "debug_notification_snoozed", "debug_off_pending", "debug_switched_off",
+            "developer_options_left_off",
             "emergency_call_at", "emergency_resumed_at", "folder_lost_told", "notifications_off_dismissed", "old_pages_done_in", "qs_tile_added",
             "recorder_down_alerted", "recorder_down_cause", "recorder_down_since", "save_failing", "save_journal", "save_write_failed",
             "select_hint_seen", "setup_background_asked", "setup_complete", "setup_dev_options_confirmed", "setup_paired",

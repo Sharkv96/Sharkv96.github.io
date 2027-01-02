@@ -149,7 +149,7 @@ both.
 
 ## Tests
 
-4678 JVM tests, no device needed - 3700 for the app, 966 for the daemon and
+4809 JVM tests, no device needed - 3831 for the app, 966 for the daemon and
 12 for the ADB client:
 
     ./gradlew test
@@ -175,7 +175,10 @@ as Material 3 asks of a list item ("Limit supporting text to one to three
 lines", m3.material.io/components/lists/guidelines); one that runs longer
 fails with the line, which then needs fewer words (1.14). The screen tests
 see only the states they draw, so `SettingsLinesTest` draws every way each
-longer line can read. A few more tests check what the screens do rather
+longer line can read. How the lists move is read frame by frame on a clock
+the test holds (`RowMotionTest`, 1.31): where each row's words stand after
+every frame of a player opening or a call deleted, and that nothing moves
+where nothing should. A few more tests check what the screens do rather
 than how they look: Back from each screen of Settings,
 Settings keeping its place, what a screen reader is told about the choices
 and switches, a disabled row ignoring taps. The people on the screens do not
@@ -185,7 +188,7 @@ state draws the same pixels on any machine on any day.
 After a change to a screen that was meant, draw the references again, look at
 every PNG that changed before committing it, and commit them with the change:
 
-    ./gradlew testDebugUnitTest --tests '*.ui.screens.*' -PrecordScreens=true
+    ./gradlew :app:testDebugUnitTest --tests '*.ui.screens.*' -PrecordScreens=true
 
 Two of the logic tests hold the parts where 0.14 went wrong:
 - **What becomes of a recording** (`SavePlan`): which calls it holds, who
@@ -532,7 +535,7 @@ The script's own decisions are tested off any emulator, in CI too:
 
     python3 -m unittest discover -s tools/tests
 
-Those 397 tests cover the picks it would have made for releases on main (1.10
+Those 406 tests cover the picks it would have made for releases on main (1.10
 on two AVDs, 1.13.1 on all six, 1.3 and 1.12 everything), nothing
 for a change that reaches neither the APK nor a check, 1.16.1's
 change to the runner taking every check, each check's code key moved by its
@@ -586,6 +589,9 @@ screen is there already, and Android's folder picker or permission question
 a failure left open closed wherever it is (1.14); and nothing imported once
 the script runs, its own or what Python's modules import at first use: a
 Homebrew upgrade of Python in the middle of a run failed it there (1.17.2).
+`tools/shoot.py`'s guards are among them: a picture is taken only with JemRec's
+own window on top, the phone's notifications are held back while it shoots, and
+a settings file read half written is read again (1.32).
 
 The same command runs `test_store_text.py`: the store's texts within
 F-Droid's limits - the title 50 characters, the short description 80, the
@@ -929,8 +935,10 @@ is stopped while the call rings), an unanswered call not kept, an incoming
 call kept to the second, a recorded call read as the Calls tab reads it,
 150 ms after each reading, from just before its hang-up to its save - Recorded, not saved yet,
 then the recording, never Not recorded or Recording deleted
-(`after_call_status`, 1.16.1), a stranger skipped before recording, two calls in
-quick succession (in both, a file the rules had the recorder delete is not
+(`after_call_status`, 1.16.1), a call back within five seconds of another's
+hang-up read the same way, and a waiting call picked up as the first ends, never
+taken for the call before (`quick_redial`, 1.30), a stranger skipped before
+recording, two calls in quick succession (in both, a file the rules had the recorder delete is not
 fetched after), a caller-ID name, a contact dialled without the
 country code named by the number with it (the number format, issue #71)
 and a call that the call log says was made in Ukraine named with
@@ -1102,7 +1110,15 @@ sound matched against a straight decode from 20 ms in, between 45 ms before
 its place and the place itself, a seek to 0 at most 15 ms after it (before
 1.4 the sound began up to 93 ms after the place on the Android 12 and 17
 AVDs, 2026-11-20, Android's decoder dropping its 80 ms pre-roll from the
-place; before 1.14 a replay from the start lost 87 ms; `seek_preroll`);
+place; before 1.14 a replay from the start lost 87 ms; `seek_preroll`); a
+recording with pauses of 30 s, 0.7 s and five minutes played through by the
+app's own player with the long ones skipped, each of those heard for a second
+of it and no more than 0.4 s over, at 1x, 1.5x and 2x, and six seconds of it
+lasting as long as 0.75x and 2x say, the place shown with the sound
+throughout, and played from inside a pause it goes on at the next word; then
+the player's speed button and its sheet used on a recording:
+the session going at 2x, and the recording opened again with its long pauses
+skipped (`speed_and_pauses`, 1.32);
 JemRec
 as one window -
 begun by its own way in, as from a notification, the same way in again and
@@ -1116,7 +1132,11 @@ word typed at their end (`search_field`, 1.14); a recording's
 details from the player on both tabs, its length held against Android's media
 index, its size and sound against the file itself, then with the file spoilt
 under the open player, its sound not read and the rest still there
-(`recording_details`, 1.29); a
+(`recording_details`, 1.29); from there all calls with one person, their
+number in the call log with its country's code and without it, never someone
+else's with the same last seven digits, on both tabs, Back bringing everyone
+back, and the number found by the search with spaces in it (`all_calls_with`,
+1.30); a
 deleted recording
 brought back by Restore all in Recently deleted, its notification gone with it
 as it went there, then deleted again and gone

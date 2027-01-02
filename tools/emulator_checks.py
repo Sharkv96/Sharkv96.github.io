@@ -1052,6 +1052,30 @@ RESETS = (
     (("hide_developer_options", "debugging_off_hidden", "developer_options_read", "off_after_call",
       "refused_grant"),
      "pref", ("setup_dev_options_confirmed", None)),
+    # The rest of what settings_file changes, which a run killed in it left
+    # for every check after, on that AVD, until --wipe (1.23's known gap; the
+    # rules above all, which left most calls not recorded). Not here:
+    # what set_up sets itself, and answer_delay_s, set by every check that
+    # goes by it (answering_on).
+    (("settings_file",), "pref", ("answer_dnd_short", None)),
+    (("answer_strangers", "answer_after_call", "settings_file"), "pref", ("answer_strangers_at_once", None)),
+    (("settings_file", "framework_restart_message", "framework_restart_own_call"), "pref", ("answer_longest_s", None)),
+    (("greeting_file", "settings_file"), "pref", ("answer_beep", None)),
+    (("raise_to_listen", "settings_file"), "pref", ("play_through", None)),
+    (("speed_and_pauses", "settings_file"), "pref", ("play_speed", None)),
+    (("speed_and_pauses", "settings_file"), "pref", ("skip_silence", None)),
+    (("settings_file",), "pref", ("auto_delete_after_days", None)),
+    (("settings_file",), "pref", ("auto_delete_shorter_than", None)),
+    (("settings_file",), "pref", ("after_call_notice", None)),
+    (("off_reminder", "settings_file"), "pref", ("off_reminder", None)),
+    (("settings_file",), "pref", ("rules_contacts", None)),
+    (("settings_file",), "pref", ("rules_chosen", None)),
+    # Recordings in Recently deleted from a run cut short, or from hands on the
+    # AVD. Once JemRec is installed anew they are an earlier install's, and
+    # Restore all has Android ask about them, over the check (the 16 AVD,
+    # 2027-01-01: two left by hand the day before).
+    (("aftercall_delete_undo", "folder_out_of_reach", "recently_deleted", "recently_deleted_folder"),
+     "sh", "rm -f /sdcard/Recordings/JemRec/.trashed-*"),
     # Its file filling the storage. Before the install too: set_up says why.
     (("early_end",), "su", "rm -f /data/local/tmp/jemrec-fill"),
 )
@@ -1611,6 +1635,63 @@ def after_call_status():
     fault = readings_fault(read, "RECORDED", needs_pending=True)
     assert not fault, f"the call {fault}"
     return "read " + said_readings(read)
+
+
+def quick_redial():
+    """A call back within five seconds of another's recording's end has a
+    file of its own, so until that is saved the Calls tab reads "Recorded, not
+    saved yet", and never the call before's recording as its own. Until 1.30
+    it read RECORDED at once and played the call before (the Android 16 AVD,
+    2026-12-30: CallMatch.upWhileItRan). Then a waiting call, picked up as the
+    first is over: the recorder keeps one file, as a call rings on in it, and
+    the save makes a recording of each (the same AVD) - read the same way, and
+    no less recorded for the rule that says which call a file holds. Read as
+    after_call_status reads its call. One that was not recorded at all, told
+    of, is QuickRedialTest's."""
+    def until_saved(what):
+        """[what], up now: read from before its hang-up to its save."""
+        time.sleep(5)
+        sh("logcat -c")
+        read = calls_tab_readings(since, hang_up, ms=15000)
+        fault = readings_fault(read, "RECORDED", needs_pending=True)
+        assert not fault, f"{what} {fault}"
+        return said_readings(read)
+
+    # Hung up, and they call straight back.
+    rings, answers = count(r"callwatch: ringing"), count(r"off-hook \(incoming\)")
+    dial("5551234", ring_s=2, talk_s=4)
+    since = device_ms() // 1000 * 1000
+    adb("emu", "gsm", "call", CONTACT)
+    wait_more(r"callwatch: ringing", rings, 15, "the call back to ring")
+    time.sleep(1)
+    answer_ring("the call back")
+    wait_more(r"off-hook \(incoming\)", answers, 15, "the call back to be answered")
+    back = until_saved("the call back")
+    # What the first reading was made of, from the op's own log line: the
+    # call, and the newest recording listed - the first call's, not incoming.
+    of = re.search(r"callstatus: \d+ \w+: call at=(\d+) .*?newest \S+ start=(\d+) in=(\w+) ms=(\d+)", log())
+    assert of and of.group(3) == "false", "the call before was not on the list yet, so the reading of the call back said nothing"
+    began, start, ms = int(of.group(1)), int(of.group(2)), int(of.group(4))
+    gap = began - (start + ms)
+    assert 0 < gap <= 5000, f"the call back began {gap} ms after the recording's end, not within the 5 s this is for"
+
+    # A call waiting while the first is up, and picked up once it is over.
+    sh("logcat -c")
+    sh("am start -a android.intent.action.CALL -d tel:5551234")
+    wait_log(r"off-hook \(", 15, "the first call to go off-hook")
+    time.sleep(2)
+    adb("emu", "gsm", "accept", "5551234")
+    time.sleep(4)
+    since = device_ms() // 1000 * 1000
+    adb("emu", "gsm", "call", CONTACT)
+    wait_log(r"callwatch: ringing", 15, "the waiting call to ring")
+    time.sleep(2)
+    adb("emu", "gsm", "cancel", "5551234")
+    time.sleep(3)
+    answer_ring("the waiting call")
+    wait_log(r"off-hook \(incoming\)", 15, "the waiting call to be answered")
+    waited = until_saved("the waiting call")
+    return f"a call back {gap} ms after the recording's end: {back}; a waiting call picked up as the first was over: {waited}"
 
 
 def calls_tab_readings(since, act, until="RECORDED", ms=15000):
@@ -3048,8 +3129,9 @@ MOVED_SETTINGS = {
     # Light, not Dark: Android would make JemRec's screen anew for that in the
     # middle of the import, and the keep-alive that starts with it could tell
     # the recorder first.
-    "look": "DECK", "light_dark": "LIGHT", "play_through": "EARPIECE", "both_ears": False, "file_names": "DATE_AND_NUMBER",
-    "recording_quality": "HIGH", "auto_delete_after_days": 365, "auto_delete_shorter_than": 5, "after_call_notice": False,
+    "look": "DECK", "light_dark": "LIGHT", "play_through": "EARPIECE", "both_ears": False, "play_speed": "TWICE",
+    "skip_silence": True, "file_names": "DATE_AND_NUMBER", "recording_quality": "HIGH",
+    "auto_delete_after_days": 365, "auto_delete_shorter_than": 5, "after_call_notice": False,
     "off_mode": "HIDE_DEVELOPER_OPTIONS", "off_reminder": False, "rules_contacts": "ONLY", "rules_other_numbers": False,
 }
 MOVED_PEOPLE = {"TestMoveA": ("650-555-0177", "+1 (650) 555 0177"), "TestMoveB": ("650-555-0188", "6505550188")}
@@ -5720,6 +5802,121 @@ def seek_preroll():
             + f"; lowest r0 {min(row[4] for row in rows):.3f}")
 
 
+# How long a long pause may be heard with Skip silence on, over the second
+# left of it: the player's own silence as it goes over it, and the 20 ms
+# between the op's readings. 66 to 136 ms on the 12 and 17 AVDs, 2027-01-01.
+SKIP_TAKES_MS = 400
+
+
+def speed_and_pauses():
+    """A recording at other speeds, and with its long pauses skipped (1.32).
+    First the player itself, by the diag op SpeedCheckOp: a recording of 11 s
+    of talk with pauses of 30 s, 0.7 s and 5 minutes, played by
+    RecordingPlayer on the phone's own decoder and audio. Skipping, each long
+    pause is heard as a second of the recording and the short one whole, at
+    1x, 1.5x and 2x; as recorded, 6 s of it last as long as the speed says;
+    the place the player says follows the sound throughout; and played from
+    inside a pause, it goes on to the next word at once. The pause of
+    5 minutes is the one that matters: cut by Media3's own skipping it never
+    ended, on both AVDs (2027-01-01, Pauses), and a unit test has no time to
+    see that in.
+    Then the app: the player's button opens the sheet, a speed tapped there is
+    what the recording goes on at, by the session's word, which the
+    notification's bar moves by; and Skip silence opens it again so."""
+    fresh = fresh_audio_server()
+    said = []
+    try:
+        for speed, skip in (("1", True), ("1.5", True), ("2", True), ("0.75", False), ("2", False)):
+            said.append(_played_at(float(speed), skip,
+                                   diag("speedcheck", "--es", "speed", speed, "--ez", "skip", str(skip).lower(), wait=60)))
+            # Each op clears the log first, so read after each.
+            no_underrun(f"at {speed}x, {'skipping' if skip else 'whole'}")
+        from_inside = diag("speedcheck", "--ez", "inside", "true", wait=60)
+        read = re.search(r"inside: first at (\d+), its end (\d+) ms after Play", from_inside)
+        assert read, f"played from inside a pause, it did not play through: {from_inside[-400:]}"
+        first, took = int(read.group(1)), int(read.group(2))
+        # Half a second before the next word, at 338.2 s but for the codec's
+        # few ms, not in the silence it was sent from; then that, 3 s of talk,
+        # and the player's start and jump.
+        assert first >= 338_000, f"played from inside a pause it was heard at {first} ms, in the pause"
+        assert 3_500 <= took <= 3_500 + 4_000, f"from inside a pause to the end took {took} ms, not 3.5 s and a start"
+        said.append(f"from inside a pause, its end {took / 1000:.1f} s after Play")
+        no_underrun("from inside a pause")
+    finally:
+        quietly(diag, "speedcheck", "--ez", "done", "true")
+    said.append(_speed_button())
+    return f"{fresh}; " + "; ".join(said)
+
+
+def _played_at(speed, skip, out):
+    """One run of SpeedCheckOp, judged; its own words back."""
+    way = "skipping" if skip else "whole"
+    read = re.search(rf"speed {speed} {way} heard (\d+) place (-?\d+) to (-?\d+) ms, (\d+) read, pauses ?(.*)", out)
+    assert read, f"at {speed}x, {way}, it did not play through: {out[-400:]}"
+    heard, early, late = (int(read.group(n)) for n in (1, 2, 3))
+    # Talk, the short pause, and a second of each long one - or the last 6 s.
+    due = ((3000 + 1000 + 3000 + 700 + 2000 + 1000 + 3000) if skip else 6000) / speed
+    spare = 2 * SKIP_TAKES_MS if skip else 0
+    assert due - 150 <= heard <= due + 250 + spare, f"at {speed}x, {way}, {heard} ms heard, not {due:.0f}"
+    # A little behind while the player's own word trails the sound (PlayClock:
+    # -67 on the 17 AVD, 2027-01-01), never ahead of it.
+    assert early >= -250 and late <= 60, f"at {speed}x, {way}, the place said was {early} to {late} ms off the sound"
+    if skip:
+        pauses = {int(of): int(ms) for of, ms in re.findall(r"(\d+):(-?\d+)", read.group(5))}
+        assert set(pauses) == {30000, 700, 300000}, f"at {speed}x, pauses {pauses}"
+        for of in (30000, 300000):
+            assert 1000 / speed - 60 <= pauses[of] <= 1000 / speed + SKIP_TAKES_MS, \
+                f"at {speed}x, {pauses[of]} ms heard of a pause of {of // 1000} s, not {1000 / speed:.0f}"
+        assert abs(pauses[700] - 700 / speed) <= 60, f"at {speed}x, a pause of 0.7 s was heard as {pauses[700]} ms"
+        return f"{speed}x skipping: {heard / 1000:.1f} s, pauses {pauses[30000]} and {pauses[300000]} ms"
+    return f"{speed}x: 6 s in {heard / 1000:.1f} s"
+
+
+def _speed_button():
+    """The player's button and its sheet, on a recording paused for the taps:
+    a look at the screen takes seconds, and the recording has thirty."""
+    seconds, name = played_recording()
+    try:
+        set_prefs(play_speed=None, skip_silence=None)
+        sh(f"am force-stop {PKG}")
+        sh(f"am start -n {PKG}/.MainActivity")
+        wait_for(lambda: play_row(STRANGER_OUT, name, seconds), 40, "the recording's row to play it")
+        sh("input keyevent KEYCODE_MEDIA_PAUSE")
+        wait_for(lambda: session_is("PAUSED"), 10, "it to pause")
+        no_underrun("as recorded")
+        sh("logcat -c")
+        tap_until("Playback speed: 1x", "Skip silence", 20, "the speed's sheet")
+        tap_until("2x", lambda: "2.0 times as fast" in log(), 20, "the recording to open again at 2x")
+        assert session_is("PAUSED"), f"a speed chosen while it is paused, it is {session()}"
+        sh("input keyevent KEYCODE_BACK")
+        wait_for(lambda: on_screen("Playback speed: 2x"), 15, "the button to say 2x, its sheet closed")
+        sh("input keyevent KEYCODE_MEDIA_PLAY")
+        wait_for(lambda: session_is("PLAYING"), 10, "it to play on at 2x")
+        # Past the session's next update each time, every 3 s while it plays:
+        # by what the app said, not only worked out from the speed it said.
+        time.sleep(1)
+        first = session_read()
+        time.sleep(4)
+        second = session_read()
+        assert second["speed"] == 2.0, f"the session's speed is {second['speed']}"
+        assert second["updated"] > first["updated"], "the app updated its session not once in 4 s"
+        pace = (second["position"] - first["position"]) / (second["now"] - first["now"])
+        assert 1.9 <= pace <= 2.1, f"at 2x the recording went on at {pace:.2f}"
+        no_underrun("at 2x")
+        sh("input keyevent KEYCODE_MEDIA_PAUSE")
+        wait_for(lambda: session_is("PAUSED"), 10, "it to pause again")
+        sh("logcat -c")
+        tap_until("Playback speed: 2x", "Skip silence", 20, "the speed's sheet again")
+        tap_until("Skip silence", lambda: "long pauses skipped" in log(), 20, "the recording to open again, skipping")
+        wait_log(r"player: \d+ long pauses, read in", 15, "the recording read for its pauses")
+        sh("input keyevent KEYCODE_BACK")
+        wait_for(lambda: on_screen("Playback speed: 2x, skipping silence"), 15, "the button to say it skips silence")
+    finally:
+        quietly(set_prefs, play_speed=None, skip_silence=None)
+        sh(f"am force-stop {PKG}")
+    return f"from its button: {pace:.2f}x by the session, then skipping"
+
+
 def raise_to_listen():
     """Raised to the ear - the proximity sensor set near through the
     emulator's console - a recording playing from its row moves to the
@@ -5731,7 +5928,8 @@ def raise_to_listen():
     it goes back to the loudspeaker and plays on. A call answered, JemRec
     off the screen and the phone raised, moves it to the earpiece while it
     waits, and it plays on there. The player's button moves
-    it too; and with Earpiece in Settings, a recording opens there. An
+    it too, that recording alone: the next one tapped plays on the
+    loudspeaker (1.31); and with Earpiece in Settings, a recording opens there. An
     emulator has no earpiece: the debug build acts as if it had one (the
     `earpiece` diag op), so what is checked is all but the sound."""
     fresh = fresh_audio_server()
@@ -5853,6 +6051,23 @@ def raise_to_listen():
         # Every move opens a new audio track - at the ear, as voice-call
         # audio - and none ran short in all of them (review, 2026-11-18).
         no_underrun("moved between the loudspeaker and the earpiece")
+        # The button's choice is the playing recording's alone: at the
+        # earpiece by it, another tapped over it plays on the loudspeaker. The
+        # screen's controller names the new one with the old one's output
+        # until the session answers, and it was moved to the earpiece a moment
+        # after it began (until 1.31), so it is read 2 s in. The first one
+        # paused: it is near its end by now.
+        sh("input keyevent KEYCODE_MEDIA_PAUSE")
+        wait_for(lambda: session_is("PAUSED"), 10, "the media key to pause it before the next one")
+        tap_until("Playing through the loudspeaker - tap for the earpiece",
+                  "Playing through the earpiece - tap for the loudspeaker", 15, "the button, before the next recording")
+        wait_for(lambda: any(u == "USAGE_VOICE_COMMUNICATION" for _, u in players(uid)), 10,
+                 "the button to move it to the earpiece again")
+        wait_for(lambda: play_row(STRANGER_IN, call_name, call_seconds), 20, "the call's recording to play over it")
+        time.sleep(2)
+        next_one = players(uid)
+        assert ("started", "USAGE_MEDIA") in next_one and ("started", "USAGE_VOICE_COMMUNICATION") not in next_one, (
+            f"the earpiece chosen for the recording before went on to the next: {next_one}")
         # Earpiece in Settings: the next recording opens there. The screen
         # reads the setting as it opens: opened again after.
         diag("pref", "--es", "key", "play_through", "--es", "value", "EARPIECE")
@@ -7002,6 +7217,107 @@ def recording_details():
     wait_for(lambda: (media_row(name) or (0, 0))[1] == millis, 20, "Android's media index with the recording's length again")
     PLAYED["call"] = (seconds, name)
     return f"{must['Sound']}, {must['Size']}, from both tabs; the file spoilt: could not be read"
+
+
+# One person's number in the call log two ways, and someone else's that ends
+# in the same seven digits: by those the two were one (tried 2026-12-30).
+THEIRS = "+14155550136"
+THEIRS_AT_HOME = "4155550136"
+SOMEONE_ELSES = "+12125550136"
+
+
+def narrowed_to(dump=None):
+    """What the line under the chips says narrows the list, and its counts:
+    (words, shown, of); None with no such line on screen."""
+    for label in (w for n in re.findall(r"<node [^>]*>", dump if dump is not None else ui()) for w in labels(n)):
+        m = re.fullmatch(r"(.+) \u00b7 (\d+) of (\d+)", " ".join(html.unescape(label).split()))
+        if m:
+            return m.group(1), int(m.group(2)), int(m.group(3))
+    return None
+
+
+def all_calls_with():
+    """All calls with one person, from a recording's Details (1.30), over the
+    phone's own call log and with Android's own number library: Robolectric
+    has a stand-in for the log, and the shrunk build is what R8 could break.
+    Three calls put in the log: one from THEIRS, recorded; one to it as it is
+    dialled at home, recorded too; one more to it that nobody answered. And
+    one from SOMEONE_ELSES, recorded. On the Recordings tab the row in Details leaves
+    two, on the Calls tab three, never someone else's; the player it was
+    asked from stays, and Back brings everyone back with the app still in
+    front. Then the search: THEIRS typed with spaces and no country's code
+    finds the same two."""
+    now = device_ms() // 60_000 * 60_000
+    seconds = 40
+    # Ten minutes apart: a recording is its call's from 30 s before it to 3
+    # minutes into it (CallMatch).
+    calls = [(THEIRS, 1, 1), (THEIRS_AT_HOME, 2, 11), (THEIRS_AT_HOME, 2, 21), (SOMEONE_ELSES, 1, 31)]
+    names = {}
+
+    def rows(dump):
+        """The numbers of the rows on screen, but not of the narrowing line."""
+        said = [digits(w) for n in re.findall(r"<node [^>]*>", dump) for w in labels(n) if " of " not in w and "with" not in w]
+        return {"theirs" if d.endswith(THEIRS_AT_HOME) else "someone else's" for d in said
+                if d.endswith(THEIRS_AT_HOME) or d.endswith(digits(SOMEONE_ELSES)[1:])}
+
+    def only_theirs(count):
+        dump = ui()
+        line = narrowed_to(dump)
+        # The player, open on the row it was asked from, stays on screen.
+        return line if line and line[1] == count and rows(dump) == {"theirs"} and on_screen("Details", dump) else None
+
+    def asked(count, where):
+        """The row in Details, tapped, and the list it leaves."""
+        above = tap_until("Details", details_sheet, 20, f"the details, from {where}")[""]
+        row = re.search(r"All calls with ([^|]+)", above)
+        assert row and digits(row.group(1)).endswith(THEIRS_AT_HOME), f"from {where}, Details has no row for their calls: {above}"
+        assert tap_node(lambda n: any(w.startswith("All calls with ") for w in labels(n))), "the row went before the tap"
+        line = wait_for(lambda: only_theirs(count), 15, f"{count} calls of theirs on {where}, and no one else's")
+        assert digits(line[0]).endswith(THEIRS_AT_HOME) and line[2] > count, f"on {where} the line says {line}"
+        return line
+
+    def everyone(where):
+        sh("input keyevent KEYCODE_BACK")
+        wait_for(lambda: narrowed_to() is None and on_screen("Details"), 10, f"everyone's calls on {where} again after Back")
+
+    try:
+        with tempfile.TemporaryDirectory() as here:
+            write_sound(here, "call.ogg", 48000, 1, "libopus -b:a 8k", (440,) * round((seconds - 1) / NOTE_S))
+            with open(os.path.join(here, "call.ogg"), "rb") as f:
+                sound = base64.b64encode(f.read()).decode()
+        for i, (number, kind, ago) in enumerate(calls):
+            at = now - ago * 60_000
+            recorded = i != 2
+            sh(f"content insert --uri content://call_log/calls --bind number:s:{number} --bind type:i:{kind} "
+               f"--bind date:l:{at} --bind duration:i:{seconds if recorded else 0} --bind new:i:0")
+            if recorded:
+                stamp = sh(f"date -d @{at // 1000} +%Y%m%d_%H%M%S").strip()
+                names[i] = store(f"{stamp}_{'in' if kind == 1 else 'out'}.ogg", recordings=True, data=sound)
+        sh("input keyevent KEYCODE_WAKEUP")
+        sh("wm dismiss-keyguard")
+        sh(f"am force-stop {PKG}")
+        sh(f"am start -W -n {PKG}/.MainActivity")
+        # By the digits a row has whichever way it is drawn.
+        wait_for(lambda: play_row(THEIRS_AT_HOME, names[0], seconds), 30, "their recording to play from its row")
+        recordings = asked(2, "Recordings")
+        everyone("Recordings")
+        tap_until("Calls", lambda: tab_picked("Calls") and on_screen("Details"), 20, "the Calls tab, the player open on it")
+        in_log = asked(3, "Calls")
+        everyone("Calls")
+        tap_until("Recordings", lambda: tab_picked("Recordings"), 20, "the Recordings tab")
+        tap_until("Search recordings", lambda: "EditText" in ui(), 15, "the search field")
+        sh("input text 415%s555%s0136")
+        found = wait_for(lambda: (line := narrowed_to()) and digits(line[0]) == THEIRS_AT_HOME and line, 15, "the number typed with its spaces")
+        assert found[1] == 2 and rows(ui()) == {"theirs"}, f"searched, the list says {found}"
+    finally:
+        sh(f"am force-stop {PKG}")
+        for number in {number for number, *_ in calls}:
+            quietly(sh, f"content delete --uri content://call_log/calls --where \"number='{number}'\"")
+        for name in names.values():
+            # For good, as opus_valid's: not left for a later check's list.
+            quietly(sh, f"content delete --uri content://media/external/audio/media --where \"_display_name='{name}'\"")
+    return (f"{recordings[1]} of {recordings[2]} recordings and {in_log[1]} of {in_log[2]} calls theirs, {in_log[0]}, none of "
+            f"{SOMEONE_ELSES}'s; Back brought everyone back; searched as {found[0]}: {found[1]}")
 
 
 def reinstall():
@@ -13403,13 +13719,13 @@ def off_reminder():
             quietly(sh, "input keyevent KEYCODE_HOME")
 
 
-CHECKS = [ringing, ringing_gap, unanswered, incoming, after_call_status, rules, succession, caller_id, number_names, self_test,
+CHECKS = [ringing, ringing_gap, unanswered, incoming, after_call_status, quick_redial, rules, succession, caller_id, number_names, self_test,
           answering, greeting_hangup, greeting_hangup_by_user, call_back, message_recorder_lost, answer_rules,
           answer_strangers, answer_after_call, answer_during_voip, mute_after_app_call,
           answer_after_emergency, answer_takeover_ask_first, phone_calls_off, test_call_wifi, greeting_moves, greeting_file, app_call, mode_switch, quiet_side,
           speaker_leak, ear_echo, loud_enough, app_call_in_front, app_call_ringing, app_call_not_listed,
           messenger_recorder_lost, decoder_pause, quality, mono_capture, settings_drift, side_capture,
-          background_playback, both_ears, raise_to_listen, seek_preroll, recording_details, one_window, search_field, process_death, settings_file, language, right_to_left,
+          background_playback, both_ears, raise_to_listen, seek_preroll, speed_and_pauses, recording_details, all_calls_with, one_window, search_field, process_death, settings_file, language, right_to_left,
           recently_deleted, recently_deleted_folder, aftercall_delete_undo, looks, reinstall, cable, cable_held_back, usb_debugging, adbd_stopped,
           hide_developer_options,
           debugging_off, debugging_off_hidden, developer_options_read, off_after_call, off_just_left, off_reminder, background, update_not_a_kill, allow_this_wifi, framework_restart_reads,
@@ -13484,7 +13800,7 @@ CORE = ("ringing", "unanswered", "incoming", "self_test", "answering", "opus_val
         "process_death", "usb_debugging", "recently_deleted")
 
 TAGS = {
-    "call": ("ringing", "ringing_gap", "unanswered", "incoming", "after_call_status", "rules", "succession", "caller_id",
+    "call": ("ringing", "ringing_gap", "unanswered", "incoming", "after_call_status", "quick_redial", "rules", "succession", "caller_id",
              "number_names", "self_test", "quality", "mono_capture", "side_capture", "app_call", "mode_switch",
              "app_call_in_front", "app_call_ringing", "app_call_not_listed", "stopped_early", "early_end", "doze",
              "audio_server_restart", "stall_told", "power_cut", "framework_restart_reads", "framework_restart_message",
@@ -13500,7 +13816,7 @@ TAGS = {
                   "ear_echo", "loud_enough"),
     # audio_server_restart reads a saved call's 800 levels (waveform_levels).
     # other_apps_files reads what the media controls call a file.
-    "play": ("decoder_pause", "background_playback", "both_ears", "raise_to_listen", "seek_preroll", "other_apps_files",
+    "play": ("decoder_pause", "background_playback", "both_ears", "raise_to_listen", "seek_preroll", "speed_and_pauses", "other_apps_files",
              "audio_server_restart"),
     "revive": ("cable", "cable_held_back", "usb_debugging", "adbd_stopped", "hide_developer_options", "debugging_off",
                "debugging_off_hidden", "off_after_call", "off_just_left", "off_reminder",
@@ -13521,7 +13837,7 @@ TAGS = {
              "recently_deleted_folder", "aftercall_delete_undo", "folder_lost", "folder_out_of_reach", "folder_of_many", "other_apps_files",
              "killed_mid_save", "recording_details", "reinstall",
              "early_end", "power_cut"),
-    "screens": ("looks", "recording_details", "one_window", "search_field", "process_death", "settings_file", "language", "right_to_left", "notifications_off", "newest_version",
+    "screens": ("looks", "recording_details", "all_calls_with", "one_window", "search_field", "process_death", "settings_file", "language", "right_to_left", "notifications_off", "newest_version",
                 "new_messengers", "pairing_card", "folder_out_of_reach", "folder_of_many", "off_reminder"),
     # What only the two language checks read, or read of a file whose own tags are
     # another's: the text, the notifications said again in another language.
@@ -13853,7 +14169,7 @@ FILE_TAGS = [
     *[(_A + f"ui/{f}.kt", ("debugging", "screens")) for f in ("PairingService", "SetupScreen", "SetupReport",
                                                                "WhenOffScreen", "TurnOffQuestion", "StartsUnderWay")],
     *[(_A + f"ui/{f}.kt", ("play", "screens")) for f in ("Playback", "WaveformScrubber", "EarCover", "EarWatch",
-                                                          "RowWaves", "WaveformFill")],
+                                                          "RowWaves", "WaveformFill", "RecordingRows", "SpeedSheet")],
     (_A + "ui/*", ("screens",)),
     (_A + "RecordPromptActivity.kt", ("ask", "screens")),
     (_A + "TurnOffQuestionActivity.kt", ("debugging", "screens")),
@@ -13889,7 +14205,7 @@ FILE_TAGS = [
     (_D + "ops/WaveformOp.kt", ("save", "play")),
     # The Calls tab's reading, as after_call_status and test_call_wifi take it.
     (_D + "ops/CallStatusOp.kt", ("call", "save", "answer")),
-    *[(_D + f, ("play",)) for f in ("ops/DecoderPauseOp.kt", "ops/SeekCheckOp.kt", "ops/EarpieceOp.kt",
+    *[(_D + f, ("play",)) for f in ("ops/DecoderPauseOp.kt", "ops/SeekCheckOp.kt", "ops/SpeedCheckOp.kt", "ops/PlayerChecks.kt", "ops/EarpieceOp.kt",
                                     "ops/CodecRoomOp.kt")],
     *[(_D + f, ("ask",)) for f in ("ops/CallButtonOp.kt", "ops/PressActionOp.kt")],
     (_D + "DemoRecordings.kt", ("screens",)), (_D + "ops/DemoOp.kt", ("screens",)),

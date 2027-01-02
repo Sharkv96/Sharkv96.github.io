@@ -98,6 +98,10 @@ fun CallsScreen(
     val narrowing = state.callsNarrowing
     val shown = remember(state.calls, narrowing) { filterCalls(state.calls, narrowing) }
     val days = remember(shown, today) { byDay(keyedCalls(shown), now()) { it.call.at } }
+    val headings = remember(days) { dayKeys(days.map { it.first }) }
+    // As on the Recordings tab: rows move when a call comes or goes.
+    val drawn = remember(days) { listKeys(headings, days) { it.key } }
+    val motion = rememberListMotion(state.calls, drawn) { it.at }
     // The row each recording's player opens under: the topmost of the calls
     // that share it (LocalPlayerHere).
     val playerRow = remember(days) {
@@ -108,6 +112,8 @@ fun CallsScreen(
     // Keyed on the list's state, which is a throwaway one until the list is
     // read (MainScreen, HomeScreen's nearEnd).
     val scrolled by remember(listState) { derivedStateOf { listState.canScrollBackward } }
+    // "All calls with ...", asked from a row's player.
+    RowBroughtIntoView(state.reveal, listState, placeOf = { name -> playerRow[name]?.let { placeInCalls(it, days) } }, onDone = vm::onRevealed)
 
     // No selection here: a recorded call's row is its Recordings row in
     // every other way, Keep and Share included (see LocalRowsSelectable).
@@ -138,47 +144,69 @@ fun CallsScreen(
             }
             if (state.calls.isEmpty()) {
                 item {
-                    Text(
-                        words(R.string.calls_tab_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().padding(32.dp),
-                    )
+                    Covering(motion) {
+                        Text(
+                            words(R.string.calls_tab_empty),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(32.dp),
+                        )
+                    }
                 }
             }
             // The chips and search left nothing: said, as on the Recordings
             // tab, not a blank list under the chips.
             if (state.calls.isNotEmpty() && shown.isEmpty()) {
                 item {
-                    NoMatches(
-                        when {
-                            narrowing.notRecorded -> words(R.string.calls_no_match_unrecorded)
-                            narrowing.messages -> words(R.string.calls_no_match_messages)
-                            narrowing.kept -> words(R.string.calls_no_match_kept)
-                            narrowing.favorites -> words(R.string.calls_no_match_favourites)
-                            else -> words(R.string.calls_no_match)
-                        },
-                    )
+                    Covering(motion) {
+                        NoMatches(
+                            when {
+                                narrowing.notRecorded -> words(R.string.calls_no_match_unrecorded)
+                                narrowing.messages -> words(R.string.calls_no_match_messages)
+                                narrowing.kept -> words(R.string.calls_no_match_kept)
+                                narrowing.favorites -> words(R.string.calls_no_match_favourites)
+                                else -> words(R.string.calls_no_match)
+                            },
+                        )
+                    }
                 }
             }
             // Under Today, Yesterday and Earlier, as on the Recordings tab, with
             // how many each holds.
             days.forEachIndexed { run, (day, rows) ->
-                item(key = "day-$run", contentType = "day") { DayHeading(day, rows.size, calls = true) }
+                item(key = headings[run], contentType = "day") {
+                    MovingRow(motion) { DayHeading(day, rows.size, calls = true) }
+                }
                 items(rows, key = { it.key }, contentType = { "call" }) { (key, call) ->
                     val recording = call.recording
-                    if (recording != null) {
-                        CompositionLocalProvider(LocalPlayerHere provides (playerRow[recording.name] == key)) {
-                            RecordingRow(recording.forCall(call), day, state, vm)
+                    MovingRow(motion) {
+                        if (recording != null) {
+                            CompositionLocalProvider(LocalPlayerHere provides (playerRow[recording.name] == key)) {
+                                RecordingRow(recording.forCall(call), day, state, vm)
+                            }
+                        } else {
+                            CallRow(call, day)
                         }
-                    } else {
-                        CallRow(call, day)
                     }
                 }
             }
         }
     }
+}
+
+/** Where the row keyed [key] is in the Calls tab's list - or, the first of its
+ *  day, its day's heading, so both show: the header, then each day's heading
+ *  and rows. */
+private fun placeInCalls(key: String, days: List<Pair<Day, List<KeyedCall>>>): Place? {
+    var at = 1
+    var target: Int? = null
+    for ((_, rows) in days) {
+        val row = rows.indexOfFirst { it.key == key }
+        if (row >= 0) target = if (row == 0) at else at + 1 + row
+        at += 1 + rows.size
+    }
+    return target?.let { Place(key, it, at, header = 0) }
 }
 
 /**

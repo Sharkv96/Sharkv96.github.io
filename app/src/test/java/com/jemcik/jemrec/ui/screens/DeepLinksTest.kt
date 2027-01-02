@@ -15,6 +15,7 @@ import com.jemcik.jemrec.recordings.Recordings
 import com.jemcik.jemrec.recordings.Waveforms
 import com.jemcik.jemrec.setup.SetupStep
 import com.jemcik.jemrec.ui.HomeTab
+import com.jemcik.jemrec.ui.Person
 import com.jemcik.jemrec.ui.RecordingDetails
 import com.jemcik.jemrec.ui.RecordingsNarrowing
 import com.jemcik.jemrec.ui.Screen
@@ -79,7 +80,7 @@ class DeepLinksTest : ScreenTest() {
         step = SetupStep.READY,
         screen = Screen.SETTINGS,
         homeTab = HomeTab.CALLS,
-        recordingsNarrowing = RecordingsNarrowing(kept = true),
+        recordingsNarrowing = RecordingsNarrowing(kept = true, person = Person("Marcus Chen")),
         selecting = true,
         selected = setOf(marcus.name),
     )
@@ -260,7 +261,7 @@ class DeepLinksTest : ScreenTest() {
             UiState(
                 step = SetupStep.READY, screen = Screen.SETTINGS, confirmingReset = true, confirmingEmptyTrash = true,
                 confirmingDeleteSelected = true, askingToTurnOff = true, shareChoice = olivia,
-                details = RecordingDetails(olivia),
+                details = RecordingDetails(olivia), choosingSpeed = true,
             ),
         )
         vm.open(DeepLink.Link(DeepLink.Kind.HOME, null))
@@ -272,6 +273,7 @@ class DeepLinksTest : ScreenTest() {
         assertFalse(s.askingToTurnOff)
         assertNull(s.shareChoice)
         assertNull(s.details)
+        assertFalse(s.choosingSpeed)
     }
 
     /** Pair again: home, on the pairing step's way back. */
@@ -320,7 +322,7 @@ class DeepLinksTest : ScreenTest() {
         val vm = viewModel(
             UiState(
                 step = SetupStep.READY, screen = Screen.SETTINGS, recordingsNarrowing = kept,
-                callsNarrowing = com.jemcik.jemrec.ui.CallsNarrowing(favorites = true, query = "x"),
+                callsNarrowing = com.jemcik.jemrec.ui.CallsNarrowing(favorites = true, query = "x", person = Person("Marcus Chen")),
             ),
         )
         vm.open(DeepLink.Link(DeepLink.Kind.CALLS, null))

@@ -287,7 +287,10 @@
     <string name="share_cancel">Cancel</string>
     <string name="share_converting">Converting to .m4a…</string>
 
-    <!-- The sheet that says what a recording is, from the player's Details button. Each of the next five is a name with what it names under it. -->
+    <!-- The sheet that says what a recording is, from the player's Details button. -->
+    <!-- Under who the call was with: a tap narrows the list to every call with them. %1$s: a contact's name, "Olivia Bennett", or a number. In a language where a name changes its ending after "with", worded so that it need not. -->
+    <string name="details_all_calls">All calls with %1$s</string>
+    <!-- Each of the next five is a name with what it names under it. -->
     <!-- Over how long the recording is: "4:12". -->
     <string name="details_length">Length</string>
     <!-- Over the file's size: "0.7 MB". -->
@@ -336,6 +339,18 @@
     <string name="row_share">Share</string>
     <!-- A button in the player, read out: it opens what is known of the recording. -->
     <string name="row_details">Details</string>
+    <!-- The player's button that opens its speed, as read out. %1$s: "1.5x". -->
+    <string name="row_speed">Playback speed: %1$s</string>
+    <!-- The same while long pauses are cut short. -->
+    <string name="row_speed_skipping">Playback speed: %1$s, skipping silence</string>
+    <!-- How fast recordings are played: the title of a sheet with 0.75x, 1x, 1.25x, 1.5x and 2x; and the setting's name in a settings file. -->
+    <string name="speed_title">Playback speed</string>
+    <!-- A speed on a button: "1.5x", the number as the language writes it. -->
+    <string name="speed_times" translatable="false">%1$sx</string>
+    <!-- A switch under the speeds, and its name in a settings file: long pauses in a recording are passed over as it plays. -->
+    <string name="speed_skip_title">Skip silence</string>
+    <!-- Under the switch. -->
+    <string name="speed_skip_about">Long pauses are cut to a second. The recording does not change.</string>
     <string name="row_on_earpiece">Playing through the earpiece - tap for the loudspeaker</string>
     <string name="row_on_speaker">Playing through the loudspeaker - tap for the earpiece</string>
     <string name="row_collapse">Collapse player</string>

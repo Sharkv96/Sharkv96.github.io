@@ -19,6 +19,7 @@ import com.jemcik.jemrec.capture.HeldWork
 import com.jemcik.jemrec.capture.RecordingMode
 import com.jemcik.jemrec.capture.TestPhone
 import com.jemcik.jemrec.playback.BothEarsSetting
+import com.jemcik.jemrec.playback.PlaySpeed
 import com.jemcik.jemrec.playback.PlayThrough
 import com.jemcik.jemrec.recorder.OffMode
 import com.jemcik.jemrec.recorder.RecorderSwitch
@@ -168,6 +169,8 @@ class SettingsImportTest {
         vm.setLightDark(LightDark.DARK)
         vm.setPlayThrough(PlayThrough.EARPIECE)
         vm.setBothEars(false)
+        vm.setPlaySpeed(PlaySpeed.FAST)
+        vm.setSkipSilence(true)
         vm.setFileNames(FileNames.Format.HONOR)
         vm.setQuality(RecordingQuality.HIGH)
         settle(vm)
@@ -230,6 +233,8 @@ class SettingsImportTest {
         assertEquals(byHand.callTracking, state.callTracking)
         assertEquals(byHand.playThrough, state.playThrough)
         assertEquals(byHand.bothEars, state.bothEars)
+        assertEquals(byHand.playSpeed, state.playSpeed)
+        assertEquals(byHand.skipSilence, state.skipSilence)
         assertEquals(byHand.fileNames, state.fileNames)
         assertEquals(byHand.quality, state.quality)
         assertEquals(byHand.autoDeleteAfterDays, state.autoDeleteAfterDays)

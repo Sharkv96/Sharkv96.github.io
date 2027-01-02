@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -74,7 +75,9 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -281,14 +284,22 @@ internal fun NarrowingLine(by: List<String>, shown: Int, of: Int, onShowAll: () 
             .padding(start = 16.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            dotted(by + words(R.string.filter_shown, shown, of)),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-        )
+        val style = MaterialTheme.typography.bodyMedium
+        val count = words(R.string.filter_shown, shown, of)
+        val line = dotted(by + count)
+        val measurer = rememberTextMeasurer()
+        BoxWithConstraints(Modifier.weight(1f).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
+            // Two lines at most, for what it is pinned over. Where a long name
+            // needs more, the name keeps to the first and the count has a line
+            // to itself: cut off at the end, it was the count that went. That
+            // one may wrap: in Chinese it is itself long at 200% text.
+            val fits = !measurer.measure(line, style, maxLines = 2, constraints = Constraints(maxWidth = constraints.maxWidth)).hasVisualOverflow
+            Column {
+                val color = MaterialTheme.colorScheme.onSurfaceVariant
+                if (!fits) Text(dotted(by), style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(if (fits) line else count, style = style, color = color)
+            }
+        }
         TextButton(onClick = { haptics.tap(); onShowAll() }) { Text(words(R.string.filter_show_all)) }
     }
 }
@@ -306,6 +317,8 @@ internal class ListNarrowing(
     val on: Set<ListChip>,
     val searchOpen: Boolean,
     val query: String,
+    /** Whose calls the list is narrowed to, if to one person's. */
+    val person: Person?,
     val tap: (ListChip) -> Unit,
     val search: (String) -> Unit,
 )
@@ -325,6 +338,7 @@ internal fun narrowingOf(state: UiState, vm: MainViewModel, calls: Boolean): Lis
         on = on,
         searchOpen = if (calls) state.callsNarrowing.searchOpen else state.recordingsNarrowing.searchOpen,
         query = if (calls) state.callsNarrowing.query else state.recordingsNarrowing.query,
+        person = if (calls) state.callsNarrowing.person else state.recordingsNarrowing.person,
         tap = if (calls) vm::tapCallsChip else vm::tapRecordingsChip,
         search = if (calls) vm::setCallsQuery else vm::setQuery,
     )
@@ -375,7 +389,13 @@ internal fun NarrowingHeader(
     toolbar: @Composable () -> Unit = {},
 ) {
     val haptics = LocalHapticFeedback.current
-    Column(Modifier.keepsItsPlace().background(MaterialTheme.colorScheme.surface)) {
+    // Never of no height, as it was with the chips aside: the list passes over
+    // such an item, so at its top it took itself for scrolled - the rule showed
+    // - and for its first item the day's heading, over which the first call of
+    // the next day came in unseen (1.31). The rule's height, which takes no
+    // more as it comes.
+    val least = if (listed) DividerDefaults.Thickness else 0.dp
+    Column(Modifier.keepsItsPlace().heightIn(min = least).background(MaterialTheme.colorScheme.surface)) {
         toolbar()
         if (listed && !aside) {
             if (chipsShown) {
@@ -392,7 +412,7 @@ internal fun NarrowingHeader(
                 ListSearchField(narrowing, focus, words(R.string.filter_search_hint))
             }
         }
-        if (listed) NarrowingLine(narrowedBy(narrowing.on, narrowing.query), shown = shown, of = of, onShowAll = onShowAll)
+        if (listed) NarrowingLine(narrowedBy(narrowing.on, narrowing.query, narrowing.person), shown = shown, of = of, onShowAll = onShowAll)
         // The rule caps the header once rows are passing under it -
         // Material's app bars separate from content on scroll the same way.
         // At the top there is nothing to separate it from.
